@@ -1,0 +1,83 @@
+TÀI LIỆU PHỤ (gộp 3 tệp nhỏ thành một)
+
+===== A. ĐÁP ÁN MẪU (ground_truth.json) — ảnh hw_0.jpg, hw_1.jpg =====
+[
+  {
+    "file": "hw_0.jpg",
+    "text": "Thế nhưng, những người đã bỏ công đi tìm không buồn, cũng không vứt trở lại"
+  },
+  {
+    "file": "hw_1.jpg",
+    "text": "đống phế liệu. Họ vẫn lau sạch từng vết bẩn, vẫn lưu giữ cẩn thận."
+  }
+]
+
+vietocr_sample.png, vietocr_page.jpg: ảnh chữ in mẫu (chưa có đáp án chép tay; dùng để thử luồng, không tính CER).
+
+===== B. THÔNG SỐ TIỀN XỬ LÝ MẪU hw_0 (ứng với hw_0_tien_xu_ly.png, hw_0_vung_dong.png) =====
+Đáp án hw_0: Thế nhưng, những người đã bỏ công đi tìm không buồn, cũng không vứt trở lại
+{
+  "sampleId": "hw_0",
+  "label": "Viết tay 01 (hw_0)",
+  "skew": 0,
+  "steps": [
+    "decode(2048x154)",
+    "resize:keep(2048x154)",
+    "ink-gray",
+    "illumination",
+    "deskew:0",
+    "autoRotate:0",
+    "denoise",
+    "sharpen:skip(1354)",
+    "trim:skip"
+  ],
+  "lineBoxesCount": 1,
+  "info": {
+    "width": 2048,
+    "height": 154,
+    "origWidth": 2048,
+    "origHeight": 154,
+    "rotation": 0,
+    "autoRotation": 0,
+    "laplacianVar": 1354,
+    "binarized": false,
+    "trimmed": false,
+    "trimMode": "none",
+    "ruledLinesRemoved": 0
+  },
+  "options": {
+    "resize": true,
+    "grayscale": true,
+    "inkEnhance": true,
+    "illumination": true,
+    "removeLines": false,
+    "denoise": true,
+    "sharpen": true,
+    "deskew": true,
+    "autoRotate": true,
+    "trim": true,
+    "invertDarkBg": false,
+    "binarize": false,
+    "rotation": 0
+  }
+}
+
+===== C. BẢN VÁ NẠP ĐỀ ĐANG DÙNG ocr2.run + ocr2.fix (nap-de-patch.txt) — phải giữ tương thích =====
+// ===== Bản vá tùy chọn Nạp đề (#ui-new · runNapDeOcr) =====
+// 1. SEARCH:
+const res = await ocrCore(valid, { lang: 'vie+eng', range: 'all' }, {
+
+// 2. REPLACE:
+const ocr2 = win.LIBX && win.LIBX.ocr2;
+      const res = (ocr2 && typeof ocr2.run === 'function' && !valid.some(isPdfFile))
+        ? await ocr2.run(valid, {
+            lang: 'vie',
+            onProg: (p, m) => setNdUi(p, m)
+          }).then(async r => {
+            let txt = r.text;
+            if (typeof ocr2.fix === 'function' && txt) {
+              try { const fx = await ocr2.fix(txt, { lines: r.lines, autoApply: true }); txt = fx.text; } catch (e) {}
+            }
+            return { text: txt, isPdf: false, textLayerCount: 0, ocrCount: valid.length };
+          })
+        : await ocrCore(valid, { lang: 'vie+eng', range: 'all' }, {

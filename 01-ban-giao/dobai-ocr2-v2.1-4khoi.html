@@ -1,0 +1,2029 @@
+<!-- ===== 1. ocr-pre (36582 bytes) ===== -->
+<script id="ocr-pre">
+/* ===== ocr-pre (v2.1): Tiền xử lý ảnh Canvas thuần — tăng nét mực màu, khử bóng, xóa dòng kẻ, chỉnh nghiêng & cắt viền bàn ===== */
+(function () {
+  'use strict';
+  const win = window, doc = document;
+  const MAX_CANVAS_PX = 12000000;
+  const SHARP_THRESHOLD = 420;
+  const say = m => { try { if (typeof toast === 'function') toast(m); } catch (e) {} };
+
+  function mkErr(code, detail) {
+    try {
+      if (win.TL && typeof win.TL.mkErr === 'function') return win.TL.mkErr(code, detail);
+      if (win.LIBX && win.LIBX._ && typeof win.LIBX._.mkErr === 'function') return win.LIBX._.mkErr(code, detail);
+    } catch (e) {}
+    const e = new Error(detail ? String(detail) : ('Lỗi OCR (' + code + ')'));
+    e.code = code;
+    return e;
+  }
+
+  function makeCanvas(w, h) {
+    const cw = Math.max(1, Math.round(w)), ch = Math.max(1, Math.round(h));
+    if (cw * ch > MAX_CANVAS_PX) throw mkErr('too-large-for-device');
+    try {
+      const cv = doc.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      const ctx = cv.getContext('2d', { willReadFrequently: true }) || cv.getContext('2d');
+      if (!ctx) { cv.width = cv.height = 0; throw mkErr('too-large-for-device'); }
+      return { cv, ctx };
+    } catch (e) {
+      if (e && typeof e.code === 'string') throw e;
+      if (e instanceof RangeError) throw mkErr('too-large-for-device');
+      throw e;
+    }
+  }
+
+  function freeCanvas(cv) {
+    if (!cv) return;
+    try { cv.width = 0; cv.height = 0; } catch (e) {}
+  }
+
+  async function decodeToCanvas(src) {
+    if (!src) throw mkErr('empty', 'Thiếu ảnh đầu vào.');
+    let closeFn = null, drawFn = null, w = 0, h = 0;
+
+    if (typeof HTMLCanvasElement !== 'undefined' && src instanceof HTMLCanvasElement) {
+      w = src.width; h = src.height;
+      if (!w || !h) throw mkErr('empty', 'Canvas rỗng.');
+      drawFn = (ctx, dw, dh) => ctx.drawImage(src, 0, 0, dw, dh);
+    } else if (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap) {
+      w = src.width; h = src.height;
+      if (!w || !h) throw mkErr('empty', 'ImageBitmap rỗng.');
+      drawFn = (ctx, dw, dh) => ctx.drawImage(src, 0, 0, dw, dh);
+    } else if (typeof HTMLImageElement !== 'undefined' && src instanceof HTMLImageElement) {
+      if (!src.complete && typeof src.decode === 'function') { try { await src.decode(); } catch (e) {} }
+      w = src.naturalWidth || src.width; h = src.naturalHeight || src.height;
+      if (!w || !h) throw mkErr('unsupported', 'Ảnh chưa nạp được.');
+      drawFn = (ctx, dw, dh) => ctx.drawImage(src, 0, 0, dw, dh);
+    } else if (typeof Blob !== 'undefined' && src instanceof Blob) {
+      if (src.size === 0) throw mkErr('empty', src.name || 'ảnh 0 byte');
+      let bmp = null;
+      if (typeof createImageBitmap === 'function') {
+        try { bmp = await createImageBitmap(src, { imageOrientation: 'from-image' }); }
+        catch (e1) {
+          if (e1 instanceof RangeError) throw mkErr('too-large-for-device');
+          try { bmp = await createImageBitmap(src); } catch (e2) { if (e2 instanceof RangeError) throw mkErr('too-large-for-device'); }
+        }
+      }
+      if (bmp) {
+        if (!bmp.width || !bmp.height) { try { bmp.close(); } catch (e) {} throw mkErr('unsupported', src.name || 'ảnh hỏng'); }
+        w = bmp.width; h = bmp.height;
+        drawFn = (ctx, dw, dh) => ctx.drawImage(bmp, 0, 0, dw, dh);
+        closeFn = () => { try { bmp.close(); } catch (e) {} };
+      } else {
+        const u = URL.createObjectURL(src);
+        try {
+          const im = await new Promise((ok, no) => {
+            const img = new Image();
+            img.onload = () => ok(img);
+            img.onerror = () => no(new Error('decode-fail'));
+            img.src = u;
+          });
+          w = im.naturalWidth || im.width; h = im.naturalHeight || im.height;
+          if (!w || !h) throw mkErr('unsupported', src.name || 'ảnh hỏng');
+          drawFn = (ctx, dw, dh) => ctx.drawImage(im, 0, 0, dw, dh);
+          closeFn = () => { try { URL.revokeObjectURL(u); } catch (e) {} };
+        } catch (e3) {
+          try { URL.revokeObjectURL(u); } catch (e) {}
+          if (e3 && typeof e3.code === 'string') throw e3;
+          throw mkErr('unsupported', src.name || 'không giải mã được ảnh');
+        }
+      }
+    } else if (src && typeof src.width === 'number' && typeof src.height === 'number' && src.width > 0 && src.height > 0) {
+      w = src.width; h = src.height;
+      drawFn = (ctx, dw, dh) => ctx.drawImage(src, 0, 0, dw, dh);
+    } else {
+      throw mkErr('unsupported', 'Đầu vào không phải ảnh hợp lệ.');
+    }
+
+    try {
+      let nw = w, nh = h;
+      if (nw * nh > MAX_CANVAS_PX) {
+        const k = Math.sqrt(MAX_CANVAS_PX / (nw * nh));
+        nw = Math.max(1, Math.floor(nw * k)); nh = Math.max(1, Math.floor(nh * k));
+      }
+      const { cv, ctx } = makeCanvas(nw, nh);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, nw, nh);
+      drawFn(ctx, nw, nh);
+      return { cv, origW: w, origH: h };
+    } finally {
+      if (closeFn) closeFn();
+    }
+  }
+
+  function resizeCanvasIfNeeded(srcCv, enableResize, steps) {
+    const w = srcCv.width, h = srcCv.height;
+    if (!enableResize) { steps.push('resize:off'); return srcCv; }
+    const longSide = Math.max(w, h);
+    let scale = 1, tag = 'keep';
+    if (longSide > 3000) { scale = 3000 / longSide; tag = 'down'; }
+    else if (longSide < 1000) { scale = Math.min(2, 3000 / Math.max(1, longSide)); tag = 'x2'; }
+    if (Math.abs(scale - 1) < 0.02) { steps.push('resize:keep(' + w + 'x' + h + ')'); return srcCv; }
+    let nw = Math.max(1, Math.round(w * scale)), nh = Math.max(1, Math.round(h * scale));
+    if (nw * nh > MAX_CANVAS_PX) {
+      const k = Math.sqrt(MAX_CANVAS_PX / (nw * nh));
+      nw = Math.max(1, Math.floor(nw * k)); nh = Math.max(1, Math.floor(nh * k));
+    }
+    const { cv, ctx } = makeCanvas(nw, nh);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, nw, nh);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCv, 0, 0, nw, nh);
+    freeCanvas(srcCv);
+    steps.push('resize:' + tag + '(' + w + 'x' + h + '->' + nw + 'x' + nh + ')');
+    return cv;
+  }
+
+  function rotateCanvasRightAngle(srcCv, deg) {
+    const d = ((deg % 360) + 360) % 360;
+    if (d === 0) return srcCv;
+    const sw = srcCv.width, sh = srcCv.height;
+    const dw = (d === 90 || d === 270) ? sh : sw;
+    const dh = (d === 90 || d === 270) ? sw : sh;
+    const { cv, ctx } = makeCanvas(dw, dh);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dw, dh);
+    ctx.translate(dw / 2, dh / 2); ctx.rotate((d * Math.PI) / 180);
+    ctx.drawImage(srcCv, -sw / 2, -sh / 2);
+    freeCanvas(srcCv);
+    return cv;
+  }
+
+  function rotateCanvasSmall(srcCv, deg) {
+    if (Math.abs(deg) < 0.05) return srcCv;
+    const sw = srcCv.width, sh = srcCv.height;
+    const rad = (deg * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));
+    let dw = Math.ceil(sw * cos + sh * sin), dh = Math.ceil(sh * cos + sw * sin), sc = 1;
+    if (dw * dh > MAX_CANVAS_PX) {
+      sc = Math.sqrt(MAX_CANVAS_PX / (dw * dh));
+      dw = Math.max(1, Math.floor(dw * sc)); dh = Math.max(1, Math.floor(dh * sc));
+    }
+    const { cv, ctx } = makeCanvas(dw, dh);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dw, dh);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.translate(dw / 2, dh / 2); ctx.rotate(rad); ctx.scale(sc, sc);
+    ctx.drawImage(srcCv, -sw / 2, -sh / 2);
+    freeCanvas(srcCv);
+    return cv;
+  }
+
+  function toGrayUint8(imgData, inkEnhance) {
+    const d = imgData.data, n = imgData.width * imgData.height, g = new Uint8Array(n);
+    const boost = inkEnhance !== false;
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const r = d[p], gr = d[p + 1], b = d[p + 2];
+      const luma = 0.299 * r + 0.587 * gr + 0.114 * b;
+      if (!boost) { g[i] = Math.round(luma); continue; }
+      const maxCh = r > gr ? (r > b ? r : b) : (gr > b ? gr : b);
+      const minCh = r < gr ? (r < b ? r : b) : (gr < b ? gr : b);
+      const sat = maxCh - minCh;
+      if (sat > 28 && maxCh > 90) {
+        const a = Math.min(0.55, ((sat - 28) / 140) * 0.55);
+        g[i] = Math.max(0, Math.min(255, Math.round(luma * (1 - a) + minCh * a)));
+      } else g[i] = Math.round(luma);
+    }
+    return g;
+  }
+
+  function writeGrayToCanvas(cv, gray) {
+    const ctx = cv.getContext('2d');
+    const id = ctx.getImageData(0, 0, cv.width, cv.height);
+    const d = id.data;
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      const v = gray[i]; d[p] = v; d[p + 1] = v; d[p + 2] = v; d[p + 3] = 255;
+    }
+    ctx.putImageData(id, 0, 0);
+  }
+
+  function balanceIllumination(gray, w, h) {
+    const scale = Math.max(1, Math.round(Math.max(w, h) / 300));
+    const sw = Math.max(8, Math.ceil(w / scale)), sh = Math.max(8, Math.ceil(h / scale));
+    const small = new Float32Array(sw * sh);
+    for (let sy = 0; sy < sh; sy++) {
+      const y0 = Math.min(h - 1, sy * scale), y1 = Math.min(h, y0 + scale);
+      for (let sx = 0; sx < sw; sx++) {
+        const x0 = Math.min(w - 1, sx * scale), x1 = Math.min(w, x0 + scale);
+        let mx = 0;
+        for (let y = y0; y < y1; y++) { const row = y * w; for (let x = x0; x < x1; x++) if (gray[row + x] > mx) mx = gray[row + x]; }
+        small[sy * sw + sx] = mx;
+      }
+    }
+    const dil = new Float32Array(sw * sh), closed = new Float32Array(sw * sh);
+    for (let sy = 0; sy < sh; sy++) for (let sx = 0; sx < sw; sx++) {
+      let mx = 0;
+      for (let dy = -2; dy <= 2; dy++) { const yy = Math.max(0, Math.min(sh - 1, sy + dy));
+        for (let dx = -2; dx <= 2; dx++) { const v = small[yy * sw + Math.max(0, Math.min(sw - 1, sx + dx))]; if (v > mx) mx = v; } }
+      dil[sy * sw + sx] = mx;
+    }
+    for (let sy = 0; sy < sh; sy++) for (let sx = 0; sx < sw; sx++) {
+      let mn = 255;
+      for (let dy = -2; dy <= 2; dy++) { const yy = Math.max(0, Math.min(sh - 1, sy + dy));
+        for (let dx = -2; dx <= 2; dx++) { const v = dil[yy * sw + Math.max(0, Math.min(sw - 1, sx + dx))]; if (v < mn) mn = v; } }
+      closed[sy * sw + sx] = mn;
+    }
+    const tmp = new Float32Array(sw * sh), bgSmall = new Float32Array(sw * sh);
+    for (let y = 0; y < sh; y++) { const row = y * sw; for (let x = 0; x < sw; x++) {
+      const c = closed[row + x]; let acc = c, cnt = 1;
+      if (x > 0 && Math.abs(closed[row + x - 1] - c) <= 24) { acc += closed[row + x - 1]; cnt++; }
+      if (x + 1 < sw && Math.abs(closed[row + x + 1] - c) <= 24) { acc += closed[row + x + 1]; cnt++; }
+      tmp[row + x] = acc / cnt;
+    } }
+    for (let y = 0; y < sh; y++) { const row = y * sw; for (let x = 0; x < sw; x++) {
+      const c = tmp[row + x]; let acc = c, cnt = 1;
+      if (y > 0 && Math.abs(tmp[(y - 1) * sw + x] - c) <= 24) { acc += tmp[(y - 1) * sw + x]; cnt++; }
+      if (y + 1 < sh && Math.abs(tmp[(y + 1) * sw + x] - c) <= 24) { acc += tmp[(y + 1) * sw + x]; cnt++; }
+      bgSmall[row + x] = acc / cnt;
+    } }
+    const out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const fy = (y / Math.max(1, h - 1)) * (sh - 1), y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), wy = fy - y0, yn = Math.round(fy), row = y * w;
+      for (let x = 0; x < w; x++) {
+        const fx = (x / Math.max(1, w - 1)) * (sw - 1), x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), wx = fx - x0;
+        const bc = bgSmall[yn * sw + Math.round(fx)];
+        let b00 = bgSmall[y0 * sw + x0], b10 = bgSmall[y0 * sw + x1], b01 = bgSmall[y1 * sw + x0], b11 = bgSmall[y1 * sw + x1];
+        if (Math.abs(b00 - bc) > 24) b00 = bc; if (Math.abs(b10 - bc) > 24) b10 = bc;
+        if (Math.abs(b01 - bc) > 24) b01 = bc; if (Math.abs(b11 - bc) > 24) b11 = bc;
+        const bg = (b00 * (1 - wx) + b10 * wx) * (1 - wy) + (b01 * (1 - wx) + b11 * wx) * wy;
+        const norm = (gray[row + x] / Math.max(12, bg)) * 246;
+        out[row + x] = norm >= 255 ? 255 : (norm <= 0 ? 0 : Math.round(norm));
+      }
+    }
+    return out;
+  }
+
+  function otsuThreshold(gray) {
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+    const total = gray.length;
+    let sum = 0; for (let t = 0; t < 256; t++) sum += t * hist[t];
+    let sumB = 0, wB = 0, varMax = -1, thr = 128;
+    for (let t = 0; t < 256; t++) {
+      wB += hist[t]; if (!wB) continue;
+      const wF = total - wB; if (!wF) break;
+      sumB += t * hist[t];
+      const d = sumB / wB - (sum - sumB) / wF, v = wB * wF * d * d;
+      if (v > varMax) { varMax = v; thr = t; }
+    }
+    return thr;
+  }
+
+  function suppressRuledLines(gray, w, h) {
+    if (w < 64 || h < 32) return { gray, removed: 0 };
+    const out = new Uint8Array(gray), thr = otsuThreshold(gray);
+    const ratio = new Float32Array(h), medB = new Uint8Array(h);
+    const sb = [], stepS = Math.max(1, Math.floor(gray.length / 2000));
+    for (let i = 0; i < gray.length; i += stepS) sb.push(gray[i]);
+    sb.sort((a, b) => a - b);
+    const paperBright = sb[Math.floor(sb.length * 0.75)] || 240;
+    const lineThr = Math.max(thr + 24, paperBright - 28);
+    for (let y = 0; y < h; y++) {
+      const row = y * w; let dark = 0, lSum = 0, lCnt = 0;
+      for (let x = 0; x < w; x++) {
+        const v = gray[row + x];
+        if (v < lineThr) dark++; else { lSum += v; lCnt++; }
+      }
+      ratio[y] = dark / w;
+      medB[y] = lCnt ? Math.round(lSum / lCnt) : paperBright;
+    }
+    let removed = 0;
+    for (let y = 2; y < h - 2; y++) {
+      if (ratio[y] < 0.36 || ratio[y] - (ratio[y - 2] + ratio[y + 2]) * 0.5 < 0.14) continue;
+      removed++;
+      const bg = Math.max(228, medB[y]), row = y * w;
+      for (let x = 0; x < w; x++) {
+        const ab = gray[(y - 2) * w + x] < thr - 10 || gray[(y - 1) * w + x] < thr - 14;
+        const bl = gray[(y + 2) * w + x] < thr - 10 || gray[(y + 1) * w + x] < thr - 14;
+        if (!(ab && bl) && gray[row + x] > thr * 0.45) out[row + x] = bg;
+      }
+    }
+    return { gray: out, removed };
+  }
+
+  function edgePreserveDenoise(gray, w, h) {
+    const out = new Uint8Array(gray.length), thr = 20;
+    for (let y = 0; y < h; y++) {
+      const row = y * w, ym = y > 0 ? y - 1 : 0, yp = y < h - 1 ? y + 1 : h - 1;
+      for (let x = 0; x < w; x++) {
+        const xm = x > 0 ? x - 1 : 0, xp = x < w - 1 ? x + 1 : w - 1, c = gray[row + x];
+        let acc = c * 2, cnt = 2;
+        const idx8 = [ym * w + xm, ym * w + x, ym * w + xp, row + xm, row + xp, yp * w + xm, yp * w + x, yp * w + xp];
+        for (let k = 0; k < 8; k++) { const v = gray[idx8[k]]; if (Math.abs(v - c) <= thr) { acc += v; cnt++; } }
+        out[row + x] = Math.round(acc / cnt);
+      }
+    }
+    return out;
+  }
+
+  function makeDownscaledBinary(cv, maxSide) {
+    const w = cv.width, h = cv.height, sc = Math.min(1, maxSide / Math.max(w, h));
+    const sw = Math.max(8, Math.round(w * sc)), sh = Math.max(8, Math.round(h * sc));
+    const { cv: sm, ctx } = makeCanvas(sw, sh);
+    try {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sw, sh); ctx.drawImage(cv, 0, 0, sw, sh);
+      const g = toGrayUint8(ctx.getImageData(0, 0, sw, sh), true);
+      const bal = balanceIllumination(g, sw, sh);
+      const thr = Math.min(220, Math.max(60, otsuThreshold(bal)));
+      const bin = new Uint8Array(sw * sh);
+      for (let i = 0; i < bal.length; i++) bin[i] = bal[i] < thr ? 1 : 0;
+      return { bin, sw, sh };
+    } finally { freeCanvas(sm); }
+  }
+
+  function horizProjRows(bin, w, h) {
+    const rows = new Float64Array(h);
+    for (let y = 0; y < h; y++) { let c = 0, off = y * w; for (let x = 0; x < w; x++) c += bin[off + x]; rows[y] = c; }
+    return rows;
+  }
+
+  function uprightAsymmetryScore(rows, h) {
+    let score = 0, bands = 0, posBands = 0, ink = 0, y = 0;
+    const maxBh = Math.min(44, Math.max(24, h * 0.22));
+    while (y < h) {
+      if (rows[y] < 2) { y++; continue; }
+      const y0 = y; let bandMax = 0, bandSum = 0;
+      while (y < h && (rows[y] >= 2 || (y + 1 < h && rows[y + 1] >= 2))) {
+        if (rows[y] > bandMax) bandMax = rows[y];
+        bandSum += rows[y]; y++;
+      }
+      const y1 = y - 1, bh = y1 - y0 + 1;
+      if (bh < 5 || bh > maxBh || bandSum < 12 || bandMax > bandSum * 0.28) continue;
+      if (y0 === 0 || y1 === h - 1) continue;
+      bands++; ink += bandSum;
+      const coreThr = bandMax * 0.42; let cTop = y0, cBot = y1;
+      while (cTop < y1 && rows[cTop] < coreThr) cTop++;
+      while (cBot > cTop && rows[cBot] < coreThr) cBot--;
+      let above = 0, below = 0;
+      for (let k = y0; k < cTop; k++) above += rows[k];
+      for (let k = cBot + 1; k <= y1; k++) below += rows[k];
+      const bs = above - below;
+      if (bs > 0) posBands++;
+      score += bs;
+    }
+    return { score, bands, ink, posBands };
+  }
+
+  function morphClose1D(bin, w, h, r, horiz) {
+    const dil = new Uint8Array(w * h), out = new Uint8Array(w * h);
+    if (horiz) {
+      for (let y = 0; y < h; y++) { const off = y * w; for (let x = 0; x < w; x++) {
+        let on = 0; for (let k = Math.max(0, x - r), x1 = Math.min(w - 1, x + r); k <= x1; k++) if (bin[off + k]) { on = 1; break; }
+        dil[off + x] = on;
+      } }
+      for (let y = 0; y < h; y++) { const off = y * w; for (let x = 0; x < w; x++) {
+        let on = 1; for (let k = Math.max(0, x - r), x1 = Math.min(w - 1, x + r); k <= x1; k++) if (!dil[off + k]) { on = 0; break; }
+        out[off + x] = on;
+      } }
+    } else {
+      for (let y = 0; y < h; y++) { const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r), off = y * w;
+        for (let x = 0; x < w; x++) { let on = 0; for (let k = y0; k <= y1; k++) if (bin[k * w + x]) { on = 1; break; } dil[off + x] = on; } }
+      for (let y = 0; y < h; y++) { const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r), off = y * w;
+        for (let x = 0; x < w; x++) { let on = 1; for (let k = y0; k <= y1; k++) if (!dil[k * w + x]) { on = 0; break; } out[off + x] = on; } }
+    }
+    return out;
+  }
+
+  function cclOrientedInk(closed, w, h, wantHoriz) {
+    const vis = new Uint8Array(w * h), stk = []; let ink = 0;
+    for (let i = 0; i < closed.length; i++) {
+      if (!closed[i] || vis[i]) continue;
+      vis[i] = 1; stk.push(i);
+      let area = 0, minX = w, maxX = -1, minY = h, maxY = -1;
+      while (stk.length) {
+        const cur = stk.pop(), cy = (cur / w) | 0, cx = cur - cy * w;
+        area++; if (cx < minX) minX = cx; if (cx > maxX) maxX = cx; if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+        if (cx > 0 && closed[cur - 1] && !vis[cur - 1]) { vis[cur - 1] = 1; stk.push(cur - 1); }
+        if (cx + 1 < w && closed[cur + 1] && !vis[cur + 1]) { vis[cur + 1] = 1; stk.push(cur + 1); }
+        if (cy > 0 && closed[cur - w] && !vis[cur - w]) { vis[cur - w] = 1; stk.push(cur - w); }
+        if (cy + 1 < h && closed[cur + w] && !vis[cur + w]) { vis[cur + w] = 1; stk.push(cur + w); }
+      }
+      if (area < 12) continue;
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      if (wantHoriz ? (bw >= bh * 1.6) : (bh >= bw * 1.6)) ink += area;
+    }
+    return ink;
+  }
+
+  function cclMedianSpan(bin, w, h) {
+    const vis = new Uint8Array(w * h), stk = [], spans = [];
+    for (let i = 0; i < bin.length; i++) {
+      if (!bin[i] || vis[i]) continue;
+      vis[i] = 1; stk.push(i);
+      let area = 0, minX = w, maxX = -1, minY = h, maxY = -1;
+      while (stk.length) {
+        const cur = stk.pop(), cy = (cur / w) | 0, cx = cur - cy * w;
+        area++; if (cx < minX) minX = cx; if (cx > maxX) maxX = cx; if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+        if (cx > 0 && bin[cur - 1] && !vis[cur - 1]) { vis[cur - 1] = 1; stk.push(cur - 1); }
+        if (cx + 1 < w && bin[cur + 1] && !vis[cur + 1]) { vis[cur + 1] = 1; stk.push(cur + 1); }
+        if (cy > 0 && bin[cur - w] && !vis[cur - w]) { vis[cur - w] = 1; stk.push(cur - w); }
+        if (cy + 1 < h && bin[cur + w] && !vis[cur + w]) { vis[cur + w] = 1; stk.push(cur + w); }
+      }
+      if (area >= 12) spans.push(Math.max(maxX - minX + 1, maxY - minY + 1));
+    }
+    if (!spans.length) return 0;
+    spans.sort((a, b) => a - b);
+    return spans[spans.length >> 1];
+  }
+
+  function detectVerticalAxis(cv) {
+    const { bin, sw, sh } = makeDownscaledBinary(cv, 440);
+    const medSpan = cclMedianSpan(bin, sw, sh);
+    const r = medSpan > 16 ? Math.max(4, Math.min(14, Math.round(medSpan * 0.38))) : 3;
+    const hInk = cclOrientedInk(morphClose1D(bin, sw, sh, r, true), sw, sh, true);
+    const vInk = cclOrientedInk(morphClose1D(bin, sw, sh, r, false), sw, sh, false);
+    return vInk > hInk * 1.35;
+  }
+
+  function detectUpsideDown(cv) {
+    const { bin, sw, sh } = makeDownscaledBinary(cv, 440);
+    const rows = horizProjRows(bin, sw, sh);
+    const r0 = uprightAsymmetryScore(rows, sh);
+    if (r0.bands < 2 || r0.ink < 24) return 0;
+    const revRows = new Float64Array(sh);
+    for (let i = 0; i < sh; i++) revRows[i] = rows[sh - 1 - i];
+    const r180 = uprightAsymmetryScore(revRows, sh);
+    if (r180.posBands < Math.ceil(r0.bands * 0.6)) return 0;
+    return r180.score > Math.max(10, r0.score * 1.35) && (r180.score - r0.score) > r0.ink * 0.05 ? 180 : 0;
+  }
+
+  function estimateSkewAngle(cv) {
+    const { bin, sw, sh } = makeDownscaledBinary(cv, 600);
+    const ptsX = [], ptsY = [], step = (sw * sh > 160000) ? 2 : 1;
+    const mx0 = Math.floor(sw * 0.03), mx1 = Math.ceil(sw * 0.97), my0 = Math.floor(sh * 0.03), my1 = Math.ceil(sh * 0.97);
+    for (let y = my0; y < my1; y += step) { const off = y * sw; for (let x = mx0; x < mx1; x += step) if (bin[off + x]) { ptsX.push(x); ptsY.push(y); } }
+    if (ptsX.length < 40) {
+      ptsX.length = ptsY.length = 0;
+      for (let y = 0; y < sh; y += step) { const off = y * sw; for (let x = 0; x < sw; x += step) if (bin[off + x]) { ptsX.push(x); ptsY.push(y); } }
+    }
+    if (ptsX.length < 40) return { deg: 0, conf: 0 };
+    const cx = sw / 2, cy = sh / 2, maxBins = Math.ceil(Math.hypot(sw, sh)) + 4, proj = new Int32Array(maxBins), offBin = Math.floor(maxBins / 2);
+    function scoreDeg(deg) {
+      const rad = (deg * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+      proj.fill(0);
+      for (let i = 0; i < ptsX.length; i++) {
+        const y2 = Math.round((ptsY[i] - cy) * cos - (ptsX[i] - cx) * sin + offBin);
+        if (y2 >= 0 && y2 < maxBins) proj[y2]++;
+      }
+      let sum = 0, sumSq = 0;
+      for (let i = 0; i < maxBins; i++) { const v = proj[i]; if (v) { sum += v; sumSq += v * v; } }
+      return sumSq - (sum * sum) / maxBins;
+    }
+    let bestDeg = 0, bestScore = -1, zeroScore = scoreDeg(0), sumScores = 0, cnt = 0;
+    for (let d = -15; d <= 15; d += 1) { const s = d === 0 ? zeroScore : scoreDeg(d); sumScores += s; cnt++; if (s > bestScore) { bestScore = s; bestDeg = d; } }
+    const b1 = bestDeg;
+    for (let d = Math.max(-15, b1 - 1.2); d <= Math.min(15, b1 + 1.2); d += 0.2) { const s = scoreDeg(d); if (s > bestScore) { bestScore = s; bestDeg = d; } }
+    const b2 = bestDeg;
+    for (let d = Math.max(-15, b2 - 0.3); d <= Math.min(15, b2 + 0.3); d += 0.1) { const s = scoreDeg(d); if (s > bestScore) { bestScore = s; bestDeg = d; } }
+    const ratio = bestScore / Math.max(1, zeroScore), gainMean = bestScore / Math.max(1, sumScores / Math.max(1, cnt));
+    if (Math.abs(bestDeg) < 0.45 || (ratio < 1.02 && gainMean < 1.06)) return { deg: 0, conf: ratio };
+    return { deg: Number(bestDeg.toFixed(2)), conf: ratio };
+  }
+
+  function laplacianVariance(gray, w, h) {
+    let sum = 0, sumSq = 0, cnt = 0;
+    const step = Math.max(1, Math.floor(Math.max(w, h) / 400));
+    for (let y = 1; y < h - 1; y += step) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x += step) {
+        const idx = row + x, lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - w] - gray[idx + w];
+        sum += lap; sumSq += lap * lap; cnt++;
+      }
+    }
+    if (!cnt) return 9999;
+    const mean = sum / cnt;
+    return sumSq / cnt - mean * mean;
+  }
+
+  function applyMildSharpen(gray, w, h) {
+    const out = new Uint8Array(gray.length), amount = 0.45, maxDelta = 34;
+    for (let y = 0; y < h; y++) {
+      const row = y * w, ym = y > 0 ? y - 1 : 0, yp = y < h - 1 ? y + 1 : h - 1;
+      for (let x = 0; x < w; x++) {
+        const xm = x > 0 ? x - 1 : 0, xp = x < w - 1 ? x + 1 : w - 1;
+        const blur = (gray[ym * w + xm] + gray[ym * w + x] + gray[ym * w + xp] + gray[row + xm] + gray[row + x] + gray[row + xp] + gray[yp * w + xm] + gray[yp * w + x] + gray[yp * w + xp]) / 9;
+        const orig = gray[row + x];
+        let delta = amount * (orig - blur);
+        if (delta > maxDelta) delta = maxDelta; else if (delta < -maxDelta) delta = -maxDelta;
+        const v = Math.round(orig + delta);
+        out[row + x] = v >= 255 ? 255 : (v <= 0 ? 0 : v);
+      }
+    }
+    return out;
+  }
+
+  function sauvolaBinarize(gray, w, h, winSize, k) {
+    const sw = w + 1, sh = h + 1, sum = new Float64Array(sw * sh), sumSq = new Float64Array(sw * sh);
+    for (let y = 1; y <= h; y++) {
+      const gRow = (y - 1) * w, sRow = y * sw, pRow = (y - 1) * sw; let rSum = 0, rSq = 0;
+      for (let x = 1; x <= w; x++) {
+        const v = gray[gRow + x - 1]; rSum += v; rSq += v * v;
+        sum[sRow + x] = sum[pRow + x] + rSum; sumSq[sRow + x] = sumSq[pRow + x] + rSq;
+      }
+    }
+    let win = winSize != null ? Math.round(winSize) : Math.round(Math.max(w, h) / 18);
+    win = Math.max(25, Math.min(65, win)); if (win % 2 === 0) win++;
+    const half = (win - 1) >> 1, kv = k != null ? Number(k) : 0.2, out = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y1 = Math.max(0, y - half), y2 = Math.min(h - 1, y + half), r1 = y1 * sw, r2 = (y2 + 1) * sw, row = y * w;
+      for (let x = 0; x < w; x++) {
+        const x1 = Math.max(0, x - half), x2 = Math.min(w - 1, x + half), area = (x2 - x1 + 1) * (y2 - y1 + 1);
+        const s = sum[r2 + x2 + 1] - sum[r1 + x2 + 1] - sum[r2 + x1] + sum[r1 + x1];
+        const sq = sumSq[r2 + x2 + 1] - sumSq[r1 + x2 + 1] - sumSq[r2 + x1] + sumSq[r1 + x1];
+        const mean = s / area, std = Math.sqrt(Math.max(0, sq / area - mean * mean));
+        const thr = Math.max(mean < 145 ? 115 : 0, mean * (1 + kv * (std / 128 - 1)));
+        out[row + x] = gray[row + x] < thr ? 0 : 255;
+      }
+    }
+    return out;
+  }
+
+  function detectDeskBounds(cv) {
+    const w = cv.width, h = cv.height;
+    if (w < 48 || h < 48) return null;
+    const d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    const lumAt = (x, y) => {
+      const cx = Math.max(0, Math.min(w - 1, x)), cy = Math.max(0, Math.min(h - 1, y));
+      const p = (cy * w + cx) * 4;
+      return 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    };
+    const cornerAvg = (cx, cy) => {
+      let s = 0, c = 0;
+      for (let dy = -2; dy <= 2; dy += 2) for (let dx = -2; dx <= 2; dx += 2) { s += lumAt(cx + dx, cy + dy); c++; }
+      return s / Math.max(1, c);
+    };
+    const vTL = cornerAvg(3, 3), vTR = cornerAvg(w - 4, 3), vBL = cornerAvg(3, h - 4), vBR = cornerAvg(w - 4, h - 4);
+    const cTL = vTL < 175, cTR = vTR < 175, cBL = vBL < 175, cBR = vBR < 175;
+    const darkCorners = (cTL ? 1 : 0) + (cTR ? 1 : 0) + (cBL ? 1 : 0) + (cBR ? 1 : 0);
+    const hasOppositeDark = (cTL && cBR) || (cTR && cBL);
+    const isamp = [];
+    for (let iy = 0.25; iy <= 0.751; iy += 0.125) for (let ix = 0.25; ix <= 0.751; ix += 0.125) isamp.push(lumAt(Math.floor(w * ix), Math.floor(h * iy)));
+    isamp.sort((a, b) => a - b);
+    const centerLuma = isamp[Math.floor(isamp.length * 0.75)] || 0;
+    if ((!hasOppositeDark && darkCorners < 3) || centerLuma <= 195) return null;
+    const darkVals = [vTL, vTR, vBL, vBR].filter(v => v < 175);
+    const bgLuma = darkVals.length ? darkVals.reduce((a, b) => a + b, 0) / darkVals.length : 80;
+    const paperThr = Math.min(185, Math.max(110, Math.round(bgLuma + (centerLuma - bgLuma) * 0.42)));
+    const sx = Math.max(1, Math.floor(w / 240)), sy = Math.max(1, Math.floor(h / 240));
+    const rb = new Float32Array(h), cb = new Float32Array(w);
+    for (let y = 0; y < h; y += sy) {
+      let bc = 0, tc = 0; for (let x = 0; x < w; x += sx) { if (lumAt(x, y) > paperThr) bc++; tc++; }
+      const r = bc / Math.max(1, tc);
+      for (let yy = y; yy < Math.min(h, y + sy); yy++) rb[yy] = r;
+    }
+    for (let x = 0; x < w; x += sx) {
+      let bc = 0, tc = 0; for (let y = 0; y < h; y += sy) { if (lumAt(x, y) > paperThr) bc++; tc++; }
+      const r = bc / Math.max(1, tc);
+      for (let xx = x; xx < Math.min(w, x + sx); xx++) cb[xx] = r;
+    }
+    let py0 = 0; while (py0 < h - 1 && (rb[py0] || 0) < 0.22) py0++;
+    let py1 = h - 1; while (py1 > py0 && (rb[py1] || 0) < 0.22) py1--;
+    let px0 = 0; while (px0 < w - 1 && (cb[px0] || 0) < 0.22) px0++;
+    let px1 = w - 1; while (px1 > px0 && (cb[px1] || 0) < 0.22) px1--;
+    const cw = px1 - px0 + 1, ch = py1 - py0 + 1;
+    if (cw > w * 0.3 && ch > h * 0.3 && (cw * ch) / (w * h) < 0.94) {
+      const { cv: out, ctx } = makeCanvas(cw, ch);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(cv, px0, py0, cw, ch, 0, 0, cw, ch);
+      freeCanvas(cv);
+      return out;
+    }
+    return null;
+  }
+
+  function trimMargins(cv) {
+    const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      const off = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        const p = off + x * 4;
+        if (d[p] < 236 || d[p + 1] < 236 || d[p + 2] < 236) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) return { cv, trimmed: false };
+    const pad = Math.max(8, Math.min(24, Math.round(Math.min(w, h) * 0.02)));
+    const x0 = Math.max(0, minX - pad), y0 = Math.max(0, minY - pad);
+    const x1 = Math.min(w - 1, maxX + pad), y1 = Math.min(h - 1, maxY + pad);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    if (cw < 16 || ch < 16 || (cw * ch) / (w * h) > 0.96) return { cv, trimmed: false };
+    const { cv: out, ctx: octx } = makeCanvas(cw, ch);
+    octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, cw, ch);
+    octx.drawImage(cv, x0, y0, cw, ch, 0, 0, cw, ch);
+    freeCanvas(cv);
+    return { cv: out, trimmed: true };
+  }
+
+  async function pre(imageOrBitmap, opts) {
+    opts = opts || {};
+    const steps = [], mode = opts.mode || 'standard';
+    let work = null;
+    try {
+      const dec = await decodeToCanvas(imageOrBitmap);
+      work = dec.cv;
+      steps.push('decode(' + dec.origW + 'x' + dec.origH + ')');
+
+      if (opts.invertDarkBg === true) {
+        const ctxInv = work.getContext('2d'), idInv = ctxInv.getImageData(0, 0, work.width, work.height), dd = idInv.data;
+        for (let p = 0; p < dd.length; p += 4) { dd[p] = 255 - dd[p]; dd[p + 1] = 255 - dd[p + 1]; dd[p + 2] = 255 - dd[p + 2]; }
+        ctxInv.putImageData(idInv, 0, 0);
+        steps.push('invert:dark-bg');
+      }
+
+      if (opts.trim !== false && opts.invertDarkBg !== true) {
+        const deskCut = detectDeskBounds(work);
+        if (deskCut) { work = deskCut; steps.push('trim:desk(' + work.width + 'x' + work.height + ')'); }
+      }
+
+      work = resizeCanvasIfNeeded(work, opts.resize !== false, steps);
+
+      const wantGray = opts.grayscale !== false;
+      const wantInk = opts.inkEnhance !== false;
+      const wantIllum = opts.illumination !== false;
+      const wantLines = opts.removeLines === true;
+      const wantDenoise = opts.denoise !== false;
+      const wantSharp = opts.sharpen !== false;
+      const wantBin = opts.binarize != null ? !!opts.binarize : (mode === 'fast');
+
+      if (wantGray || wantIllum || wantLines) {
+        const ctx = work.getContext('2d'), id = ctx.getImageData(0, 0, work.width, work.height);
+        let gray = toGrayUint8(id, wantInk);
+        if (wantGray) steps.push(wantInk ? 'ink-gray' : 'grayscale');
+        if (wantIllum) { gray = balanceIllumination(gray, work.width, work.height); steps.push('illumination'); }
+        if (wantLines) { const lr = suppressRuledLines(gray, work.width, work.height); gray = lr.gray; steps.push('lines-removed:' + lr.removed); }
+        if (wantGray) writeGrayToCanvas(work, gray);
+        else {
+          const baseG = toGrayUint8(id, false), d = id.data;
+          for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+            const r = gray[i] / Math.max(1, baseG[i]);
+            d[p] = Math.min(255, Math.round(d[p] * r)); d[p + 1] = Math.min(255, Math.round(d[p + 1] * r));
+            d[p + 2] = Math.min(255, Math.round(d[p + 2] * r)); d[p + 3] = 255;
+          }
+          ctx.putImageData(id, 0, 0);
+        }
+      }
+
+      const manualRot = ((Number(opts.rotation) || 0) % 360 + 360) % 360;
+      if (manualRot) { work = rotateCanvasRightAngle(work, manualRot); steps.push('rotateManual:' + manualRot); }
+
+      let detectedRot = 0;
+      const customScore = opts.autoRotate !== false && typeof opts.scoreOrientation === 'function';
+      if (opts.autoRotate !== false && !customScore && detectVerticalAxis(work)) {
+        work = rotateCanvasRightAngle(work, 90); detectedRot = 90;
+      }
+
+      let skew = 0;
+      if (opts.deskew !== false) {
+        const sk = estimateSkewAngle(work); skew = sk.deg;
+        if (Math.abs(skew) >= 0.45) { work = rotateCanvasSmall(work, -skew); steps.push('deskew:' + skew); }
+        else steps.push('deskew:0');
+      } else steps.push('deskew:off');
+
+      if (opts.autoRotate !== false) {
+        if (customScore) {
+          let bestDeg = 0, bestSc = -Infinity;
+          for (const deg of [0, 90, 180, 270]) {
+            const { cv: cp, ctx: cctx } = makeCanvas(work.width, work.height); cctx.drawImage(work, 0, 0);
+            const probe = rotateCanvasRightAngle(cp, deg);
+            try { const sc = await opts.scoreOrientation(probe, deg); if (sc > bestSc) { bestSc = sc; bestDeg = deg; } }
+            finally { freeCanvas(probe); }
+          }
+          detectedRot = bestDeg; if (detectedRot) work = rotateCanvasRightAngle(work, detectedRot);
+        } else {
+          const flip = detectUpsideDown(work);
+          if (flip) { work = rotateCanvasRightAngle(work, flip); detectedRot = (detectedRot + flip) % 360; }
+        }
+        steps.push('autoRotate:' + detectedRot);
+      } else steps.push('autoRotate:off');
+
+      let lapVar = null;
+      if (wantSharp || wantBin || wantDenoise) {
+        const id = work.getContext('2d').getImageData(0, 0, work.width, work.height);
+        let gray = toGrayUint8(id, false), modified = false;
+        if (wantDenoise) { gray = edgePreserveDenoise(gray, work.width, work.height); modified = true; steps.push('denoise'); }
+        if (wantSharp) {
+          lapVar = laplacianVariance(gray, work.width, work.height);
+          const thr = opts.sharpThreshold != null ? Number(opts.sharpThreshold) : SHARP_THRESHOLD;
+          if (lapVar < thr) { gray = applyMildSharpen(gray, work.width, work.height); modified = true; steps.push('sharpen:applied(' + Math.round(lapVar) + ')'); }
+          else steps.push('sharpen:skip(' + Math.round(lapVar) + ')');
+        }
+        if (wantBin) { gray = sauvolaBinarize(gray, work.width, work.height, opts.sauvolaWindow, opts.sauvolaK); modified = true; steps.push('binarize:sauvola'); }
+        if (modified) writeGrayToCanvas(work, gray);
+      }
+
+      let trimmed = false;
+      if (opts.trim !== false) {
+        const tr = trimMargins(work); work = tr.cv; trimmed = tr.trimmed;
+        steps.push(trimmed ? 'trim:yes' : 'trim:skip');
+      } else steps.push('trim:off');
+
+      const out = work; work = null;
+      return {
+        canvas: out, steps, skew,
+        info: {
+          width: out.width, height: out.height,
+          rotation: (manualRot + detectedRot) % 360, autoRotation: detectedRot,
+          laplacianVar: lapVar != null ? Math.round(lapVar) : null, binarized: wantBin, trimmed
+        }
+      };
+    } catch (e) {
+      freeCanvas(work);
+      if (e && typeof e.code === 'string') throw e;
+      if (e instanceof RangeError) throw mkErr('too-large-for-device');
+      throw e;
+    }
+  }
+
+  function attach(libx) {
+    libx.ocr2 = libx.ocr2 || {};
+    libx.ocr2.pre = pre;
+    libx.ocr2._freeCanvas = freeCanvas;
+  }
+
+  if (win.LIBX) attach(win.LIBX);
+  else {
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (win.LIBX) { clearInterval(iv); attach(win.LIBX); }
+      else if (Date.now() - t0 >= 3000) { clearInterval(iv); say('ocr-pre: không thấy LIBX'); }
+    }, 100);
+  }
+})();
+</script>
+
+<!-- ===== 2. ocr-eng (34398 bytes) ===== -->
+<script id="ocr-eng">
+/* ===== ocr-eng (v2.1): Nhanh (Tesseract) + Chuẩn (DB Det gộp dấu + chia dòng dài + sắp cột) + AI viết tay ===== */
+(function () {
+  'use strict';
+  const win = window, doc = document;
+  const ORT_VER = '1.20.1';
+  const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + ORT_VER + '/dist/ort.min.js';
+  const ORT_WASM_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + ORT_VER + '/dist/';
+  const CACHE_NAME = 'dobai-ocr2-v1';
+  const DEF_MODEL_BASE = '/ocr/vietocr/';
+  const MAX_CANVAS_PX = 12000000;
+  const VISION_PROMPT = 'Hãy chép nguyên văn từng dòng chữ trong ảnh (giữ nguyên dấu tiếng Việt, chính tả, ký hiệu toán học và xuống dòng). Nếu ảnh có 2 cột, đọc hết cột trái từ trên xuống dưới rồi mới sang cột phải. Chỗ nào thật sự không đọc được thì ghi [?]. Không tự đoán thêm từ, không bình luận hay giải thích.';
+
+  const SHA256 = {
+    'vietocr.json': '518345b7672fd36e534fb8ffcf6f6599c687793541259170834789fe2f7dd6e6',
+    'det.onnx': '090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f',
+    'vietocr_decoder.onnx': '73b92cd370563952b345703ecdce84d8374a9f0a7018afee062170efe04f21f5',
+    'vietocr_encoder.onnx': '7375c11ad23d52547a344ec5f53adf89db8302f035ceb3f1e67cff2c04069ae7'
+  };
+  const ENC_PARTS = ['vietocr_encoder.onnx.part00', 'vietocr_encoder.onnx.part01', 'vietocr_encoder.onnx.part02', 'vietocr_encoder.onnx.part03'];
+
+  const say = m => { try { if (typeof toast === 'function') toast(m); } catch (e) {} };
+  const yieldTick = () => new Promise(r => setTimeout(r, 0));
+
+  function mkErr(code, detail) {
+    try {
+      if (win.TL && typeof win.TL.mkErr === 'function') return win.TL.mkErr(code, detail);
+      if (win.LIBX && win.LIBX._ && typeof win.LIBX._.mkErr === 'function') return win.LIBX._.mkErr(code, detail);
+    } catch (e) {}
+    const e = new Error(detail ? String(detail) : ('Lỗi OCR (' + code + ')'));
+    e.code = code;
+    return e;
+  }
+
+  function checkAbort(signal) {
+    if (signal && signal.aborted) { const e = mkErr('invalid', 'Đã hủy xử lý.'); e.aborted = true; throw e; }
+  }
+  function freeCanvas(cv) { if (cv) try { cv.width = 0; cv.height = 0; } catch (e) {} }
+  function isOomErr(e) {
+    if (!e || e.aborted) return false;
+    if (e instanceof RangeError || e.code === 'too-large-for-device') return true;
+    return /out of memory|oom|cannot enlarge memory|wasm memory|allocat|memory access out of bounds/i.test(String((e && e.message) || e || ''));
+  }
+
+  async function sha256Hex(buf) {
+    if (!win.crypto || !win.crypto.subtle || typeof win.crypto.subtle.digest !== 'function') throw mkErr('unsupported', 'Trình duyệt thiếu crypto.subtle để kiểm SHA-256');
+    const dig = await win.crypto.subtle.digest('SHA-256', buf), arr = new Uint8Array(dig);
+    let hex = ''; for (let i = 0; i < arr.length; i++) hex += arr[i].toString(16).padStart(2, '0');
+    return hex;
+  }
+
+  function concatBuffers(parts) {
+    let total = 0; for (let i = 0; i < parts.length; i++) total += parts[i].byteLength;
+    const out = new Uint8Array(total); let off = 0;
+    for (let i = 0; i < parts.length; i++) { out.set(new Uint8Array(parts[i]), off); off += parts[i].byteLength; }
+    return out.buffer;
+  }
+
+  async function fetchWithProgress(url, signal, onChunk) {
+    let res;
+    try { res = await fetch(url, { signal }); }
+    catch (e) { if (signal && signal.aborted) { const ab = mkErr('invalid', 'Đã hủy xử lý.'); ab.aborted = true; throw ab; } throw mkErr('network', 'Chưa cài mô hình OCR — xem hướng dẫn'); }
+    if (!res || !res.ok) throw mkErr('network', 'Chưa cài mô hình OCR — xem hướng dẫn');
+    if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader(), chunks = []; let received = 0;
+      while (true) {
+        checkAbort(signal);
+        const step = await reader.read(); if (step.done) break;
+        if (step.value) {
+          chunks.push(step.value.buffer.slice(step.value.byteOffset, step.value.byteOffset + step.value.byteLength));
+          received += step.value.byteLength;
+          if (onChunk) onChunk(step.value.byteLength, received);
+        }
+      }
+      return concatBuffers(chunks);
+    }
+    const ab = await res.arrayBuffer(); if (onChunk) onChunk(ab.byteLength, ab.byteLength); return ab;
+  }
+
+  async function openCache() {
+    if (typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return null;
+    try { return await caches.open(CACHE_NAME); } catch (e) { return null; }
+  }
+
+  async function hasModelCache(modelBase) {
+    const base = (modelBase == null ? DEF_MODEL_BASE : String(modelBase)).replace(/\/?$/, '/');
+    const c = await openCache(); if (!c) return false;
+    try {
+      const keys = ['vietocr.json', 'det.onnx', 'vietocr_decoder.onnx', 'vietocr_encoder.onnx'];
+      for (let i = 0; i < keys.length; i++) if (!(await c.match(base + keys[i]))) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function clearModelCache() {
+    await releaseSessions();
+    if (typeof caches === 'undefined' || !caches || typeof caches.delete !== 'function') return false;
+    try { return await caches.delete(CACHE_NAME); } catch (e) { return false; }
+  }
+
+  async function getCachedOrFetchModel(name, base, signal, progTracker) {
+    const url = base + name, cache = await openCache();
+    if (cache) { try { const cached = await cache.match(url); if (cached) return await cached.arrayBuffer(); } catch (e) {} }
+    let buf;
+    if (name === 'vietocr_encoder.onnx') {
+      const partBufs = [];
+      for (let i = 0; i < ENC_PARTS.length; i++) {
+        checkAbort(signal);
+        partBufs.push(await fetchWithProgress(base + ENC_PARTS[i], signal, inc => { progTracker.loaded += inc; progTracker.emit(); }));
+      }
+      buf = concatBuffers(partBufs);
+    } else {
+      buf = await fetchWithProgress(url, signal, inc => { progTracker.loaded += inc; progTracker.emit(); });
+    }
+    const expectSha = SHA256[name];
+    if (expectSha) {
+      const actualSha = await sha256Hex(buf);
+      if (actualSha !== expectSha) throw mkErr('ocr2-model', 'Tệp mô hình "' + name + '" bị hỏng hoặc sai SHA-256.');
+    }
+    if (cache) {
+      try { await cache.put(url, new Response(buf.slice(0), { headers: { 'Content-Type': name.endsWith('.json') ? 'application/json' : 'application/octet-stream' } })); } catch (e) {}
+    }
+    return buf;
+  }
+
+  let ORT_PROM = null;
+  function loadOrt(signal) {
+    if (win.ort && typeof win.ort.InferenceSession !== 'undefined') return Promise.resolve(win.ort);
+    if (ORT_PROM) return ORT_PROM;
+    ORT_PROM = new Promise((ok, no) => {
+      checkAbort(signal);
+      const s = doc.createElement('script'); s.src = ORT_CDN; s.async = true; s.crossOrigin = 'anonymous';
+      s.onload = () => { if (win.ort) ok(win.ort); else no(mkErr('network', 'Không khởi tạo được onnxruntime-web')); };
+      s.onerror = () => { s.remove(); ORT_PROM = null; no(mkErr('network', 'Không tải được onnxruntime-web từ CDN')); };
+      doc.head.appendChild(s);
+    }).catch(e => { ORT_PROM = null; throw e; });
+    return ORT_PROM;
+  }
+
+  let SESS_STATE = { base: '', det: null, enc: null, dec: null, meta: null };
+  async function releaseSessions() {
+    const list = [SESS_STATE.det, SESS_STATE.enc, SESS_STATE.dec];
+    SESS_STATE = { base: '', det: null, enc: null, dec: null, meta: SESS_STATE.meta };
+    for (let i = 0; i < list.length; i++) if (list[i] && typeof list[i].release === 'function') try { await list[i].release(); } catch (e) {}
+  }
+
+  async function ensureStandardModels(modelBase, onProg, signal) {
+    const base = (modelBase == null ? DEF_MODEL_BASE : String(modelBase)).replace(/\/?$/, '/');
+    const progTracker = {
+      loaded: 0, total: 99.3 * 1048576,
+      emit() {
+        if (!onProg) return;
+        const pct = Math.min(48, 4 + Math.round((this.loaded / this.total) * 44));
+        onProg(pct, 'Đang tải mô hình… (' + (this.loaded / 1048576).toFixed(1) + '/' + (this.total / 1048576).toFixed(1) + ' MB)');
+      }
+    };
+    const meta = JSON.parse(new TextDecoder().decode(await getCachedOrFetchModel('vietocr.json', base, signal, progTracker)));
+    if (SESS_STATE.det && SESS_STATE.enc && SESS_STATE.dec && SESS_STATE.base === base) {
+      return { ort: win.ort, det: SESS_STATE.det, enc: SESS_STATE.enc, dec: SESS_STATE.dec, meta };
+    }
+    const ort = await loadOrt(signal); checkAbort(signal);
+    if (ort.env && ort.env.wasm) {
+      if (!ort.env.wasm.wasmPaths) ort.env.wasm.wasmPaths = ORT_WASM_BASE;
+      ort.env.wasm.numThreads = win.crossOriginIsolated ? Math.min(4, (navigator.hardwareConcurrency || 2)) : 1;
+    }
+    const detBuf = await getCachedOrFetchModel('det.onnx', base, signal, progTracker);
+    const decBuf = await getCachedOrFetchModel('vietocr_decoder.onnx', base, signal, progTracker);
+    const encBuf = await getCachedOrFetchModel('vietocr_encoder.onnx', base, signal, progTracker);
+    checkAbort(signal);
+    if (onProg) onProg(50, 'Đang nạp bộ máy OCR vào bộ nhớ…');
+    await releaseSessions();
+    const sessOpts = { executionProviders: ['wasm'] };
+    const det = await ort.InferenceSession.create(new Uint8Array(detBuf), sessOpts);
+    const enc = await ort.InferenceSession.create(new Uint8Array(encBuf), sessOpts);
+    const dec = await ort.InferenceSession.create(new Uint8Array(decBuf), sessOpts);
+    SESS_STATE = { base, det, enc, dec, meta };
+    return { ort, det, enc, dec, meta };
+  }
+
+  async function installModels(onProg, signal, modelBase) {
+    const base = (modelBase == null ? DEF_MODEL_BASE : String(modelBase)).replace(/\/?$/, '/');
+    const progTracker = {
+      loaded: 0, total: 99.3 * 1048576,
+      emit() {
+        if (!onProg) return;
+        const pct = Math.min(99, Math.max(1, Math.round((this.loaded / this.total) * 100)));
+        onProg(pct, 'Đang tải mô hình… (' + (this.loaded / 1048576).toFixed(1) + '/' + (this.total / 1048576).toFixed(1) + ' MB)');
+      }
+    };
+    await getCachedOrFetchModel('vietocr.json', base, signal, progTracker);
+    await getCachedOrFetchModel('det.onnx', base, signal, progTracker);
+    await getCachedOrFetchModel('vietocr_decoder.onnx', base, signal, progTracker);
+    await getCachedOrFetchModel('vietocr_encoder.onnx', base, signal, progTracker);
+    if (onProg) onProg(100, 'Đã cài xong mô hình OCR chính xác.');
+    return true;
+  }
+
+  function prepareDetInput(cv) {
+    const ow = cv.width, oh = cv.height, sc = Math.min(1, 960 / Math.max(ow, oh));
+    const rw = Math.max(1, Math.round(ow * sc)), rh = Math.max(1, Math.round(oh * sc));
+    const pw = Math.max(32, Math.ceil(rw / 32) * 32), ph = Math.max(32, Math.ceil(rh / 32) * 32);
+    if (pw * ph > MAX_CANVAS_PX) throw mkErr('too-large-for-device');
+    const padCv = doc.createElement('canvas'); padCv.width = pw; padCv.height = ph;
+    const ctx = padCv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, pw, ph);
+    ctx.drawImage(cv, 0, 0, rw, rh);
+    const data = ctx.getImageData(0, 0, pw, ph).data; freeCanvas(padCv);
+    const n = pw * ph, arr = new Float32Array(3 * n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      arr[i] = (data[p] / 255 - 0.485) / 0.229;
+      arr[n + i] = (data[p + 1] / 255 - 0.456) / 0.224;
+      arr[2 * n + i] = (data[p + 2] / 255 - 0.406) / 0.225;
+    }
+    return { arr, pw, ph, scaleX: rw / ow, scaleY: rh / oh, rw, rh };
+  }
+
+  function mergeDiacriticBoxes(boxes) {
+    if (boxes.length <= 1) return boxes.slice();
+    const hs = boxes.map(b => b.h).sort((a, b) => a - b), medH = hs[hs.length >> 1] || 16;
+    const sorted = boxes.slice().sort((a, b) => b.w * b.h - a.w * a.h || a.y - b.y), used = new Uint8Array(sorted.length), out = [];
+    for (let i = 0; i < sorted.length; i++) {
+      if (used[i]) continue;
+      let cur = Object.assign({}, sorted[i]);
+      for (let j = 0; j < sorted.length; j++) {
+        if (i === j || used[j]) continue;
+        const cand = sorted[j];
+        if (cand.h > medH * 0.65 || cand.w > medH * 1.1) continue;
+        const hOverlap = Math.min(cur.x + cur.w, cand.x + cand.w) - Math.max(cur.x, cand.x) > -Math.max(4, medH * 0.25);
+        const vDist = Math.max(cur.y - (cand.y + cand.h), cand.y - (cur.y + cur.h), 0);
+        const hAlign = Math.abs((cur.x + cur.w / 2) - (cand.x + cand.w / 2)) <= Math.max(cur.w * 0.65, medH * 0.8);
+        if (hOverlap && hAlign && vDist <= medH * 0.55) {
+          const x1 = Math.min(cur.x, cand.x), y1 = Math.min(cur.y, cand.y);
+          const x2 = Math.max(cur.x + cur.w, cand.x + cand.w), y2 = Math.max(cur.y + cur.h, cand.y + cand.h);
+          cur = { x: x1, y: y1, w: x2 - x1, h: y2 - y1, score: (cur.score + cand.score) * 0.5 };
+          used[j] = 1;
+        }
+      }
+      out.push(cur);
+    }
+    return out;
+  }
+
+  function sortSingleColumn(boxes) {
+    const sorted = boxes.slice().sort((a, b) => a.y - b.y || a.x - b.x), ordered = [];
+    for (let i = 0; i < sorted.length; i++) {
+      const b = sorted[i]; let placed = false;
+      for (let j = ordered.length - 1; j >= 0 && j >= ordered.length - 4; j--) {
+        const grp = ordered[j];
+        if (Math.abs(grp.cy - (b.y + b.h / 2)) <= Math.max(8, Math.min(grp.h, b.h) * 0.55)) { grp.items.push(b); placed = true; break; }
+      }
+      if (!placed) ordered.push({ cy: b.y + b.h / 2, h: b.h, items: [b] });
+    }
+    const flat = [];
+    for (let i = 0; i < ordered.length; i++) {
+      ordered[i].items.sort((a, b) => a.x - b.x);
+      for (let j = 0; j < ordered[i].items.length; j++) flat.push(ordered[i].items[j]);
+    }
+    return flat;
+  }
+
+  function sortColumnAware(boxes, pageW) {
+    if (boxes.length >= 6 && pageW > 0) {
+      const hs = boxes.map(b => b.h).sort((a, b) => a - b), medH = hs[hs.length >> 1] || 18;
+      const xL = Math.floor(pageW * 0.28), xR = Math.ceil(pageW * 0.72), step = Math.max(2, Math.round(pageW / 240));
+      let bestStart = -1, bestW = 0, curStart = -1;
+      for (let x = xL; x <= xR; x += step) {
+        let crossed = false;
+        for (let i = 0; i < boxes.length; i++) if (boxes[i].x < x && boxes[i].x + boxes[i].w > x) { crossed = true; break; }
+        if (!crossed) {
+          if (curStart < 0) curStart = x;
+          const gw = x - curStart + step;
+          if (gw > bestW) { bestW = gw; bestStart = curStart; }
+        } else curStart = -1;
+      }
+      if (bestW >= Math.max(14, medH * 1.1)) {
+        const splitX = bestStart + bestW / 2;
+        const left = boxes.filter(b => b.x + b.w / 2 < splitX), right = boxes.filter(b => b.x + b.w / 2 >= splitX);
+        if (left.length >= 2 && right.length >= 2) return sortSingleColumn(left).concat(sortSingleColumn(right));
+      }
+    }
+    return sortSingleColumn(boxes);
+  }
+
+  function extractDbBoxes(probData, pw, ph, rw, rh, scaleX, scaleY, origW, origH, notes) {
+    const visited = new Uint8Array(pw * ph), queue = new Int32Array(Math.min(pw * ph, 262144)), boxes = [];
+    let skippedVert = 0;
+    for (let y = 0; y < rh; y++) {
+      for (let x = 0; x < rw; x++) {
+        const start = y * pw + x;
+        if (visited[start] || probData[start] < 0.3) continue;
+        let qHead = 0, qTail = 0; queue[qTail++] = start; visited[start] = 1;
+        let minX = x, maxX = x, minY = y, maxY = y, cnt = 0;
+        while (qHead < qTail) {
+          const cur = queue[qHead++], cx = cur % pw, cy = (cur / pw) | 0; cnt++;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx; if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = cy + dy; if (ny < 0 || ny >= rh) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const nx = cx + dx; if (nx < 0 || nx >= rw) continue;
+              const ni = ny * pw + nx;
+              if (!visited[ni] && probData[ni] >= 0.3) { visited[ni] = 1; if (qTail < queue.length) queue[qTail++] = ni; }
+            }
+          }
+        }
+        if (cnt < 8) continue;
+        let sumProb = 0; const bw = maxX - minX + 1, bh = maxY - minY + 1;
+        for (let yy = minY; yy <= maxY; yy++) { const row = yy * pw; for (let xx = minX; xx <= maxX; xx++) sumProb += probData[row + xx]; }
+        const boxScore = sumProb / (bw * bh);
+        if (boxScore < 0.5) continue;
+        const d = (cnt * 2.0) / Math.max(4, 2 * (bw + bh));
+        const bx = Math.max(0, Math.floor((minX - d) / scaleX) - 4), by = Math.max(0, Math.floor((minY - d) / scaleY) - 4);
+        const bx2 = Math.min(origW, Math.ceil((maxX + 1 + d) / scaleX) + 4), by2 = Math.min(origH, Math.ceil((maxY + 1 + d) / scaleY) + 4);
+        const fw = bx2 - bx, fh = by2 - by;
+        if (fw < 6 || fh < 6) continue;
+        if ((bh > 3 * bw && fh > 2.0 * fw) || fh > 3 * fw) { skippedVert++; continue; }
+        boxes.push({ x: bx, y: by, w: fw, h: fh, score: boxScore });
+      }
+    }
+    if (skippedVert && notes) notes.push('Đã bỏ qua ' + skippedVert + ' vùng dọc/nhiễu (chiều cao > 3× chiều rộng).');
+    return sortColumnAware(mergeDiacriticBoxes(boxes), origW);
+  }
+
+  function prepareRecInput(srcCv, box, meta) {
+    const H = meta.image_height || 32, minW = meta.image_min_width || 32, maxW = meta.image_max_width || 512;
+    let nw = Math.ceil(Math.floor((H * box.w) / Math.max(1, box.h)) / 10) * 10;
+    nw = Math.min(maxW, Math.max(minW, nw));
+    const padY = Math.min(2, box.y), padBottom = Math.min(2, Math.max(0, srcCv.height - (box.y + box.h)));
+    const cropCv = doc.createElement('canvas'); cropCv.width = nw; cropCv.height = H;
+    const ctx = cropCv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, nw, H);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(srcCv, box.x, box.y - padY, box.w, box.h + padY + padBottom, 0, 1, nw, H - 2);
+    const data = ctx.getImageData(0, 0, nw, H).data; freeCanvas(cropCv);
+    const n = nw * H, arr = new Float32Array(3 * n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      arr[i] = data[p] / 255.0; arr[n + i] = data[p + 1] / 255.0; arr[2 * n + i] = data[p + 2] / 255.0;
+    }
+    return { arr, nw, H };
+  }
+
+  function splitWideBox(box, meta) {
+    const H = meta.image_height || 32, maxW = meta.image_max_width || 512;
+    const projW = Math.ceil(Math.floor((H * box.w) / Math.max(1, box.h)) / 10) * 10;
+    if (projW <= maxW) return [box];
+    const maxBoxW = Math.max(box.h * 4, Math.floor((maxW / H) * box.h));
+    const overlap = Math.max(Math.round(box.h * 1.4), Math.round(maxBoxW * 0.14));
+    const step = Math.max(16, maxBoxW - overlap), chunks = [], endX = box.x + box.w;
+    let curX = box.x;
+    while (curX < endX) {
+      const cw = Math.min(maxBoxW, endX - curX);
+      chunks.push({ x: curX, y: box.y, w: cw, h: box.h, score: box.score });
+      if (curX + cw >= endX) break;
+      curX += step;
+    }
+    return chunks;
+  }
+
+  function stitchTexts(chunks) {
+    if (!chunks.length) return '';
+    let acc = chunks[0].trim();
+    for (let i = 1; i < chunks.length; i++) {
+      const nxt = chunks[i].trim(); if (!nxt) continue;
+      const aw = acc.split(/\s+/), nw = nxt.split(/\s+/); let ow = 0;
+      for (let k = Math.min(aw.length, nw.length, 4); k >= 1; k--) {
+        if (aw.slice(aw.length - k).join(' ').toLowerCase() === nw.slice(0, k).join(' ').toLowerCase()) { ow = k; break; }
+      }
+      if (ow > 0) acc += ' ' + nw.slice(ow).join(' ');
+      else {
+        const tail = acc.slice(-12).toLowerCase(); let oc = 0;
+        for (let k = Math.min(tail.length, nxt.length); k >= 3; k--) if (tail.endsWith(nxt.slice(0, k).toLowerCase())) { oc = k; break; }
+        acc = oc > 0 ? acc + nxt.slice(oc) : acc + ' ' + nxt;
+      }
+    }
+    return acc.replace(/\s+/g, ' ').trim();
+  }
+
+  async function readChunkVietOcr(ort, encSess, decSess, meta, srcCv, box, signal) {
+    const { arr, nw, H } = prepareRecInput(srcCv, box, meta);
+    const imgTensor = new ort.Tensor('float32', arr, [1, 3, H, nw]);
+    let encOut = null;
+    try { encOut = await encSess.run({ image: imgTensor }); }
+    finally { if (imgTensor.dispose) try { imgTensor.dispose(); } catch (e) {} }
+    const encKeys = encSess.outputNames || Object.keys(encOut);
+    let hidden = encOut.hidden || encOut[encKeys[0]];
+    const eo = encOut.encoder_outputs || encOut[encKeys[1]];
+    const maxSeq = meta.max_seq_length || 128, sos = meta.sos != null ? meta.sos : 1, eos = meta.eos != null ? meta.eos : 2, offset = meta.offset != null ? meta.offset : 4, vocab = meta.vocab || '';
+    let curTok = sos; const chars = [], probs = [];
+    try {
+      for (let step = 0; step < maxSeq; step++) {
+        checkAbort(signal);
+        const tgt = new ort.Tensor('int64', typeof BigInt64Array !== 'undefined' ? BigInt64Array.from([BigInt(curTok)]) : [curTok], [1]);
+        let decOut;
+        try { decOut = await decSess.run({ tgt, hidden, encoder_outputs: eo }); }
+        finally { if (tgt.dispose) try { tgt.dispose(); } catch (e) {} }
+        const decKeys = decSess.outputNames || Object.keys(decOut);
+        const lp = decOut.log_probs || decOut[decKeys[0]], newHidden = decOut.new_hidden || decOut[decKeys[1]];
+        const prevHidden = hidden; hidden = newHidden;
+        if (prevHidden && prevHidden !== newHidden && prevHidden.dispose) try { prevHidden.dispose(); } catch (e) {}
+        const lpData = lp.data; let bestId = 0, bestVal = -Infinity;
+        for (let j = 0; j < lpData.length; j++) if (lpData[j] > bestVal) { bestVal = lpData[j]; bestId = j; }
+        if (lp.dispose) try { lp.dispose(); } catch (e) {}
+        if (bestId === eos) break;
+        const vIdx = bestId - offset;
+        if (vIdx >= 0 && vIdx < vocab.length) { chars.push(vocab[vIdx]); probs.push(bestVal <= 0 ? Math.exp(bestVal) : 1 / (1 + Math.exp(-bestVal))); }
+        curTok = bestId;
+      }
+    } finally {
+      if (hidden && hidden.dispose) try { hidden.dispose(); } catch (e) {}
+      if (eo && eo.dispose) try { eo.dispose(); } catch (e) {}
+    }
+    return { text: chars.join(''), conf: probs.length ? probs.reduce((a, b) => a + b, 0) / probs.length : 0 };
+  }
+
+  async function readLineVietOcr(ort, encSess, decSess, meta, srcCv, box, signal) {
+    const chunks = splitWideBox(box, meta);
+    if (chunks.length === 1) {
+      const r = await readChunkVietOcr(ort, encSess, decSess, meta, srcCv, chunks[0], signal);
+      return { text: r.text, box, conf: r.conf };
+    }
+    const texts = []; let confSum = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      const r = await readChunkVietOcr(ort, encSess, decSess, meta, srcCv, chunks[i], signal);
+      if (r.text) texts.push(r.text);
+      confSum += r.conf;
+    }
+    return { text: stitchTexts(texts), box, conf: confSum / chunks.length };
+  }
+
+  async function runFastTier(images, opts) {
+    const lang = opts.lang != null ? String(opts.lang) : 'vie';
+    const preFn = win.LIBX && win.LIBX.ocr2 && win.LIBX.ocr2.pre;
+    const onProg = opts.onProg || (() => {});
+    const signal = opts.signal;
+    let Tesseract;
+    try { Tesseract = await win.TL.lib('tesseract'); }
+    catch (e) { if (e && typeof e.code === 'string') throw e; throw mkErr('network', (e && e.message) || 'tesseract'); }
+    if (!Tesseract || typeof Tesseract.createWorker !== 'function') throw mkErr('network', 'Không khởi tạo được Tesseract');
+
+    onProg(10, 'Đang tải dữ liệu ngôn ngữ (' + lang + ')…');
+    let worker = null;
+    try {
+      worker = await Tesseract.createWorker(lang, 1, {
+        logger: m => {
+          if (signal && signal.aborted) return;
+          if (m && typeof m.progress === 'number' && /load|init/i.test(String(m.status || ''))) onProg(10 + Math.round(m.progress * 20), 'Đang tải dữ liệu ngôn ngữ…');
+        }
+      });
+      checkAbort(signal);
+      if (typeof worker.setParameters === 'function') {
+        try { await worker.setParameters({ preserve_interword_spaces: '1' }); } catch (e) {}
+      }
+      const allLines = [], pageTexts = [], notes = [];
+      for (let i = 0; i < images.length; i++) {
+        checkAbort(signal);
+        onProg(30 + Math.round((i / images.length) * 65), 'Đang đọc ảnh ' + (i + 1) + '/' + images.length + '…');
+        let preRes = null, workCv = null;
+        try {
+          if (typeof preFn === 'function') {
+            preRes = await preFn(images[i], Object.assign({ mode: 'fast', binarize: false }, opts.pre || {}));
+            workCv = preRes.canvas;
+          } else workCv = images[i];
+          checkAbort(signal);
+          let bestRes = null;
+          const psmList = ['3', '6', '4'];
+          for (let p = 0; p < psmList.length; p++) {
+            checkAbort(signal);
+            if (typeof worker.setParameters === 'function') await worker.setParameters({ tessedit_pageseg_mode: psmList[p], preserve_interword_spaces: '1' });
+            const r = await worker.recognize(workCv);
+            const txt = String((r && r.data && r.data.text) || '').trim();
+            const conf = (r && r.data && typeof r.data.confidence === 'number') ? r.data.confidence : (txt ? 60 : 0);
+            if (!bestRes || (conf > bestRes.conf && txt) || (!bestRes.text && txt)) bestRes = { raw: r, text: txt, conf };
+            if (p === 0 && conf >= 58 && txt) break;
+          }
+          pageTexts.push((bestRes && bestRes.text) || '');
+          const rawLines = bestRes && bestRes.raw && bestRes.raw.data && Array.isArray(bestRes.raw.data.lines) ? bestRes.raw.data.lines : [];
+          if (rawLines.length) {
+            for (let k = 0; k < rawLines.length; k++) {
+              const ln = rawLines[k], lt = String((ln && ln.text) || '').trim(); if (!lt) continue;
+              const bb = ln.bbox || {};
+              allLines.push({ text: lt, box: { x: bb.x0 || 0, y: bb.y0 || 0, w: (bb.x1 || 0) - (bb.x0 || 0), h: (bb.y1 || 0) - (bb.y0 || 0) }, conf: Math.max(0, Math.min(1, Number(ln.confidence != null ? ln.confidence : bestRes.conf) / 100)) });
+            }
+          } else if (bestRes && bestRes.text) {
+            bestRes.text.split(/\n+/).forEach(lt => { if (lt.trim()) allLines.push({ text: lt.trim(), box: null, conf: (bestRes.conf || 0) / 100 }); });
+          }
+        } finally { if (preRes && preRes.canvas) freeCanvas(preRes.canvas); }
+        await yieldTick();
+      }
+      return { text: pageTexts.filter(Boolean).join('\n\n').trim(), pageTexts, lines: allLines, notes };
+    } catch (e) {
+      if (e && typeof e.code === 'string') throw e;
+      if (isOomErr(e)) throw mkErr('too-large-for-device');
+      throw mkErr('network', (e && e.message) || 'Lỗi Tesseract');
+    } finally {
+      if (worker && typeof worker.terminate === 'function') try { await worker.terminate(); } catch (e) {}
+    }
+  }
+
+  async function runStandardTier(images, opts) {
+    const preFn = win.LIBX && win.LIBX.ocr2 && win.LIBX.ocr2.pre;
+    const onProg = opts.onProg || (() => {});
+    const signal = opts.signal;
+    const { ort, det, enc, dec, meta } = await ensureStandardModels(opts.modelBase, onProg, signal);
+    const allLines = [], pageTexts = [], notes = [];
+    for (let i = 0; i < images.length; i++) {
+      checkAbort(signal);
+      let preRes = null, workCv = null;
+      try {
+        if (typeof preFn === 'function') { preRes = await preFn(images[i], Object.assign({ mode: 'standard', binarize: false }, opts.pre || {})); workCv = preRes.canvas; }
+        else workCv = images[i];
+        checkAbort(signal);
+        const detIn = prepareDetInput(workCv), detTensor = new ort.Tensor('float32', detIn.arr, [1, 3, detIn.ph, detIn.pw]);
+        let detOut;
+        try { detOut = await det.run({ x: detTensor }); }
+        finally { if (detTensor.dispose) try { detTensor.dispose(); } catch (e) {} }
+        const probTensor = detOut[(det.outputNames && det.outputNames[0]) || Object.keys(detOut)[0]];
+        let boxes = extractDbBoxes(probTensor.data, detIn.pw, detIn.ph, detIn.rw, detIn.rh, detIn.scaleX, detIn.scaleY, workCv.width, workCv.height, notes);
+        if (probTensor && probTensor.dispose) try { probTensor.dispose(); } catch (e) {}
+        if (!boxes.length) boxes = [{ x: 0, y: 0, w: workCv.width, h: workCv.height, score: 1 }];
+        const pageLines = [];
+        for (let b = 0; b < boxes.length; b++) {
+          checkAbort(signal);
+          onProg(52 + Math.round(((i + (b + 1) / boxes.length) / images.length) * 46), 'Đang đọc dòng ' + (b + 1) + '/' + boxes.length + '…');
+          const rec = await readLineVietOcr(ort, enc, dec, meta, workCv, boxes[b], signal);
+          if (rec.text) { allLines.push(rec); pageLines.push(rec.text); }
+          await yieldTick();
+        }
+        pageTexts.push(pageLines.join('\n'));
+      } finally { if (preRes && preRes.canvas) freeCanvas(preRes.canvas); }
+    }
+    return { text: pageTexts.filter(Boolean).join('\n\n').trim(), pageTexts, lines: allLines, notes };
+  }
+
+  async function canvasToJpegBlob(cv) {
+    return await new Promise((ok, no) => {
+      if (cv.toBlob) cv.toBlob(b => (b ? ok(b) : no(new Error('toBlob-null'))), 'image/jpeg', 0.8);
+      else {
+        try {
+          const b64 = cv.toDataURL('image/jpeg', 0.8).split(',')[1] || '', bin = atob(b64), u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          ok(new Blob([u8], { type: 'image/jpeg' }));
+        } catch (e) { no(e); }
+      }
+    });
+  }
+
+  async function runAiTier(images, opts) {
+    if (typeof opts.askVision !== 'function') throw mkErr('invalid', 'Chưa nối AI nhìn ảnh');
+    if (typeof opts.confirm !== 'function') throw mkErr('invalid', 'Cần xác nhận trước khi gửi ảnh ra ngoài cho AI');
+    if (!(await opts.confirm())) throw mkErr('invalid', 'Đã hủy gửi ảnh ra ngoài cho AI.');
+    checkAbort(opts.signal);
+    const preFn = win.LIBX && win.LIBX.ocr2 && win.LIBX.ocr2.pre, onProg = opts.onProg || (() => {}), blobs = [];
+    for (let i = 0; i < images.length; i++) {
+      checkAbort(opts.signal);
+      onProg(10 + Math.round((i / images.length) * 30), 'Đang chuẩn bị ảnh gửi AI (' + (i + 1) + '/' + images.length + ')…');
+      let preCv = null, scaledCv = null;
+      try {
+        if (typeof preFn === 'function') { const r = await preFn(images[i], Object.assign({ mode: 'ai', binarize: false, grayscale: false, illumination: false, sharpen: false }, opts.pre || {})); preCv = r.canvas; }
+        else preCv = images[i];
+        const long = Math.max(preCv.width, preCv.height);
+        if (long > 1200) {
+          const sc = 1200 / long, dw = Math.max(1, Math.round(preCv.width * sc)), dh = Math.max(1, Math.round(preCv.height * sc));
+          scaledCv = doc.createElement('canvas'); scaledCv.width = dw; scaledCv.height = dh;
+          const ctx = scaledCv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dw, dh); ctx.drawImage(preCv, 0, 0, dw, dh);
+          blobs.push(await canvasToJpegBlob(scaledCv));
+        } else blobs.push(await canvasToJpegBlob(preCv));
+      } finally { if (scaledCv) freeCanvas(scaledCv); if (preCv && preCv !== images[i]) freeCanvas(preCv); }
+    }
+    const texts = [], lines = [], totalBatches = Math.ceil(blobs.length / 2);
+    for (let b = 0; b < blobs.length; b += 2) {
+      checkAbort(opts.signal);
+      const batchIdx = Math.floor(b / 2) + 1;
+      onProg(40 + Math.round((batchIdx / Math.max(1, totalBatches)) * 55), 'Đang gửi AI đọc chữ viết tay (' + batchIdx + '/' + totalBatches + ')…');
+      const ans = String((await opts.askVision(blobs.slice(b, b + 2), VISION_PROMPT)) || '').trim();
+      if (ans) { texts.push(ans); ans.split(/\n+/).forEach(l => { if (l.trim()) lines.push({ text: l.trim(), box: null, conf: 0.9 }); }); }
+    }
+    return { text: texts.join('\n\n').trim(), pageTexts: texts, lines, notes: ['Đã dùng AI nhìn ảnh (ảnh được gửi ra ngoài sau khi xác nhận).'] };
+  }
+
+  async function run(source, opts) {
+    opts = opts || {}; const t0 = Date.now();
+    const list = Array.isArray(opts.pages) && opts.pages.length ? opts.pages : (Array.isArray(source) ? source : (source != null ? [source] : []));
+    if (!list.length) throw mkErr('empty', 'Chưa có ảnh nào để OCR.');
+    checkAbort(opts.signal);
+    let tier = opts.tier;
+    if (tier == null || tier === '') tier = (await hasModelCache(opts.modelBase)) ? 'standard' : 'fast';
+    if (tier !== 'fast' && tier !== 'standard' && tier !== 'ai') throw mkErr('invalid', 'Mức OCR không hợp lệ: ' + tier);
+    const onProg = typeof opts.onProg === 'function' ? opts.onProg : () => {};
+    let res;
+    if (tier === 'standard') {
+      try { res = await runStandardTier(list, Object.assign({}, opts, { onProg })); }
+      catch (e) {
+        if (e && e.aborted) throw e;
+        if (isOomErr(e)) {
+          await releaseSessions();
+          onProg(15, 'Thiếu bộ nhớ cho mức Chuẩn — chuyển sang mức Nhanh…');
+          res = await runFastTier(list, Object.assign({}, opts, { onProg }));
+          res.notes = (res.notes || []).concat(['Thiết bị thiếu bộ nhớ cho mức Chuẩn — đã tự chuyển sang mức Nhanh.']);
+          return { text: res.text, pageTexts: res.pageTexts || [], lines: res.lines, notes: res.notes, tier: 'fast', fallbackFrom: 'standard', elapsedMs: Date.now() - t0 };
+        }
+        throw e;
+      }
+    } else if (tier === 'ai') res = await runAiTier(list, Object.assign({}, opts, { onProg }));
+    else res = await runFastTier(list, Object.assign({}, opts, { onProg }));
+    return { text: res.text, pageTexts: res.pageTexts || [], lines: res.lines || [], notes: res.notes || [], tier, elapsedMs: Date.now() - t0 };
+  }
+
+  function attach(libx) {
+    libx.ocr2 = libx.ocr2 || {};
+    libx.ocr2.run = run;
+    libx.ocr2.hasModelCache = hasModelCache;
+    libx.ocr2.installModels = installModels;
+    libx.ocr2.clearModelCache = clearModelCache;
+    libx.ocr2.releaseSessions = releaseSessions;
+    libx.ocr2._SHA256 = Object.assign({}, SHA256);
+    libx.ocr2._extractDbBoxes = extractDbBoxes;
+  }
+
+  if (win.LIBX) attach(win.LIBX);
+  else {
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (win.LIBX) { clearInterval(iv); attach(win.LIBX); }
+      else if (Date.now() - t0 >= 3000) { clearInterval(iv); say('ocr-eng: không thấy LIBX'); }
+    }, 100);
+  }
+})();
+</script>
+
+<!-- ===== 3. ocr-post (10254 bytes) ===== -->
+<script id="ocr-post">
+/* ===== ocr-post (v2.1): Hậu xử lý tiếng Việt bảo thủ có chỉ mục nhanh & trọng số lỗi hình ảnh OCR ===== */
+(function () {
+  'use strict';
+  const win = window;
+  const DEF_DICT_URL = '/ocr/am_tiet_vi.txt';
+  const say = m => { try { if (typeof toast === 'function') toast(m); } catch (e) {} };
+  let DICT_CACHE = null, DICT_PROM = null;
+  const IDX_CACHE = new WeakMap();
+
+  function buildIndex(dict) {
+    const cached = IDX_CACHE.get(dict); if (cached) return cached;
+    const byLen = new Map();
+    for (const w of dict) {
+      const l = w.length; let arr = byLen.get(l);
+      if (!arr) { arr = []; byLen.set(l, arr); }
+      arr.push(w);
+    }
+    const idx = { byLen }; IDX_CACHE.set(dict, idx); return idx;
+  }
+
+  async function loadSyllables(opts) {
+    const rawSy = (opts && opts.syllables) || (win.LIBX && win.LIBX.ocr2 && win.LIBX.ocr2.cfg && win.LIBX.ocr2.cfg.syllables);
+    if (rawSy) {
+      if (rawSy instanceof Set) return rawSy;
+      const arr = Array.isArray(rawSy) ? rawSy : String(rawSy).split(/[\r\n]+/);
+      const s = new Set();
+      for (let i = 0; i < arr.length; i++) { const w = String(arr[i] || '').normalize('NFC').trim().toLowerCase(); if (w) s.add(w); }
+      return s;
+    }
+    if (DICT_CACHE) return DICT_CACHE;
+    if (DICT_PROM) return DICT_PROM;
+    const url = (opts && opts.dictUrl) || DEF_DICT_URL;
+    DICT_PROM = fetch(url)
+      .then(r => { if (!r || !r.ok) throw new Error('dict-404'); return r.text(); })
+      .then(txt => {
+        const s = new Set(), lines = txt.split(/[\r\n]+/);
+        for (let i = 0; i < lines.length; i++) { const w = lines[i].normalize('NFC').trim().toLowerCase(); if (w) s.add(w); }
+        DICT_CACHE = s; return s;
+      })
+      .catch(() => { DICT_PROM = null; return null; });
+    return DICT_PROM;
+  }
+
+  function isOneEdit(a, b) {
+    const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+    if (la === lb) { let diff = 0; for (let i = 0; i < la; i++) if (a[i] !== b[i] && ++diff > 1) return false; return diff === 1; }
+    const sh = la < lb ? a : b, lg = la < lb ? b : a; let i = 0, j = 0, skipped = false;
+    while (i < sh.length && j < lg.length) { if (sh[i] === lg[j]) { i++; j++; continue; } if (skipped) return false; skipped = true; j++; }
+    return true;
+  }
+
+  function isWithinOneViEdit(lowNfc, candNfc) {
+    if (lowNfc === candNfc) return false;
+    if (isOneEdit(lowNfc, candNfc)) return true;
+    return isOneEdit(lowNfc.normalize('NFD'), candNfc.normalize('NFD'));
+  }
+
+  const VIS_PAIRS = [['d','đ'],['u','ư'],['o','ơ'],['o','ô'],['a','ă'],['a','â'],['e','ê'],['n','u'],['n','h'],['n','r'],['m','n'],['q','g'],['t','l'],['r','t'],['c','e'],['đ','d'],['ư','u'],['ơ','o'],['ô','o'],['ă','a'],['â','a'],['ê','e'],['u','n'],['h','n'],['r','n'],['n','m'],['g','q'],['l','t'],['t','r'],['e','c']];
+  const VIS_DIGRAPHS = [[/rn/g,'m'],[/uh/g,'nh'],[/mg/g,'ng'],[/nq/g,'ng'],[/cl/g,'d'],[/ii/g,'u']];
+  const VI_COMB_RE = /^[\u0300\u0301\u0303\u0309\u0323\u0302\u0306\u031B]$/;
+  function visualCost(src, cand) {
+    const sn = src.normalize('NFD'), cn = cand.normalize('NFD');
+    if (sn.length === cn.length) {
+      let di = -1, d = 0; for (let i = 0; i < sn.length; i++) if (sn[i] !== cn[i]) { di = i; d++; }
+      if (d === 1 && di >= 0) {
+        const a = sn[di], b = cn[di];
+        if (VI_COMB_RE.test(a) && VI_COMB_RE.test(b)) return 0.25;
+        if (VIS_PAIRS.some(p => p[0] === a && p[1] === b)) return 0.45;
+        return 0.9;
+      }
+    }
+    if (Math.abs(sn.length - cn.length) === 1 && isOneEdit(sn, cn)) {
+      const lg = sn.length > cn.length ? sn : cn, sh = sn.length > cn.length ? cn : sn; let ex = '';
+      for (let i = 0, j = 0; i < lg.length; i++) { if (j < sh.length && lg[i] === sh[j]) j++; else { ex = lg[i]; break; } }
+      if (VI_COMB_RE.test(ex)) return 0.55;
+    }
+    if (src.length === cand.length + 1 && src.startsWith(cand) && /[qilj]/.test(src[src.length - 1])) return 0.4;
+    return 1.0;
+  }
+
+  function applyCasing(orig, fixed) {
+    if (orig === orig.toUpperCase() && orig !== orig.toLowerCase()) return fixed.toUpperCase();
+    if (orig[0] === orig[0].toUpperCase() && orig.slice(1) === orig.slice(1).toLowerCase()) return fixed[0].toUpperCase() + fixed.slice(1);
+    return fixed;
+  }
+
+  function tryDigitFix(core) {
+    if (!/\d/.test(core)) return null;
+    if (/^[0-9OIl]+$/.test(core) && /[OIl]/.test(core)) return core.replace(/O/g, '0').replace(/[Il]/g, '1');
+    if (/^[0-9OIl/.-]+$/.test(core) && /[OIl]/.test(core)) {
+      const segs = core.split(/([/.-])/); let changed = false;
+      const mapped = segs.map(seg => {
+        if (/^[/.-]$/.test(seg) || !seg) return seg;
+        if (!/^[0-9OIl]+$/.test(seg)) return null;
+        if (/[OIl]/.test(seg)) { if (!/\d/.test(seg)) return null; changed = true; return seg.replace(/O/g, '0').replace(/[Il]/g, '1'); }
+        return seg;
+      });
+      if (changed && mapped.every(x => x !== null)) return mapped.join('');
+    }
+    return null;
+  }
+
+  function findNeighborCandidate(low, dict) {
+    const idx = buildIndex(dict), len = low.length, cands = [];
+    for (let l = Math.max(1, len - 1); l <= len + 1; l++) {
+      const bucket = idx.byLen.get(l); if (!bucket) continue;
+      for (let i = 0; i < bucket.length; i++) {
+        const w = bucket[i];
+        if (isWithinOneViEdit(low, w)) { const cost = visualCost(low, w); cands.push({ word: w, cost, visual: cost < 0.7 }); }
+      }
+    }
+    for (let i = 0; i < VIS_DIGRAPHS.length; i++) {
+      const pair = VIS_DIGRAPHS[i];
+      if (pair[0].test(low)) {
+        const alt = low.replace(pair[0], pair[1]);
+        if (dict.has(alt) && !cands.some(c => c.word === alt)) cands.push({ word: alt, cost: 0.35, visual: true });
+      }
+    }
+    if (!cands.length) return null;
+    if (cands.length === 1) return { word: cands[0].word, reason: cands[0].visual ? 'dict-visual' : 'dict-1' };
+    cands.sort((a, b) => a.cost - b.cost);
+    if (cands[0].visual && cands[1].cost - cands[0].cost >= 0.35) return { word: cands[0].word, reason: 'dict-visual' };
+    return null;
+  }
+
+  function alignLineConfs(lines, lineInfos) {
+    const out = new Array(lines.length).fill(null);
+    if (!Array.isArray(lineInfos) || !lineInfos.length) return out;
+    let infoIdx = 0;
+    for (let li = 0; li < lines.length; li++) {
+      const raw = lines[li].trim();
+      if (!raw || /^---\s*Trang\s+\d+\s*---$/.test(raw)) continue;
+      const lInfo = lineInfos[infoIdx];
+      if (lInfo && lInfo.conf != null) { let c = Number(lInfo.conf); if (c > 1) c = c / 100; out[li] = c; }
+      infoIdx++;
+    }
+    return out;
+  }
+
+  async function fix(text, opts) {
+    opts = opts || {};
+    let src = String(text == null ? '' : text).normalize('NFC');
+    if (!src) return { text: src, changes: [] };
+    if (opts.cleanPunctuation) src = src.replace(/[ \t]+([.,;:!?])/g, '$1');
+    const dict = await loadSyllables(opts), autoApply = !!opts.autoApply;
+    const lines = src.split('\n'), confs = alignLineConfs(lines, opts.lines), changes = [], outLines = [];
+
+    for (let li = 0; li < lines.length; li++) {
+      const lineStr = lines[li], conf = confs[li], highConf = conf != null && conf >= 0.85;
+      const parts = lineStr.split(/(\s+)/), outParts = []; let charPos = 0;
+      for (let pi = 0; pi < parts.length; pi++) {
+        const tok = parts[pi];
+        if (!tok || /^\s+$/.test(tok)) { outParts.push(tok); charPos += tok.length; continue; }
+        if (/^(https?:\/\/|www\.)/i.test(tok) || /@/.test(tok) || /^[a-z0-9.-]+\.(com|vn|org|net|edu|io)\b/i.test(tok)) {
+          outParts.push(tok); charPos += tok.length; continue;
+        }
+        const m = /^([("'“‘\[{<]*)(.+?)([.,;:!?)"'”’\]}>…]*)$/.exec(tok);
+        if (!m) { outParts.push(tok); charPos += tok.length; continue; }
+        const lead = m[1], core = m[2], trail = m[3]; let suggestion = null, reason = '';
+        const digFixed = !highConf ? tryDigitFix(core) : null;
+        if (digFixed && digFixed !== core) { suggestion = digFixed; reason = 'digit'; }
+        else if (dict && !highConf && core.length >= 2 && !/[^A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/.test(core)) {
+          const low = core.toLowerCase();
+          if (!dict.has(low) && !/^[A-Za-z]+$/.test(core)) {
+            const cand = findNeighborCandidate(low, dict);
+            if (cand) { suggestion = applyCasing(core, cand.word); reason = cand.reason; }
+          }
+        }
+        if (suggestion && suggestion !== core) {
+          const chgIdx = changes.length;
+          changes.push({ id: chgIdx, from: core, to: suggestion, line: li, index: charPos + lead.length, lead, trail, partIdx: pi, reason, applied: autoApply });
+          outParts.push(autoApply ? (lead + suggestion + trail) : tok);
+        } else outParts.push(tok);
+        charPos += tok.length;
+      }
+      outLines.push(outParts.join(''));
+    }
+    const res = { text: outLines.join('\n'), changes };
+    if (!dict) res.note = 'Chưa tải được từ điển âm tiết (/ocr/am_tiet_vi.txt) — bỏ qua sửa từ Việt.';
+    return res;
+  }
+
+  function applyChanges(rawText, changes, enabledIds) {
+    if (!changes || !changes.length) return String(rawText == null ? '' : rawText);
+    const lines = String(rawText == null ? '' : rawText).normalize('NFC').split('\n'), byLine = new Map();
+    for (let i = 0; i < changes.length; i++) {
+      if (enabledIds && !enabledIds.has(i)) continue;
+      const c = changes[i]; if (!byLine.has(c.line)) byLine.set(c.line, []); byLine.get(c.line).push(c);
+    }
+    for (const [li, list] of byLine.entries()) {
+      const parts = lines[li].split(/(\s+)/);
+      list.forEach(c => { if (parts[c.partIdx] != null) parts[c.partIdx] = c.lead + c.to + c.trail; });
+      lines[li] = parts.join('');
+    }
+    return lines.join('\n');
+  }
+
+  function attach(libx) { libx.ocr2 = libx.ocr2 || {}; libx.ocr2.fix = fix; libx.ocr2.applyChanges = applyChanges; }
+  if (win.LIBX) attach(win.LIBX);
+  else {
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (win.LIBX) { clearInterval(iv); attach(win.LIBX); }
+      else if (Date.now() - t0 >= 3000) { clearInterval(iv); say('ocr-post: không thấy LIBX'); }
+    }, 100);
+  }
+})();
+</script>
+
+<!-- ===== 4. ocr-ui (32098 bytes) ===== -->
+<style id="o2-css">
+/* ===== o2-css (v2.1): Giao diện OCR v2 & Đo OCR (tiền tố o2-, 400px, nút >= 40px, nền sáng) ===== */
+.o2-card{margin-top:6px;padding:12px;border:1.5px solid #D5DDE8;border-radius:14px;background:#F7F9FC;color:#17233B;display:flex;flex-direction:column;gap:10px;max-width:100%;min-width:0;box-sizing:border-box}
+.o2-card *{box-sizing:border-box;min-width:0}
+.o2-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.o2-hd b{font-size:14.5px;color:#17233B}
+.o2-badge{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:700;background:#E8F8F0;color:#0E7A52}
+.o2-badge.ext{background:#FFF6DF;color:#8A5A00}
+.o2-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.o2-tbtn{min-height:44px;padding:6px 4px;border:1.5px solid #D5DDE8;border-radius:10px;background:#fff;color:#17233B;font:700 13px/1.2 inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.o2-tbtn small{font-size:10.5px;font-weight:500;color:#5E6B85}
+.o2-tbtn.on{border-color:var(--blue,#243B8F);background:#EEF2FA;color:var(--blue,#243B8F)}
+.o2-tbtn.on small{color:var(--blue,#243B8F)}
+.o2-note{padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.45;background:#fff;border:1px solid #D5DDE8;color:#5E6B85;overflow-wrap:anywhere}
+.o2-note.warn{background:#FFF6DF;border-color:#F2D89B;color:#8A5A00}
+.o2-note.ok{background:#E8F8F0;border-color:#BFE8D3;color:#0E7A52}
+.o2-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.o2-btn{min-height:42px;padding:0 12px;border:1.5px solid #D5DDE8;border-radius:10px;background:#fff;color:#17233B;font:600 13px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1 1 auto}
+.o2-btn.pri{border-color:var(--blue,#243B8F);background:var(--blue,#243B8F);color:#fff}
+.o2-btn.del{border-color:#F3C9CB;color:#B42318}
+.o2-btn:disabled{opacity:.5;cursor:default}
+.o2-mprog{padding:8px 10px;border:1px solid #D5DDE8;border-radius:10px;background:#fff;font-size:12px;color:#17233B}
+.o2-mprog[hidden]{display:none}
+.o2-mbar{height:7px;border-radius:4px;background:#E3E8F0;overflow:hidden;margin-bottom:5px}
+.o2-mbar i{display:block;height:100%;width:0;background:var(--blue,#243B8F);transition:width .18s}
+.o2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+@media(max-width:360px){.o2-grid{grid-template-columns:1fr}}
+.o2-chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:12.5px;color:#17233B;cursor:pointer}
+.o2-chk input{width:19px;height:19px;flex:none;accent-color:var(--blue,#243B8F)}
+.o2-prev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.o2-pbox{padding:6px;border:1px solid #D5DDE8;border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:4px;align-items:center}
+.o2-pbox small{font-size:11.5px;font-weight:600;color:#5E6B85}
+.o2-pbox img,.o2-pbox canvas{max-width:100%;max-height:110px;border-radius:6px;border:1px solid #E8EEF5;object-fit:contain;background:#fff}
+.o2-chg{padding:10px;border:1px solid #D5DDE8;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.o2-chgit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid #E8EEF5;border-radius:8px;font-size:12.5px}
+.o2-chgit button{min-height:40px;min-width:72px;padding:0 10px;border:1px solid #D5DDE8;border-radius:8px;background:#F7F9FC;color:#17233B;font:600 12px/1 inherit;cursor:pointer;flex:none}
+.o2-bench{padding:10px;border:1px solid #D5DDE8;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.o2-bench textarea{width:100%;min-height:76px;padding:8px;border:1.5px solid #D5DDE8;border-radius:10px;font:14px/1.4 inherit;color:#17233B;resize:vertical}
+.o2-bres{font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
+.o2-brow{padding:8px 10px;border:1px solid #D5DDE8;border-radius:10px;background:#F7F9FC}
+.o2-modal{position:fixed;inset:0;z-index:2147483190;background:rgba(16,24,40,.52);display:flex;align-items:center;justify-content:center;padding:14px}
+.o2-mbox{width:min(100%,380px);background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px rgba(16,24,40,.25)}
+.o2-mbox h3{margin:0;font-size:15.5px;color:#17233B}
+.o2-mbox p{margin:0;font-size:13px;line-height:1.5;color:#5E6B85}
+@media(prefers-reduced-motion:reduce){.o2-mbar i{transition:none}}
+</style>
+
+<script id="ocr-ui">
+/* ===== ocr-ui (v2.1): Gắn vào anh-pdf-sang-chu + sửa lỗi ghép trang PDF & lệch dòng conf + Đo OCR ===== */
+(function () {
+  'use strict';
+  const win = window, doc = document;
+  const MAX_CANVAS_PX = 12000000, MAX_OCR_PAGES = 30;
+  const FIXED_OCR_WARN = 'OCR làm mất gạch chân, in đậm, công thức; hãy soát tay chỗ trống và chữ bị nhận sai.';
+  const SKEW_HINT = 'Ảnh chụp chéo nhiều: chụp lại thẳng hơn sẽ chính xác hơn.';
+  const $ = id => doc.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const say = m => { try { if (typeof toast === 'function') toast(m); } catch (e) {} };
+  const extOf = n => { const p = String(n == null ? '' : n).split('.'); return p.length > 1 ? p.pop().toLowerCase() : ''; };
+  const baseOf = n => String(n == null ? 'tai-lieu' : n).replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'tai-lieu';
+  const isPdfFile = f => !!f && (extOf(f.name) === 'pdf' || f.type === 'application/pdf');
+  const isImgFile = f => !!f && (/^image\//i.test(f.type || '') || /^(jpg|jpeg|png|webp|bmp|heic|heif)$/i.test(extOf(f.name)));
+
+  function mkErr(code, detail) {
+    try {
+      if (win.TL && typeof win.TL.mkErr === 'function') return win.TL.mkErr(code, detail);
+      if (win.LIBX && win.LIBX._ && typeof win.LIBX._.mkErr === 'function') return win.LIBX._.mkErr(code, detail);
+    } catch (e) {}
+    const e = new Error(detail ? String(detail) : ('Lỗi (' + code + ')'));
+    e.code = code; return e;
+  }
+
+  function editDist(seqA, seqB) {
+    const m = seqA.length, n = seqB.length;
+    if (!m) return n; if (!n) return m;
+    let prev = new Int32Array(n + 1), curr = new Int32Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      curr[0] = i; const ai = seqA[i - 1];
+      for (let j = 1; j <= n; j++) {
+        const cost = ai === seqB[j - 1] ? 0 : 1, del = prev[j] + 1, ins = curr[j - 1] + 1, sub = prev[j - 1] + cost;
+        curr[j] = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub);
+      }
+      const tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[n];
+  }
+  const normText = s => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim();
+  function cer(hyp, ref) {
+    const a = Array.from(normText(hyp)), b = Array.from(normText(ref));
+    return !b.length ? (a.length ? 1 : 0) : editDist(a, b) / b.length;
+  }
+  function wer(hyp, ref) {
+    const na = normText(hyp), nb = normText(ref), a = na ? na.split(' ') : [], b = nb ? nb.split(' ') : [];
+    return !b.length ? (a.length ? 1 : 0) : editDist(a, b) / b.length;
+  }
+
+  const STATE = {
+    tier: 'fast', cached: false, rotation: 0, autoApply: false,
+    pre: { resize: true, grayscale: true, inkEnhance: true, illumination: true, denoise: true, sharpen: true, removeLines: false, deskew: true, autoRotate: true, trim: true, invertDarkBg: false, binarize: false },
+    preOpen: false, benchOpen: false, lastRun: null, abortCtl: null, origOptions: null, origRun: null, lastFiles: [], previewBusy: false
+  };
+
+  async function loadPrefs() {
+    try {
+      if (win.LIBX && win.LIBX.ocr2 && typeof win.LIBX.ocr2.hasModelCache === 'function') STATE.cached = await win.LIBX.ocr2.hasModelCache();
+      let saved = null;
+      if (win.LIBX && win.LIBX._ && typeof win.LIBX._.metaGet === 'function') saved = await win.LIBX._.metaGet('ocr2_prefs', null);
+      if (saved && typeof saved === 'object') {
+        if (saved.tier) STATE.tier = saved.tier;
+        if (typeof saved.autoApply === 'boolean') STATE.autoApply = saved.autoApply;
+        if (saved.pre && typeof saved.pre === 'object') Object.assign(STATE.pre, saved.pre);
+      } else STATE.tier = STATE.cached ? 'standard' : 'fast';
+    } catch (e) {}
+  }
+
+  function savePrefs() {
+    try {
+      if (win.LIBX && win.LIBX._ && typeof win.LIBX._.metaSet === 'function') {
+        win.LIBX._.metaSet('ocr2_prefs', { tier: STATE.tier, autoApply: STATE.autoApply, pre: Object.assign({}, STATE.pre) }).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function askConfirmModal(title, body) {
+    return new Promise(ok => {
+      const ov = doc.createElement('div'); ov.className = 'o2-modal'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      ov.innerHTML = '<div class="o2-mbox"><h3>' + E(title) + '</h3><p>' + E(body) + '</p><div class="o2-row">'
+        + '<button type="button" class="o2-btn" data-o2-cf="no">Hủy</button><button type="button" class="o2-btn pri" data-o2-cf="yes">Gửi ảnh cho AI</button></div></div>';
+      const done = ans => { try { ov.remove(); } catch (e) {} ok(ans); };
+      ov.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-o2-cf]'); if (b) done(b.dataset.o2Cf === 'yes'); else if (e.target === ov) done(false); });
+      doc.body.appendChild(ov);
+    });
+  }
+
+  function parsePageRange(spec, total) {
+    const raw = String(spec == null ? '' : spec).trim();
+    if (/^all$/i.test(raw)) { const all = []; for (let i = 1; i <= total; i++) all.push(i); return all; }
+    if (!raw || !/^[\d,\s-]+$/.test(raw)) throw mkErr('invalid', 'Dải trang không hợp lệ (ví dụ: all hoặc 1,3-5).');
+    const seen = new Set();
+    raw.split(',').forEach(part => {
+      const m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part.trim()); if (!m) throw mkErr('invalid', 'Đoạn "' + part + '" không đúng dạng.');
+      const a = +m[1], b = m[2] != null ? +m[2] : a; if (a < 1 || b < a || b > total) throw mkErr('invalid', 'Dải trang ngoài phạm vi 1..' + total);
+      for (let k = a; k <= b; k++) seen.add(k);
+    });
+    return Array.from(seen).sort((a, b) => a - b);
+  }
+
+  async function renderPdfPageCanvas(page) {
+    const vp0 = page.getViewport({ scale: 1 }), long0 = Math.max(vp0.width, vp0.height) || 1;
+    let scale = Math.min(300 / 72, 3000 / long0);
+    const vpTest = page.getViewport({ scale });
+    if (vpTest.width * vpTest.height > MAX_CANVAS_PX) scale *= Math.sqrt(MAX_CANVAS_PX / (vpTest.width * vpTest.height));
+    const vp = page.getViewport({ scale }), cw = Math.max(1, Math.round(vp.width)), ch = Math.max(1, Math.round(vp.height));
+    const cv = doc.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    return cv;
+  }
+
+  const xmlEsc = s => String(s == null ? '' : s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
+  async function buildDocxBlob(text) {
+    const Z = await win.TL.lib('jszip'), zip = new Z();
+    const paras = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n').map(l => '<w:p><w:r><w:t xml:space="preserve">' + xmlEsc(l) + '</w:t></w:r></w:p>').join('');
+    const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    zip.file('[Content_Types].xml', H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    zip.file('_rels/.rels', H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    zip.file('word/document.xml', H + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + paras + '</w:body></w:document>');
+    return await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+
+  function cardHtml() {
+    const tier = STATE.tier, isAi = tier === 'ai';
+    const tierDesc = isAi
+      ? '<div class="o2-note warn"><b>Lưu ý riêng tư:</b> Mức AI gửi ảnh ra ngoài cho mô hình thị giác và luôn hỏi xác nhận trước khi gửi.</div>'
+      : '<div class="o2-note ok"><b>Chạy trên máy:</b> Ảnh không rời thiết bị (' + (tier === 'standard' ? 'DB Det + VietOCR ONNX' : 'Tesseract + tiền xử lý v2.1') + ').</div>';
+    const installHint = !STATE.cached
+      ? '<div class="o2-note">Gợi ý: Cài mô hình chính xác (≈ 100 MB, một lần) để nhận dạng chữ Việt có dấu tốt hơn.</div>'
+      : '<div class="o2-note ok">✓ Đã cache mô hình VietOCR (≈ 100 MB) trên máy.</div>';
+    const preItems = [
+      ['resize', 'Phóng ảnh nhỏ ×2 / thu lớn'], ['inkEnhance', 'Tăng tương phản mực đỏ/xanh'],
+      ['grayscale', 'Chuyển mức xám'], ['illumination', 'Cân bằng sáng / khử bóng'],
+      ['removeLines', 'Xóa dòng kẻ vở ngang'], ['sharpen', 'Lọc nhiễu & tăng nét khi mờ'],
+      ['deskew', 'Chỉnh nghiêng tự động'], ['autoRotate', 'Tự xoay 90/180/270°'],
+      ['trim', 'Cắt viền bàn & lề trống'], ['invertDarkBg', 'Đảo nền tối (bảng phấn)'],
+      ['binarize', 'Nhị phân Sauvola (mức Nhanh)']
+    ];
+    let h = '<section class="o2-card" data-o2-card="1">';
+    h += '<div class="o2-hd"><b>✨ Chất lượng OCR (v2.1)</b><span class="o2-badge' + (isAi ? ' ext' : '') + '">' + (isAi ? 'Gửi ảnh ra ngoài' : 'Chạy trên máy') + '</span></div>';
+    h += '<div class="o2-tiers">' + [['fast', 'Nhanh', 'Tesseract'], ['standard', 'Chuẩn', 'VietOCR 100MB'], ['ai', 'AI (viết tay)', 'Thị giác']]
+      .map(t => '<button type="button" class="o2-tbtn' + (tier === t[0] ? ' on' : '') + '" data-o2-tier="' + t[0] + '">' + E(t[1]) + '<small>' + E(t[2]) + '</small></button>').join('') + '</div>';
+    h += tierDesc + installHint;
+    h += '<div class="o2-row"><button type="button" class="o2-btn" data-o2-install="1">' + (STATE.cached ? '↻ Kiểm lại / cài mô hình' : '⬇ Cài mô hình chính xác (≈ 100 MB)') + '</button><button type="button" class="o2-btn del" data-o2-clear="1">Xóa mô hình đã cache</button></div>';
+    h += '<div class="o2-mprog" data-o2-mprog="1" hidden><div class="o2-mbar"><i data-o2-mbar="1"></i></div><small data-o2-mmsg="1"></small></div>';
+    h += '<div class="o2-row"><button type="button" class="o2-btn" data-o2-rot="1">↻ Xoay ảnh (' + STATE.rotation + '°)</button><button type="button" class="o2-btn" data-o2-togpre="1">' + (STATE.preOpen ? '▾ Ẩn tiền xử lý' : '▸ Tùy chọn tiền xử lý') + '</button></div>';
+    if (STATE.preOpen) {
+      h += '<div class="o2-grid">' + preItems.map(it => '<label class="o2-chk"><input type="checkbox" data-o2-pre="' + it[0] + '"' + (STATE.pre[it[0]] ? ' checked' : '') + '><span>' + E(it[1]) + '</span></label>').join('') + '</div>';
+    }
+    h += '<label class="o2-chk"><input type="checkbox" data-o2-autofix="1"' + (STATE.autoApply ? ' checked' : '') + '><span>Tự sửa chính tả tiếng Việt (mặc định chỉ gợi ý)</span></label>';
+    h += '<div class="o2-prev" data-o2-prev="1"' + (STATE.lastFiles.some(isImgFile) ? '' : ' hidden') + '><div class="o2-pbox"><small>Ảnh gốc</small><img data-o2-before="1" alt="Trước"></div><div class="o2-pbox"><small>Sau tiền xử lý</small><canvas data-o2-after="1"></canvas></div></div>';
+    h += '<div class="o2-chg" data-o2-chg="1"' + (STATE.lastRun && STATE.lastRun.changes && STATE.lastRun.changes.length ? '' : ' hidden') + '></div>';
+    h += '<div class="o2-row"><button type="button" class="o2-btn" data-o2-togbench="1">📊 Đo OCR (CER / WER)</button></div>';
+    h += '<div class="o2-bench" data-o2-bench="1"' + (STATE.benchOpen ? '' : ' hidden') + '>'
+      + '<label style="font-size:12.5px;font-weight:600">Dán văn bản chuẩn để đo CER / WER trên ảnh đã chọn:</label>'
+      + '<textarea data-o2-ref="1" placeholder="Dán văn bản gốc đúng chính tả tiếng Việt vào đây…"></textarea>'
+      + '<div class="o2-row"><button type="button" class="o2-btn pri" data-o2-runbench="1">Chạy đo Nhanh / Chuẩn</button><button type="button" class="o2-btn" data-o2-runbench-all="1">Đo cả AI (nếu đã nối)</button></div>'
+      + '<div class="o2-bres" data-o2-bres="1"></div></div>';
+    h += '<div class="o2-note">' + E(SKEW_HINT) + '<br>' + E(FIXED_OCR_WARN) + '</div></section>';
+    return h;
+  }
+
+  function refreshCard() {
+    const card = doc.querySelector('[data-o2-card]'); if (!card || !card.parentElement) return;
+    const tmp = doc.createElement('div'); tmp.innerHTML = cardHtml(); card.replaceWith(tmp.firstElementChild);
+    renderChangesBox(); updatePreview();
+  }
+  function mountCardIntoBox(box) {
+    if (!box || box.querySelector('[data-o2-card]')) return;
+    const tmp = doc.createElement('div'); tmp.innerHTML = cardHtml(); box.appendChild(tmp.firstElementChild);
+    renderChangesBox(); updatePreview();
+  }
+
+  async function updatePreview() {
+    const wrap = doc.querySelector('[data-o2-prev]'), imgFile = STATE.lastFiles.find(isImgFile);
+    if (!wrap || !imgFile || !win.LIBX || !win.LIBX.ocr2 || typeof win.LIBX.ocr2.pre !== 'function') return;
+    wrap.hidden = false;
+    const beforeEl = wrap.querySelector('[data-o2-before]'), afterCv = wrap.querySelector('[data-o2-after]');
+    if (!beforeEl || !afterCv || STATE.previewBusy) return;
+    STATE.previewBusy = true;
+    try {
+      const u = URL.createObjectURL(imgFile);
+      beforeEl.onload = () => { try { URL.revokeObjectURL(u); } catch (e) {} };
+      beforeEl.src = u;
+      const preRes = await win.LIBX.ocr2.pre(imgFile, Object.assign({ mode: STATE.tier, rotation: STATE.rotation, binarize: STATE.tier === 'fast' ? STATE.pre.binarize : false }, STATE.pre));
+      try {
+        const sc = Math.min(1, 240 / Math.max(preRes.canvas.width, preRes.canvas.height));
+        afterCv.width = Math.max(1, Math.round(preRes.canvas.width * sc)); afterCv.height = Math.max(1, Math.round(preRes.canvas.height * sc));
+        afterCv.getContext('2d').drawImage(preRes.canvas, 0, 0, afterCv.width, afterCv.height);
+      } finally { if (win.LIBX.ocr2._freeCanvas) win.LIBX.ocr2._freeCanvas(preRes.canvas); }
+    } catch (e) {} finally { STATE.previewBusy = false; }
+  }
+
+  function buildTextFromRun(runState) {
+    if (!runState) return '';
+    if (!runState.changes || !runState.changes.length) return runState.rawText;
+    if (win.LIBX && win.LIBX.ocr2 && typeof win.LIBX.ocr2.applyChanges === 'function') return win.LIBX.ocr2.applyChanges(runState.rawText, runState.changes, runState.enabledIds);
+    return runState.rawText;
+  }
+
+  function renderChangesBox() {
+    const box = doc.querySelector('[data-o2-chg]'), lr = STATE.lastRun;
+    if (!box) return;
+    if (!lr || !lr.changes || !lr.changes.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    let h = '<b style="font-size:12.5px">Gợi ý sửa chữ Việt (' + lr.changes.length + ') — chạm để áp/hoàn tác:</b>';
+    h += lr.changes.map((c, idx) => '<div class="o2-chgit"><span>Dòng ' + (c.line + 1) + ': <s>' + E(c.from) + '</s> → <b>' + E(c.to) + '</b></span><button type="button" data-o2-undo="' + idx + '">' + (lr.enabledIds.has(idx) ? 'Hoàn tác' : 'Áp dụng') + '</button></div>').join('');
+    h += '<div class="o2-row"><button type="button" class="o2-btn" data-o2-copyedit="1">📋 Chép bản này</button><button type="button" class="o2-btn" data-o2-dledit="1">⬇ Tải .txt đã chỉnh</button></div>';
+    box.innerHTML = h;
+  }
+
+  async function runUpgradedTool(files, opt, onProg) {
+    const ocr2 = win.LIBX && win.LIBX.ocr2;
+    if (!ocr2 || typeof ocr2.run !== 'function') return STATE.origRun ? STATE.origRun(files, opt, onProg) : null;
+    if (!files || !files.length) throw mkErr('empty');
+    const outFmt = opt && opt.outFmt != null ? String(opt.outFmt) : 'txt';
+    if (outFmt !== 'txt' && outFmt !== 'docx') throw mkErr('invalid', 'Định dạng xuất phải là txt hoặc docx.');
+    if (STATE.abortCtl) try { STATE.abortCtl.abort(); } catch (e) {}
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : { aborted: false, abort() { this.aborted = true; } };
+    STATE.abortCtl = ctl;
+    const ov = $('tl-ov');
+    const ovWatch = ov && !ov.hidden ? new MutationObserver(() => { if (!ov.isConnected || ov.hidden) try { ctl.abort(); } catch (e) {} }) : null;
+    if (ovWatch) ovWatch.observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    const runOpts = {
+      tier: STATE.tier, lang: (opt && opt.lang != null ? opt.lang : 'vie'),
+      pre: Object.assign({ rotation: STATE.rotation, binarize: STATE.tier === 'fast' ? STATE.pre.binarize : false }, STATE.pre),
+      onProg, signal: ctl.signal || ctl, askVision: ocr2.cfg && ocr2.cfg.askVision,
+      confirm: () => askConfirmModal('Xác nhận gửi ảnh cho AI', 'Chế độ chữ viết tay sẽ gửi ảnh ra ngoài cho mô hình AI có thị giác. Tiếp tục?')
+    };
+    try {
+      let fullText = '', allLines = [], notes = [], tierUsed = STATE.tier, summaryNote = '';
+      if (files.some(isPdfFile)) {
+        if (files.length > 1) throw mkErr('invalid', 'Chỉ chọn 1 tệp PDF mỗi lần.');
+        const pdfjs = await win.TL.lib('pdfjs'), bytes = new Uint8Array(await files[0].arrayBuffer());
+        if (!bytes.length) throw mkErr('empty', files[0].name);
+        const pdf = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+        try {
+          const pages = parsePageRange(opt && opt.range != null ? opt.range : 'all', pdf.numPages);
+          const slots = [], ocrTargets = [];
+          for (let i = 0; i < pages.length; i++) {
+            const p = await pdf.getPage(pages[i]);
+            try {
+              const tc = await p.getTextContent(), items = Array.isArray(tc && tc.items) ? tc.items : [];
+              const txt = items.map(x => String((x && x.str) || '')).join(' ').replace(/\s+/g, ' ').trim();
+              if (txt.replace(/\s+/g, '').length >= 20) slots.push({ pNum: pages[i], text: txt, hasText: true });
+              else { const cv = await renderPdfPageCanvas(p), s = { pNum: pages[i], text: '', hasText: false, cv }; slots.push(s); ocrTargets.push(s); }
+            } finally { if (p && p.cleanup) try { p.cleanup(); } catch (e) {} }
+          }
+          if (ocrTargets.length > MAX_OCR_PAGES) throw mkErr('too-large-for-device', 'Quá nhiều trang cần OCR.');
+          if (ocrTargets.length) {
+            try {
+              const ocrRes = await ocr2.run(ocrTargets.map(x => x.cv), runOpts);
+              tierUsed = ocrRes.tier; notes = notes.concat(ocrRes.notes || []); allLines = ocrRes.lines || [];
+              const pgTexts = Array.isArray(ocrRes.pageTexts) && ocrRes.pageTexts.length === ocrTargets.length ? ocrRes.pageTexts : String(ocrRes.text || '').split(/\n{2,}/);
+              for (let k = 0; k < ocrTargets.length; k++) ocrTargets[k].text = pgTexts[k] || '';
+            } finally { ocrTargets.forEach(x => { if (x.cv) x.cv.width = x.cv.height = 0; }); }
+          }
+          fullText = slots.map(s => (pages.length > 1 ? '--- Trang ' + s.pNum + ' ---\n' : '') + s.text).join('\n\n').trim();
+          summaryNote = (pages.length - ocrTargets.length) + ' trang chữ + ' + ocrTargets.length + ' trang OCR (' + tierUsed + ')';
+        } finally { if (pdf && pdf.destroy) try { await pdf.destroy(); } catch (e) {} }
+      } else {
+        const res = await ocr2.run(files, runOpts);
+        fullText = res.text; allLines = res.lines || []; notes = notes.concat(res.notes || []); tierUsed = res.tier;
+        summaryNote = files.length + ' ảnh · mức ' + tierUsed + ' (' + res.elapsedMs + ' ms)';
+      }
+      let changes = [], finalText = fullText;
+      if (typeof ocr2.fix === 'function' && fullText) {
+        try {
+          const fx = await ocr2.fix(fullText, { lines: allLines, autoApply: STATE.autoApply });
+          changes = fx.changes || []; finalText = fx.text; if (fx.note) notes.push(fx.note);
+        } catch (e) {}
+      }
+      const enabledIds = new Set(); changes.forEach((c, idx) => { if (c.applied) enabledIds.add(idx); });
+      STATE.lastRun = { rawText: fullText, lines: allLines, changes, enabledIds, baseName: baseOf(files[0].name), outFmt };
+      setTimeout(renderChangesBox, 20);
+      notes.push(SKEW_HINT); notes.push(FIXED_OCR_WARN);
+      const blob = outFmt === 'docx' ? await buildDocxBlob(finalText) : new Blob([finalText], { type: 'text/plain;charset=utf-8' });
+      return { files: [{ blob, name: baseOf(files[0].name) + '-ocr.' + outFmt, note: summaryNote }], notes };
+    } finally {
+      if (ovWatch) ovWatch.disconnect();
+      if (ocr2 && typeof ocr2.releaseSessions === 'function') try { await ocr2.releaseSessions(); } catch (e) {}
+      if (STATE.abortCtl === ctl) STATE.abortCtl = null;
+    }
+  }
+
+  async function runBenchmark(includeAi) {
+    const outEl = doc.querySelector('[data-o2-bres]'), refEl = doc.querySelector('[data-o2-ref]'); if (!outEl || !refEl) return;
+    const imgs = STATE.lastFiles.filter(isImgFile);
+    if (!imgs.length) { outEl.innerHTML = '<div class="o2-note warn">Hãy chọn ít nhất 1 ảnh ở khung trên trước khi đo.</div>'; return; }
+    const refText = refEl.value || ''; if (!refText.trim()) { outEl.innerHTML = '<div class="o2-note warn">Hãy dán văn bản chuẩn vào ô trên.</div>'; return; }
+    const tiers = ['fast', 'standard']; if (includeAi) tiers.push('ai');
+    const ocr2 = win.LIBX && win.LIBX.ocr2; outEl.innerHTML = '<div class="o2-note">Đang chạy đo OCR…</div>';
+    const rows = [];
+    for (let i = 0; i < tiers.length; i++) {
+      const t = tiers[i];
+      try {
+        const res = await ocr2.run(imgs, { tier: t, pre: Object.assign({ rotation: STATE.rotation }, STATE.pre, { binarize: t === 'fast' ? !!STATE.pre.binarize : false }), askVision: ocr2.cfg && ocr2.cfg.askVision, confirm: () => askConfirmModal('Đo mức AI', 'Cho phép gửi ảnh đo thử ra ngoài cho AI?') });
+        rows.push('<div class="o2-brow"><b>Mức ' + E(t) + '</b> — CER: <b>' + (cer(res.text, refText) * 100).toFixed(2) + '%</b> · WER: <b>' + (wer(res.text, refText) * 100).toFixed(2) + '%</b> · Thời gian: <b>' + res.elapsedMs + ' ms</b><br><small>' + E(res.text.slice(0, 120)) + '</small></div>');
+      } catch (e) { rows.push('<div class="o2-brow"><b>Mức ' + E(t) + '</b> — Lỗi: ' + E((e && e.message) || e) + '</div>'); }
+    }
+    outEl.innerHTML = rows.join('');
+  }
+
+  function hookTool() {
+    if (!win.TL || typeof win.TL.list !== 'function') return false;
+    const tool = win.TL.list().find(t => t && t.id === 'anh-pdf-sang-chu');
+    if (!tool || tool._o2Hooked) return !!tool;
+    STATE.origOptions = typeof tool.options === 'function' ? tool.options : null;
+    STATE.origRun = typeof tool.run === 'function' ? tool.run : null;
+    tool.options = function (files, box, vals) { STATE.lastFiles = Array.isArray(files) ? files.slice() : []; if (STATE.origOptions) STATE.origOptions(files, box, vals); mountCardIntoBox(box); };
+    tool.run = runUpgradedTool; tool._o2Hooked = true; return true;
+  }
+
+  doc.addEventListener('click', async e => {
+    const tBtn = e.target.closest && e.target.closest('[data-o2-tier]'); if (tBtn) { STATE.tier = tBtn.dataset.o2Tier; savePrefs(); refreshCard(); return; }
+    if (e.target.closest && e.target.closest('[data-o2-togpre]')) { STATE.preOpen = !STATE.preOpen; refreshCard(); return; }
+    if (e.target.closest && e.target.closest('[data-o2-rot]')) { STATE.rotation = (STATE.rotation + 90) % 360; refreshCard(); return; }
+    if (e.target.closest && e.target.closest('[data-o2-togbench]')) { STATE.benchOpen = !STATE.benchOpen; refreshCard(); return; }
+    if (e.target.closest && e.target.closest('[data-o2-runbench]')) { runBenchmark(false); return; }
+    if (e.target.closest && e.target.closest('[data-o2-runbench-all]')) { runBenchmark(true); return; }
+    const undoBtn = e.target.closest && e.target.closest('[data-o2-undo]');
+    if (undoBtn && STATE.lastRun) {
+      const idx = +undoBtn.dataset.o2Undo;
+      if (STATE.lastRun.enabledIds.has(idx)) STATE.lastRun.enabledIds.delete(idx); else STATE.lastRun.enabledIds.add(idx);
+      renderChangesBox();
+      if (win.LIBX && win.LIBX.ocr2) win.LIBX.ocr2.lastEditedText = buildTextFromRun(STATE.lastRun);
+      say('Đã cập nhật gợi ý sửa chữ.'); return;
+    }
+    if (e.target.closest && e.target.closest('[data-o2-copyedit]') && STATE.lastRun) {
+      try { await navigator.clipboard.writeText(buildTextFromRun(STATE.lastRun)); say('Đã chép văn bản đã chỉnh.'); } catch (err) { say('Không truy cập được clipboard.'); }
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-o2-dledit]') && STATE.lastRun) {
+      const bl = new Blob([buildTextFromRun(STATE.lastRun)], { type: 'text/plain;charset=utf-8' });
+      if (win.TL && typeof win.TL.save === 'function') win.TL.save(bl, (STATE.lastRun.baseName || 'ocr') + '-da-sua.txt', 'download');
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-o2-install]')) {
+      const pBox = doc.querySelector('[data-o2-mprog]'), bar = doc.querySelector('[data-o2-mbar]'), msg = doc.querySelector('[data-o2-mmsg]');
+      if (pBox) pBox.hidden = false;
+      try {
+        await win.LIBX.ocr2.installModels((pct, txt) => { if (bar) bar.style.width = pct + '%'; if (msg) msg.textContent = txt; });
+        STATE.cached = true; STATE.tier = 'standard'; savePrefs(); say('Đã cài xong mô hình OCR chính xác.'); refreshCard();
+      } catch (err) { if (msg) msg.textContent = '✗ ' + ((err && err.message) || err); }
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-o2-clear]')) {
+      await win.LIBX.ocr2.clearModelCache(); STATE.cached = false; if (STATE.tier === 'standard') STATE.tier = 'fast';
+      savePrefs(); say('Đã xóa mô hình OCR đã cache.'); refreshCard();
+    }
+  });
+
+  doc.addEventListener('change', e => {
+    const t = e.target; if (!t || !t.dataset) return;
+    if (t.dataset.o2Pre) { STATE.pre[t.dataset.o2Pre] = !!t.checked; savePrefs(); updatePreview(); }
+    else if (t.dataset.o2Autofix) { STATE.autoApply = !!t.checked; savePrefs(); }
+  });
+
+  function init(libx) {
+    libx.ocr2 = libx.ocr2 || {}; libx.ocr2.cer = cer; libx.ocr2.wer = wer; libx.ocr2.cfg = libx.ocr2.cfg || {};
+    loadPrefs().then(() => {
+      hookTool();
+      const optsEl = $('tl-opts');
+      if (optsEl && optsEl.querySelector('.oc-box')) mountCardIntoBox(optsEl);
+    });
+    if (doc.body && win.MutationObserver) {
+      new MutationObserver(() => {
+        hookTool();
+        const optsEl = $('tl-opts');
+        if (optsEl && optsEl.querySelector('.oc-box') && !optsEl.querySelector('[data-o2-card]')) mountCardIntoBox(optsEl);
+      }).observe(doc.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (win.LIBX && win.TL) init(win.LIBX);
+  else {
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (win.LIBX && win.TL) { clearInterval(iv); init(win.LIBX); }
+      else if (Date.now() - t0 >= 3000) { clearInterval(iv); if (win.LIBX) init(win.LIBX); else say('ocr-ui: thiếu LIBX/TL'); }
+    }, 100);
+  }
+})();
+</script>

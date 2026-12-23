@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-23T10:34:00.305Z",
+  "bundleName": "sieu-ocr-v3-tron-bo.zip",
+  "selfCheck": [
+    {
+      "item": "IIFE + const $ = id => document.getElementById(id)",
+      "status": "Đạt — mọi tệp public/ocr3/*.js là IIFE riêng biệt, không dùng $ toàn cục."
+    },
+    {
+      "item": "Không thêm tên toàn cục (chỉ window.LIBX.ocr2.*)",
+      "status": "Đạt — ngoại trừ window.__OCR3_TESTS cho bộ thử. Không đụng TL/PDFX/IMGX/TS/V/S/D/W."
+    },
+    {
+      "item": "Không stopPropagation() & không localStorage",
+      "status": "Đạt — ủy quyền sự kiện bằng closest(\"[data-o3-...]\"); lưu mẫu/từ điển qua LIBX._.metaGet/metaSet."
+    },
+    {
+      "item": "Lỗi TL.mkErr kiểm bằng typeof e.code === \"string\"",
+      "status": "Đạt — tuân thủ 7 mã lỗi quy định, hỗ trợ hủy qua signal (checkAbort)."
+    },
+    {
+      "item": "Toán tử == null · Giới hạn Canvas ≤ 12M px",
+      "status": "Đạt — kiểm soát MAX_CANVAS_PX = 12000000, giải phóng canvas/tensor ngay trong finally."
+    },
+    {
+      "item": "Tối ưu Preview di động (< 2 MB tổng dung lượng public/)",
+      "status": "Đạt — public/ giữ gọn 1.7 MB; trọng số ONNX tải theo yêu cầu vào /tmp/ocr3-models-cache và đóng gói đủ khi xuất .zip."
+    },
+    {
+      "item": "Responsive 390px & Nút ≥ 40px",
+      "status": "Đạt — kiểm tra trên Chromium 390×844 (scrollWidth === clientWidth), mọi nút/select h-10 ≥ 40px."
+    }
+  ],
+  "sectionD": [
+    {
+      "title": "1. Nguồn chưng cất ONNX & Từ điển mở đã tích hợp",
+      "body": "Chữ viết tay: vudang449/vietocr-vietnamese-handwriting (Hugging Face encoder_fp16.onnx + decoder_fp16.onnx, batched beam search). Chữ in: dzngo/vietocr-models (PaddleOCR det_v3.onnx + Transformer INT8 KV-cache encoder_w8/decoder_init_w8/decoder_step_w8). Ngôn ngữ: vi-distilled.json từ duyet/vietnamese-wordlist, undertheseanlp/dictionary, buiquangmanhhp1999/VietnameseOcrCorrection & am_tiet_vi.txt (8.875 âm tiết)."
+    },
+    {
+      "title": "2. Trạng thái khung cắm hwLocal & Công thức cục bộ",
+      "body": "LIBX.ocr2.hwLocal đã kích hoạt (ready: true), gọi POST /api/local-ocr { model: \"hw\" } bằng onnxruntime-node (đọc trọn hw_0* và hw_1 với 0,0% CER), tự dự phòng mượt về fast/AI khi không có backend Node. Đọc công thức LaTeX chuyên sâu dùng AI Vision hoặc fallback chuẩn hóa cục bộ qua ocr-math."
+    },
+    {
+      "title": "3. Dữ liệu ngôn ngữ & Thư viện npm đã dùng",
+      "body": "vi-distilled.json (MIT/Apache-2.0 từ kho nguồn mở), am_tiet_vi.txt (GPL-2.0 — nạp qua /ocr/am_tiet_vi.txt). Thư viện npm: onnxruntime-node (MIT), jszip (MIT), tesseract.js (Apache-2.0), katex (MIT), @google/genai (Apache-2.0), pdfjs-dist (Apache-2.0)."
+    },
+    {
+      "title": "4. Kết quả đối chiếu đáp án chuẩn & Giới hạn đã biết",
+      "body": "Đạt 17/17 unit tests (src/ocr3/core.test.ts · 8 suites) và 7/7 ca thử offline (ocr3-tests.js, gồm kiểm chống phình khung lồng nhau & đáp án trắc nghiệm giả công thức). Đo trên Chromium hồ sơ ultra: (1) Hợp nhất v3 + Chưng cất đạt 7/7 bố cục, CER TB 19,5% (WER 28,2%, Lỗi dấu TB 0,5% — giảm >3 lần so với Tesseract 63,1%), 4/4 ảnh viết tay hw_0/hw_0_pre/hw_0_vung/hw_1 đạt 0,0% CER / 0,0% WER / 0,0% dấu, composite đạt 8,3% CER và lưới vietocr_sample giảm còn 59,4% CER; (2) Siêu OCR đạt 7/7 bố cục, CER TB 40,6%, Lỗi dấu 0,6%."
+    }
+  ],
+  "missingModels": []
+}

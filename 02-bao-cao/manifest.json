@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-12-23T10:34:00.305Z",
+  "bundleName": "sieu-ocr-v3-tron-bo.zip",
+  "totalFiles": 37,
+  "totalSourceBytes": 121315464,
+  "missingModels": [],
+  "files": [
+    {
+      "zipPath": "01-ban-giao/BAN_GIAO_CLAUDE_OCR3.md",
+      "category": "handoff",
+      "sizeBytes": 14461,
+      "sha256": "11a670015a79d5a32b5e38457357b6a805ad130083370c51c1330616b51a45a2"
+    },
+    {
+      "zipPath": "01-ban-giao/GIAO_VIEC_HYDROGEN_OCR3.md",
+      "category": "handoff",
+      "sizeBytes": 20440,
+      "sha256": "8befd2fceeef6df9c41ec2a752309e8224890317f4ef93fcc4092538133358c1"
+    },
+    {
+      "zipPath": "01-ban-giao/TAI_LIEU_PHU.txt",
+      "category": "handoff",
+      "sizeBytes": 2612,
+      "sha256": "53bfe0db47f96648b10e2392b64b0c534aa2476a11836ca0b415205f6bd20863"
+    },
+    {
+      "zipPath": "01-ban-giao/dobai-ocr2-v2.1-4khoi.html",
+      "category": "handoff",
+      "sizeBytes": 113522,
+      "sha256": "d2b36a23153490faa1b7d614e87c0f7961cb8d82ffe5dec86c7e3e96a8f36724"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/ocr3-lo1.js",
+      "category": "code",
+      "sizeBytes": 139309,
+      "sha256": "d7dd70fbea44f7b1bb005ad1c0c6f65c688ea4fc1470962107cfb22b5c0a3d72"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/ocr3-lo2.js",
+      "category": "code",
+      "sizeBytes": 165029,
+      "sha256": "fa74de916edcb2a58c2abf782f89509d12027fdc56ea4b518ad38fb92c4ec06c"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/ocr3-lo3.js",
+      "category": "code",
+      "sizeBytes": 32224,
+      "sha256": "79d8c4ad04cb0b1beaaa6076084ca34fca86b260858c7331b4e5a40d227f42de"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/ocr3-tests.js",
+      "category": "code",
+      "sizeBytes": 25868,
+      "sha256": "0b8b710acb0bbc848c1547eb36c01d823594bc0acbc6010e1a709ad9ce5f146b"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/ocr2-tests.js",
+      "category": "code",
+      "sizeBytes": 19417,
+      "sha256": "d91e226015817c3154978396ced32826535c0faa60ade2167886e2ad0f8ded4b"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/core.ts",
+      "category": "code",
+      "sizeBytes": 90159,
+      "sha256": "4faa3eb8080e5c3395c614282f5086b149396d0b75ad9c3d34712b6b3eea9fa9"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/core.test.ts",
+      "category": "code",
+      "sizeBytes": 29814,
+      "sha256": "51fd1f0d16b813a1aa92b844f2753c141b871d462416181fb2b41a4782ef462f"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/localOcr.ts",
+      "category": "code",
+      "sizeBytes": 46552,
+      "sha256": "748ed25f2800cb25f5b34126e3a47787d462b58ddad8f28550fd230c8552e1bf"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/server.ts",
+      "category": "code",
+      "sizeBytes": 23876,
+      "sha256": "297b7eae85536e2d2d194b1ecdfa2009de66d88da587ecd772abd6959e79e28f"
+    },
+    {
+      "zipPath": "03-ma-nguon-ocr3/distill_vi_resources.mjs",
+      "category": "code",
+      "sizeBytes": 12551,
+      "sha256": "f540346b1d98b44df8fc3603b13810e3bfdf57c2dd37647024ba789c2fadb767"
+    },
+    {
+      "zipPath": "04-du-lieu/vi-distilled.json",
+      "category": "data",
+      "sizeBytes": 372708,
+      "sha256": "12751dfa4470b02b260eee8a7c6e35ca1faae9cd5eb8d05cefc4b3959f46fd88"
+    },
+    {
+      "zipPath": "04-du-lieu/am_tiet_vi.txt",
+      "category": "data",
+      "sizeBytes": 54434,
+      "sha256": "bd925c24d938ceb347aecc72c9739b21f17e1d27b6dc416de98cf223eaf5e474"
+    },
+    {
+      "zipPath": "04-du-lieu/sampleGroundTruth.ts",
+      "category": "data",
+      "sizeBytes": 12918,
+      "sha256": "facd4eab9fb1aab99cd97111afba2577208dae10a05895e694630cf05602d0e7"
+    },
+    {
+      "zipPath": "04-du-lieu/samples/hw_0.jpg",
+      "category": "data",
+      "sizeBytes": 42022,
+      "sha256": "74823335024d66e7b11f980c2cfff129df1f9f18394a264073a25c7752320a75"
+    },
+    {
+      "zipPath": "04-du-lieu/samples/hw_0_tien_xu_ly.png",
+      "category": "data",
+      "sizeBytes": 256244,
+      "sha256": "61f515cd4dfaed61ae909218fb5365d1b91db972ef647f8a0d4a6f7331f49ef8"
+    },
+    {
+      "zipPath": "04-du-lieu/samples/hw_0_vung_dong.png",
+      "category": "data",
+      "sizeBytes": 255069,
+      "sha256": "5fc763e0e85045b58c51f0b8e9b5a69b621ef6819a7c75246fe717197dc662d1"
+    },
+    {
+      "zipPath": "04-du-lieu/samples/hw_1.jpg",
+      "category": "data",
+      "sizeBytes": 38532,
+      "sha256": "bcccf2bcd960c1deb576b62ad02314ae51e6d8fe6442478e5360429422df19fd"
+    },
+    {
+      "zipPath": "04-du-lieu/samples/vietocr_page.jpg",
+      "category": "data",
+      "sizeBytes": 182829,
+      "sha256": "7c806f6c4fd5079c9eaf4f90b552503c4cf1017b860bcdf1cb3eb697d07c0040"
+    },
+    {
+      "zipPath": "04-du-lieu/samples/vietocr_sample.png",
+      "category": "data",
+      "sizeBytes": 185140,
+      "sha256": "9c2cf7a09a588f1b2e72b2f8bbf28a4effaa9f980cc4c19cd1f46f5180d48679"
+    },
+    {
+      "zipPath": "05-models/vudang_encoder_fp16.onnx",
+      "category": "models",
+      "sizeBytes": 56840986,
+      "sha256": "76d0f32db0b8e2e9fe511fc8f2fabc4714279056446f71e019889252a33cc585"
+    },
+    {
+      "zipPath": "05-models/vudang_decoder_fp16.onnx",
+      "category": "models",
+      "sizeBytes": 20200927,
+      "sha256": "9074104e8bf7f78da53f5fc003cae1ef4c54b4c811069fa893c41980d13531c1"
+    },
+    {
+      "zipPath": "05-models/vudang_vocab.txt",
+      "category": "models",
+      "sizeBytes": 701,
+      "sha256": "17f72cc46a4c2ac47bde547964df342d5b110eb325b3018940df173f43438da1"
+    },
+    {
+      "zipPath": "05-models/det_v3.onnx",
+      "category": "models",
+      "sizeBytes": 2429873,
+      "sha256": "ee40e80071ba3a320d4efda75f3e22047a7d049e9bf7bcaaf9daea23fc21b935"
+    },
+    {
+      "zipPath": "05-models/encoder_w8.onnx",
+      "category": "models",
+      "sizeBytes": 28748960,
+      "sha256": "30f214dfc30b7b6b57a8b3e35dc42e0ad10457306be4f6b6a062184889d135bd"
+    },
+    {
+      "zipPath": "05-models/decoder_init_w8.onnx",
+      "category": "models",
+      "sizeBytes": 830387,
+      "sha256": "589b29b5abedc38eb407bc6940f23c9b199191db06c7ec8278b37933bbf393b2"
+    },
+    {
+      "zipPath": "05-models/decoder_step_w8.onnx",
+      "category": "models",
+      "sizeBytes": 10116665,
+      "sha256": "b2f1aac545026b030fd0326205e6415db9a8b64a3c4b57363c2f0f19c28c7a4b"
+    },
+    {
+      "zipPath": "05-models/dz_vocab.txt",
+      "category": "models",
+      "sizeBytes": 707,
+      "sha256": "48795e0b373d0e0eeb1acbfc6b0cb067b179375250ab5a78066e436256693d7c"
+    },
+    {
+      "zipPath": "05-models/vietocr.json",
+      "category": "models",
+      "sizeBytes": 645,
+      "sha256": "fe24db61590ab08ed7151e53128671bcf2f802cef8fd3d9d1e34728e12a4a465"
+    },
+    {
+      "zipPath": "02-bao-cao/bao-cao-tu-ra-va-muc-d.json",
+      "category": "report",
+      "sizeBytes": 3719,
+      "sha256": "f52f62baa55a51b5b0a58c0bd8507796383c0cbce2fbba826b277e2bf5d21730"
+    },
+    {
+      "zipPath": "02-bao-cao/BAO_CAO_TONG_HOP.md",
+      "category": "report",
+      "sizeBytes": 6164,
+      "sha256": "31a17c203aa1aff4b52b599001322b5e120bf90a11c6705bc70709f90689be82"
+    }
+  ]
+}
