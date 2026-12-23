@@ -32,14 +32,20 @@
       "decoder": "05-models/vudang_decoder_fp16.onnx",
       "vocab": "05-models/vudang_vocab.txt",
       "approxSizeMB": 73.5
+    },
+    "flash_crnn_int8": {
+      "role": "ultra_light_ctc_ocr",
+      "precision": "INT8 dynamic",
+      "model": "05-models/flash_ocr_int8.onnx",
+      "vocab": "05-models/flash_vocab.txt",
+      "approxSizeMB": 2.2
     }
   },
   "tiers": {
     "flash": {
-      "mode": "reuse_until_trained",
+      "mode": "trained",
       "detector": "det_v3",
-      "recognizer": "dzngo_w8",
-      "plannedReplacement": "flash_ocr_int8.onnx (CRNN Tiny CTC ≤ 12 MB)",
+      "recognizer": "flash_crnn_int8",
       "beamSearch": false,
       "externalApi": false
     },
