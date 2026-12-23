@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Bảng đăng ký hợp nhất toàn bộ model ONNX hiện có trong 05-models/, ánh xạ tái sử dụng vào 4 chế độ (flash, standard, pro, pro_api).",
+  "totalSizeBytes": 119178166,
+  "totalSizeMB": 113.66,
+  "sharedComponents": {
+    "detector": {
+      "id": "det_v3",
+      "file": "05-models/det_v3.onnx",
+      "role": "text_detection",
+      "source": "PaddleOCR DBNet v3"
+    },
+    "languagePostProcess": {
+      "viDistilled": "04-du-lieu/vi-distilled.json",
+      "syllables": "04-du-lieu/am_tiet_vi.txt"
+    }
+  },
+  "recognizers": {
+    "dzngo_w8": {
+      "role": "printed_ocr",
+      "precision": "INT8 KV-cache",
+      "encoder": "05-models/encoder_w8.onnx",
+      "decoderInit": "05-models/decoder_init_w8.onnx",
+      "decoderStep": "05-models/decoder_step_w8.onnx",
+      "vocab": "05-models/dz_vocab.txt",
+      "approxSizeMB": 37.9
+    },
+    "vudang_fp16": {
+      "role": "handwriting_ocr",
+      "precision": "FP16",
+      "encoder": "05-models/vudang_encoder_fp16.onnx",
+      "decoder": "05-models/vudang_decoder_fp16.onnx",
+      "vocab": "05-models/vudang_vocab.txt",
+      "approxSizeMB": 73.5
+    }
+  },
+  "tiers": {
+    "flash": {
+      "mode": "reuse_until_trained",
+      "detector": "det_v3",
+      "recognizer": "dzngo_w8",
+      "plannedReplacement": "flash_ocr_int8.onnx (CRNN Tiny CTC ≤ 12 MB)",
+      "beamSearch": false,
+      "externalApi": false
+    },
+    "standard": {
+      "mode": "reuse",
+      "detector": "det_v3",
+      "recognizer": "dzngo_w8",
+      "beamSearch": false,
+      "externalApi": false
+    },
+    "pro": {
+      "mode": "reuse_ensemble",
+      "detector": "det_v3",
+      "recognizers": ["dzngo_w8", "vudang_fp16"],
+      "beamSearch": true,
+      "externalApi": false
+    },
+    "pro_api": {
+      "mode": "reuse_ensemble_plus_api",
+      "detector": "det_v3",
+      "recognizers": ["dzngo_w8", "vudang_fp16"],
+      "beamSearch": true,
+      "externalApi": true,
+      "apiFallbackConfidence": 0.78
+    }
+  }
+}
