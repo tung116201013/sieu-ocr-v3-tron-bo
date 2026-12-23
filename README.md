@@ -16,3 +16,9 @@
 2. Chép `04-du-lieu/vi-distilled.json` và `04-du-lieu/am_tiet_vi.txt` vào đường dẫn tĩnh `/ocr3/vi-distilled.json` và `/ocr/am_tiet_vi.txt`.
 3. Để chạy suy luận ONNX cục bộ (`POST /api/local-ocr`), đặt các tệp trong `05-models/` vào `/tmp/ocr3-models-cache` (hoặc phục vụ qua `/ocr/vietocr/*`).
 4. Xem `02-bao-cao/BAO_CAO_TONG_HOP.md` và `manifest.json` để kiểm chứng toàn bộ dung lượng và mã băm SHA-256.
+
+## Nâng cấp v4 — 4 Chế độ & Huấn luyện trên Google Colab
+
+- **`03-ma-nguon-ocr3/ocr4-tiers.ts`** — Cấu hình 4 chế độ (`flash`, `standard`, `pro`, `pro_api`) + Confidence Router & adapter gọi AI Vision API bên ngoài (Gemini hoặc OpenAI-compatible).
+- **`06-colab-training/train_flash_crnn.ipynb`** — Notebook Colab (T4 GPU) huấn luyện model **Flash** (CRNN Tiny CTC) và xuất `flash_ocr_int8.onnx` (≤ 12 MB).
+- **`06-colab-training/finetune_standard_pro.ipynb`** — Notebook Colab (T4 GPU) fine-tune model **Bình thường (Standard)** và **Pro** (VietOCR).
