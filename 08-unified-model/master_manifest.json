@@ -1,0 +1,62 @@
+{
+  "version": "4.0-unified-master",
+  "total_onnx_size_mb": 115.9,
+  "components": {
+    "det_v3": {
+      "name": "det_v3",
+      "path": "05-models/det_v3.onnx",
+      "role": "text_detection",
+      "precision": "FP32",
+      "size_mb": 2.4
+    },
+    "dzngo_encoder_w8": {
+      "name": "dzngo_encoder_w8",
+      "path": "05-models/encoder_w8.onnx",
+      "role": "printed_encoder",
+      "precision": "INT8",
+      "size_mb": 28.0
+    },
+    "dzngo_decoder_init_w8": {
+      "name": "dzngo_decoder_init_w8",
+      "path": "05-models/decoder_init_w8.onnx",
+      "role": "printed_decoder_init",
+      "precision": "INT8",
+      "size_mb": 0.8
+    },
+    "dzngo_decoder_step_w8": {
+      "name": "dzngo_decoder_step_w8",
+      "path": "05-models/decoder_step_w8.onnx",
+      "role": "printed_decoder_step",
+      "precision": "INT8",
+      "size_mb": 9.7
+    },
+    "vudang_encoder_fp16": {
+      "name": "vudang_encoder_fp16",
+      "path": "05-models/vudang_encoder_fp16.onnx",
+      "role": "handwriting_encoder",
+      "precision": "FP16",
+      "size_mb": 55.0
+    },
+    "vudang_decoder_fp16": {
+      "name": "vudang_decoder_fp16",
+      "path": "05-models/vudang_decoder_fp16.onnx",
+      "role": "handwriting_decoder",
+      "precision": "FP16",
+      "size_mb": 20.0
+    },
+    "svtr_ref": {
+      "name": "svtr_ref",
+      "path": "07-tham-khao/handwritten-ocr/nnet/svtrnet.py",
+      "role": "reference_svtr_backbone",
+      "precision": "PyTorch",
+      "size_mb": 0.0
+    },
+    "lcnetv3_ref": {
+      "name": "lcnetv3_ref",
+      "path": "07-tham-khao/handwritten-ocr/nnet/lcnetv3.py",
+      "role": "reference_lcnetv3_backbone",
+      "precision": "PyTorch",
+      "size_mb": 0.0
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "pro_api",
+  "label": "Pro + AI (API)",
+  "description": "Bản Pro cục bộ + Confidence Router chỉ gửi vùng ảnh khó / công thức LaTeX sang API bên ngoài.",
+  "backbone_mode": "ensemble_plus_vision_api",
+  "detector": "det_v3",
+  "recognizers": [
+    "dzngo_encoder_w8",
+    "dzngo_decoder_init_w8",
+    "dzngo_decoder_step_w8",
+    "vudang_encoder_fp16",
+    "vudang_decoder_fp16"
+  ],
+  "beam_search": true,
+  "language_post_process": true,
+  "external_api": true,
+  "api_fallback_confidence": 0.78,
+  "target_size_mb": "Cục bộ như Pro + API",
+  "training_notebook": "06-colab-training/finetune_standard_pro.ipynb",
+  "resolved_components": [
+    {
+      "name": "det_v3",
+      "path": "05-models/det_v3.onnx",
+      "role": "text_detection",
+      "precision": "FP32",
+      "size_mb": 2.4
+    },
+    {
+      "name": "dzngo_encoder_w8",
+      "path": "05-models/encoder_w8.onnx",
+      "role": "printed_encoder",
+      "precision": "INT8",
+      "size_mb": 28.0
+    },
+    {
+      "name": "dzngo_decoder_init_w8",
+      "path": "05-models/decoder_init_w8.onnx",
+      "role": "printed_decoder_init",
+      "precision": "INT8",
+      "size_mb": 0.8
+    },
+    {
+      "name": "dzngo_decoder_step_w8",
+      "path": "05-models/decoder_step_w8.onnx",
+      "role": "printed_decoder_step",
+      "precision": "INT8",
+      "size_mb": 9.7
+    },
+    {
+      "name": "vudang_encoder_fp16",
+      "path": "05-models/vudang_encoder_fp16.onnx",
+      "role": "handwriting_encoder",
+      "precision": "FP16",
+      "size_mb": 55.0
+    },
+    {
+      "name": "vudang_decoder_fp16",
+      "path": "05-models/vudang_decoder_fp16.onnx",
+      "role": "handwriting_decoder",
+      "precision": "FP16",
+      "size_mb": 20.0
+    }
+  ]
+}
