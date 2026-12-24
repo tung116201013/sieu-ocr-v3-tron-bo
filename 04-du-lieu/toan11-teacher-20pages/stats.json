@@ -1,0 +1,132 @@
+{
+  "pdf": "toan11_tap1_kntt.pdf",
+  "pages_processed": 20,
+  "total_lines": 570,
+  "clean_lines": 466,
+  "low_conf_lines": 103,
+  "train_samples": 424,
+  "val_samples": 46,
+  "per_page": [
+    {
+      "page": 1,
+      "source": "0532.png",
+      "lines": 5,
+      "low_conf": 0
+    },
+    {
+      "page": 2,
+      "source": "0533.png",
+      "lines": 6,
+      "low_conf": 0
+    },
+    {
+      "page": 3,
+      "source": "0534.png",
+      "lines": 33,
+      "low_conf": 1
+    },
+    {
+      "page": 4,
+      "source": "0535.png",
+      "lines": 19,
+      "low_conf": 0
+    },
+    {
+      "page": 5,
+      "source": "0536.png",
+      "lines": 55,
+      "low_conf": 0
+    },
+    {
+      "page": 6,
+      "source": "0537.png",
+      "lines": 26,
+      "low_conf": 0
+    },
+    {
+      "page": 7,
+      "source": "0538.png",
+      "lines": 27,
+      "low_conf": 1
+    },
+    {
+      "page": 8,
+      "source": "0539.png",
+      "lines": 32,
+      "low_conf": 4
+    },
+    {
+      "page": 9,
+      "source": "0540.png",
+      "lines": 29,
+      "low_conf": 0
+    },
+    {
+      "page": 10,
+      "source": "0541.png",
+      "lines": 24,
+      "low_conf": 3
+    },
+    {
+      "page": 11,
+      "source": "0542.png",
+      "lines": 33,
+      "low_conf": 1
+    },
+    {
+      "page": 12,
+      "source": "0543.png",
+      "lines": 30,
+      "low_conf": 6
+    },
+    {
+      "page": 13,
+      "source": "0544.png",
+      "lines": 40,
+      "low_conf": 10
+    },
+    {
+      "page": 14,
+      "source": "0545.png",
+      "lines": 24,
+      "low_conf": 5
+    },
+    {
+      "page": 15,
+      "source": "0546.png",
+      "lines": 33,
+      "low_conf": 13
+    },
+    {
+      "page": 16,
+      "source": "0547.png",
+      "lines": 23,
+      "low_conf": 11
+    },
+    {
+      "page": 17,
+      "source": "0548.png",
+      "lines": 32,
+      "low_conf": 8
+    },
+    {
+      "page": 18,
+      "source": "0549.png",
+      "lines": 38,
+      "low_conf": 8
+    },
+    {
+      "page": 19,
+      "source": "0550.png",
+      "lines": 31,
+      "low_conf": 17
+    },
+    {
+      "page": 20,
+      "source": "0551.png",
+      "lines": 30,
+      "low_conf": 15
+    }
+  ],
+  "manual_fixes_applied": 4
+}
