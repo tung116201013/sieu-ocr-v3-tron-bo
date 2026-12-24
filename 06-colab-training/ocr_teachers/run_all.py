@@ -15,7 +15,6 @@ OUT_DIR = BASE / "outputs"
 RUNNERS = [
     ("PaddleOCR-VL-1.8-BF16", BASE / "run_paddle.py", OUT_DIR / "paddleocr_vl_1.8.jsonl"),
     ("Xiaomi-OCR-0-BF16", BASE / "run_xiaomi.py", OUT_DIR / "xiaomi_ocr_0.jsonl"),
-    ("LightOnOCR-3-4B-Q8_0", BASE / "run_lighton.py", OUT_DIR / "lightonocr_3_4b.jsonl"),
     ("OXR-1.0-F16", BASE / "run_oxr.py", OUT_DIR / "oxr_1.0.jsonl"),
 ]
 
