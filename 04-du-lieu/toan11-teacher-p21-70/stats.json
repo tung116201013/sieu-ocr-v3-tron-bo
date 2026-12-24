@@ -1,0 +1,312 @@
+{
+  "pdf": "toan11_tap1_kntt.pdf",
+  "pages_processed": 50,
+  "total_lines": 1577,
+  "clean_lines": 1308,
+  "low_conf_lines": 268,
+  "train_samples": 1182,
+  "val_samples": 130,
+  "per_page": [
+    {
+      "page": 21,
+      "source": "0552.png",
+      "lines": 36,
+      "low_conf": 15
+    },
+    {
+      "page": 22,
+      "source": "0553.png",
+      "lines": 33,
+      "low_conf": 13
+    },
+    {
+      "page": 23,
+      "source": "0554.png",
+      "lines": 25,
+      "low_conf": 2
+    },
+    {
+      "page": 24,
+      "source": "0555.png",
+      "lines": 25,
+      "low_conf": 4
+    },
+    {
+      "page": 25,
+      "source": "0556.png",
+      "lines": 32,
+      "low_conf": 2
+    },
+    {
+      "page": 26,
+      "source": "0557.png",
+      "lines": 30,
+      "low_conf": 3
+    },
+    {
+      "page": 27,
+      "source": "0558.png",
+      "lines": 34,
+      "low_conf": 3
+    },
+    {
+      "page": 28,
+      "source": "0559.png",
+      "lines": 30,
+      "low_conf": 5
+    },
+    {
+      "page": 29,
+      "source": "0560.png",
+      "lines": 18,
+      "low_conf": 3
+    },
+    {
+      "page": 30,
+      "source": "0561.png",
+      "lines": 27,
+      "low_conf": 10
+    },
+    {
+      "page": 31,
+      "source": "0562.png",
+      "lines": 34,
+      "low_conf": 8
+    },
+    {
+      "page": 32,
+      "source": "0563.png",
+      "lines": 30,
+      "low_conf": 2
+    },
+    {
+      "page": 33,
+      "source": "0564.png",
+      "lines": 29,
+      "low_conf": 2
+    },
+    {
+      "page": 34,
+      "source": "0565.png",
+      "lines": 33,
+      "low_conf": 17
+    },
+    {
+      "page": 35,
+      "source": "0566.png",
+      "lines": 30,
+      "low_conf": 8
+    },
+    {
+      "page": 36,
+      "source": "0567.png",
+      "lines": 41,
+      "low_conf": 14
+    },
+    {
+      "page": 37,
+      "source": "0568.png",
+      "lines": 27,
+      "low_conf": 7
+    },
+    {
+      "page": 38,
+      "source": "0569.png",
+      "lines": 19,
+      "low_conf": 6
+    },
+    {
+      "page": 39,
+      "source": "0570.png",
+      "lines": 33,
+      "low_conf": 7
+    },
+    {
+      "page": 40,
+      "source": "0571.png",
+      "lines": 37,
+      "low_conf": 5
+    },
+    {
+      "page": 41,
+      "source": "0572.png",
+      "lines": 29,
+      "low_conf": 10
+    },
+    {
+      "page": 42,
+      "source": "0573.png",
+      "lines": 32,
+      "low_conf": 7
+    },
+    {
+      "page": 43,
+      "source": "0574.png",
+      "lines": 37,
+      "low_conf": 2
+    },
+    {
+      "page": 44,
+      "source": "0575.png",
+      "lines": 33,
+      "low_conf": 1
+    },
+    {
+      "page": 45,
+      "source": "0576.png",
+      "lines": 47,
+      "low_conf": 11
+    },
+    {
+      "page": 46,
+      "source": "0577.png",
+      "lines": 33,
+      "low_conf": 6
+    },
+    {
+      "page": 47,
+      "source": "0578.png",
+      "lines": 39,
+      "low_conf": 9
+    },
+    {
+      "page": 48,
+      "source": "0579.png",
+      "lines": 36,
+      "low_conf": 5
+    },
+    {
+      "page": 49,
+      "source": "0580.png",
+      "lines": 28,
+      "low_conf": 5
+    },
+    {
+      "page": 50,
+      "source": "0581.png",
+      "lines": 32,
+      "low_conf": 3
+    },
+    {
+      "page": 51,
+      "source": "0582.png",
+      "lines": 32,
+      "low_conf": 5
+    },
+    {
+      "page": 52,
+      "source": "0583.png",
+      "lines": 39,
+      "low_conf": 2
+    },
+    {
+      "page": 53,
+      "source": "0584.png",
+      "lines": 35,
+      "low_conf": 3
+    },
+    {
+      "page": 54,
+      "source": "0585.png",
+      "lines": 32,
+      "low_conf": 6
+    },
+    {
+      "page": 55,
+      "source": "0586.png",
+      "lines": 32,
+      "low_conf": 6
+    },
+    {
+      "page": 56,
+      "source": "0587.png",
+      "lines": 41,
+      "low_conf": 5
+    },
+    {
+      "page": 57,
+      "source": "0588.png",
+      "lines": 23,
+      "low_conf": 4
+    },
+    {
+      "page": 58,
+      "source": "0589.png",
+      "lines": 24,
+      "low_conf": 2
+    },
+    {
+      "page": 59,
+      "source": "0590.png",
+      "lines": 24,
+      "low_conf": 1
+    },
+    {
+      "page": 60,
+      "source": "0591.png",
+      "lines": 37,
+      "low_conf": 4
+    },
+    {
+      "page": 61,
+      "source": "0592.png",
+      "lines": 36,
+      "low_conf": 2
+    },
+    {
+      "page": 62,
+      "source": "0593.png",
+      "lines": 29,
+      "low_conf": 1
+    },
+    {
+      "page": 63,
+      "source": "0594.png",
+      "lines": 31,
+      "low_conf": 4
+    },
+    {
+      "page": 64,
+      "source": "0595.png",
+      "lines": 36,
+      "low_conf": 5
+    },
+    {
+      "page": 65,
+      "source": "0596.png",
+      "lines": 31,
+      "low_conf": 6
+    },
+    {
+      "page": 66,
+      "source": "0597.png",
+      "lines": 28,
+      "low_conf": 5
+    },
+    {
+      "page": 67,
+      "source": "0598.png",
+      "lines": 35,
+      "low_conf": 4
+    },
+    {
+      "page": 68,
+      "source": "0599.png",
+      "lines": 24,
+      "low_conf": 0
+    },
+    {
+      "page": 69,
+      "source": "0600.png",
+      "lines": 26,
+      "low_conf": 7
+    },
+    {
+      "page": 70,
+      "source": "0601.png",
+      "lines": 33,
+      "low_conf": 1
+    }
+  ],
+  "manual_fixes_applied": 4
+}

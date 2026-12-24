@@ -2,6 +2,7 @@
 """Run Tesseract vie+eng teacher OCR on pages 1-20 of toan11_tap1_kntt.pdf.
 Extracts line crops, confidence scores, and flags low-confidence lines for review.
 """
+import argparse
 import csv
 import io
 import json
@@ -12,13 +13,22 @@ import unicodedata
 from collections import defaultdict
 from PIL import Image
 
-SRC_DIR = "04-du-lieu/pdf-dataset-v4-7pdfs/scanned_pages"
-OUT_DIR = "04-du-lieu/toan11-teacher-20pages"
+parser = argparse.ArgumentParser()
+parser.add_argument("--src-dir", default="04-du-lieu/pdf-dataset-v4-7pdfs/scanned_pages")
+parser.add_argument("--out-dir", default="04-du-lieu/toan11-teacher-20pages")
+parser.add_argument("--start-page", type=int, default=1)
+parser.add_argument("--end-page", type=int, default=20)
+parser.add_argument("--start-idx", type=int, default=532)
+args = parser.parse_args()
+
+SRC_DIR = args.src_dir
+OUT_DIR = args.out_dir
 IMG_DIR = os.path.join(OUT_DIR, "images")
 os.makedirs(IMG_DIR, exist_ok=True)
 
-START_IDX = 532  # page 1
-END_IDX = 551    # page 20
+START_PAGE = args.start_page
+START_IDX = args.start_idx
+END_IDX = START_IDX + (args.end_page - args.start_page)
 
 
 def clean(s: str) -> str:
@@ -29,7 +39,7 @@ all_lines = []
 idx = 0
 per_page = []
 
-for page_num, file_idx in enumerate(range(START_IDX, END_IDX + 1), start=1):
+for page_num, file_idx in enumerate(range(START_IDX, END_IDX + 1), start=START_PAGE):
     page_path = os.path.join(SRC_DIR, f"{file_idx:04d}.png")
     if not os.path.exists(page_path):
         print(f"[SKIP] Missing {page_path}")
