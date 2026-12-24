@@ -18,8 +18,8 @@
 |---|---|---|---|---|---|---|
 | **`PaddleOCR-VL-1.8`** | `BF16` (`PaddlePaddle/PaddleOCR-VL-1.8-GGUF`) | **1.7 GB** | **2.14 GB** | `78.14s` | `0` | **OK 100%** — tiếng Việt chuẩn dấu nhất (`NGUYỄN ĐỨC TUẦN`) |
 | **`Xiaomi-OCR-0`** | `BF16` (`prithivMLmods/Xiaomi-OCR-0-GGUF`) | **1.7 GB** | **2.16 GB** | **`41.93s`** | `0` | **OK 100%** — nhanh nhất, Markdown đẹp (nhưng sai/mất dấu tiếng Việt) |
-| **`LightOnOCR-3-4B`** | `Q8_0` + `mmproj-bf16` (`prithivMLmods/LightOnOCR-3-4B-GGUF`) | **4.9 GB** | **5.74 GB** | `133.70s` | `0` | Chạy ổn không lỗi, **cần fix `chars=0`** (thinking mode của Qwen3.5 chưa tắt hẳn → thêm `--reasoning-format none` hoặc đọc `reasoning_content`) |
-| **`OXR-1.0`** | `f16` + `dfine-layout-f32` (`cstr/OXR-1.0-GGUF`) | **4.3 GB** | — | — | — | Đã build `libcrispembed-static.a`, **thiếu binary CLI** `build/crispembed` (cần kiểm tra tên target CLI thực tế trong `CrispEmbed/CMakeLists.txt`) |
+| **`LightOnOCR-3-4B`** | `Q8_0` + `mmproj-bf16` (`prithivMLmods/LightOnOCR-3-4B-GGUF`) | **4.9 GB** | **5.74 GB** | `124.16s` | `0` | Chạy ổn không lỗi, đã thêm `--reasoning off --reasoning-budget 0` nhưng vẫn `chars=0` (khả năng do chat template GGUF cộng đồng / prompt `"grounding"`; thử `prompt=""` hoặc `llama-mtmd-cli` nếu cần) |
+| **`OXR-1.0`** | `f16` + `dfine-layout-f32` (`cstr/OXR-1.0-GGUF`) | **4.3 GB** | *(CLI)* | **`64.35s`** | `0` | **OK 100%** (`mean_conf=0.91`, 617 ký tự; build bằng `--target crispembed-cli` → xuất file `build/crispembed`) |
 
 > **Khuyến nghị tiết kiệm hạn mức:** Ở phiên mới, **chỉ cài `PaddleOCR-VL-1.8` + `Xiaomi-OCR-0`** trước (tổng 3.4 GB, dùng chung `llama.cpp`, không cần test lại). Chỉ cài thêm `LightOnOCR-3-4B` / `OXR-1.0` / `venv_paddle` khi thực sự cần.
 
@@ -71,8 +71,8 @@ mkdir -p ~/ocr_teachers/models/oxr-1.0
 git clone --depth 1 https://github.com/CrispStrobe/CrispEmbed.git ~/ocr_teachers/CrispEmbed
 git -C ~/ocr_teachers/CrispEmbed submodule update --init --recursive
 cmake -S ~/ocr_teachers/CrispEmbed -B ~/ocr_teachers/CrispEmbed/build -DCMAKE_BUILD_TYPE=Release
-# LƯU Ý: KHÔNG chạy `cmake --build build -j4` (sẽ build hàng chục test rất lâu!)
-# Hãy kiểm tra đúng tên target CLI trong CrispEmbed/CMakeLists.txt trước khi build.
+# Build CHỈ target crispembed-cli (sẽ tạo ra file build/crispembed, bỏ qua hàng chục test)
+cmake --build ~/ocr_teachers/CrispEmbed/build --target crispembed-cli -j$(nproc)
 
 python3 -c "
 from huggingface_hub import hf_hub_download

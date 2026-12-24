@@ -128,6 +128,8 @@ def main():
         "--mmproj", MMPROJ_GGUF,
         "-c", str(args.ctx),
         "-t", str(args.threads),
+        "--reasoning", "off",
+        "--reasoning-budget", "0",
         "--host", "127.0.0.1",
         "--port", str(args.port),
     ]
