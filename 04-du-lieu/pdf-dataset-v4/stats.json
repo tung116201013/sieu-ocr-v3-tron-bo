@@ -1,0 +1,25 @@
+{
+  "text_lines_total": 98,
+  "train_samples": 89,
+  "val_samples": 9,
+  "formulas": 36,
+  "tables": 0,
+  "figures": 4,
+  "scanned_pages": 1,
+  "per_pdf": {
+    "vatli_dapan_1.pdf": {
+      "text_lines": 48,
+      "formulas": 17,
+      "tables": 0,
+      "figures": 2,
+      "scanned_pages": 0
+    },
+    "vatli_dapan_2.pdf": {
+      "text_lines": 50,
+      "formulas": 19,
+      "tables": 0,
+      "figures": 2,
+      "scanned_pages": 1
+    }
+  }
+}

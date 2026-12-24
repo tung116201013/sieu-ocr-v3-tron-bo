@@ -1,0 +1,89 @@
+images/000061.png	D. 10 cm.
+images/000064.png	C. 0,1 m.
+images/000011.png	B. 2 cm.
+images/000053.png	A. 3,24 s.
+images/000075.png	tiếp đo được là 4,8mm. Tọa độ của vân sáng bậc 5
+images/000052.png	trí biên là 1,57 cm/s2. Chu kì dao động của vật là:
+images/000091.png	d) Số điểm dao động với biên độ bằng 10 cm trên đoạn thẳng AB là 8.
+images/000050.png	PHẦN I. TRẮC NGHIỆM 4 LỰA CHỌN (4,5 điểm)
+images/000042.png	b) Tại điểm M cách vân sáng trung tâm một đoạn 9,48 mm là vân sáng bậc 3.
+images/000066.png	biên độ 2cm ở trong khoảng giữa O1O2 là
+images/000031.png	D. M tối 2; N tối thứ 9.
+images/000056.png	D. 2 s.
+images/000073.png	C. 80 m/s.
+images/000046.png	động.
+images/000033.png	(gồm 4 câu, trong đó có 2 câu trắc nghiệm lí thuyết học trong đề cương)
+images/000098.png	màu với vân sáng trung tâm?
+images/000068.png	B. 11.
+images/000093.png	b) Khoảng cách từ 2 khe ban đầu là a = 1,25 mm.
+images/000009.png	vật có vận tốc tức thời là 2 cm/s thì li độ của vật có thể là
+images/000038.png	d) Tốc độ trung bình của vật trong 2 s đầu tiên là 4 cm/s.
+images/000077.png	B. ± 6mm.
+images/000081.png	(gồm 4 câu, trong đó có 2 câu trắc nghiệm lí thuyết học trong đề cương)
+images/000048.png	điểm của AB) bán kính 2,5 cm là bao nhiêu?
+images/000045.png	(gồm 3 câu, mỗi câu 0,5 điểm)
+images/000043.png	sáng trung tâm một đoạn 9,48 mm là vân sáng bậc 2.
+images/000097.png	(gồm 3 câu, mỗi câu 0,5 điểm)
+images/000051.png	(gồm 18 câu, trong đó có 12 câu trắc nghiệm lí thuyết học trong đề cương)
+images/000084.png	b) Thời gian ngắn nhất để trạng thái dao động của vật lặp lại như cũ là 4 s.
+images/000013.png	D. 2 30 cm.
+images/000037.png	c) Phương trình vận tốc của vật là: v = - 2π cos (𝜋𝑡−
+images/000024.png	A. 11 bụng và 11 nút.
+images/000040.png	d) Số điểm dao động với biên độ bằng 0 trên đoạn thẳng nối hai nguồn sóng là 7.
+images/000041.png	a) Bước sóng của nguồn sáng là 632 nm.
+images/000019.png	đại là
+images/000079.png	D. ± 3,6mm.
+images/000071.png	A. 40 m/s.
+images/000057.png	chất điểm là
+images/000008.png	D. 0,36 m/s2.
+images/000035.png	a) Biên độ dao động của vật là 0,04 m.
+images/000080.png	PHẦN II. TRẮC NGHIỆM ĐÚNG SAI (4,0 điểm)
+images/000047.png	sáng cùng màu với vân sáng trung tâm?
+images/000003.png	(gồm 18 câu, trong đó có 12 câu trắc nghiệm lí thuyết học trong đề cương)
+images/000017.png	C. 26 m/s.
+images/000039.png	a) Bước sóng là 3 cm.
+images/000067.png	A. 18.
+images/000023.png	D. 4.
+images/000059.png	B. 5 cm.
+images/000025.png	B. 11 bụng và 12 nút.
+images/000006.png	B. 0,72 m/s2.
+images/000007.png	C. 3,6 m/s2.
+images/000022.png	C. 5.
+images/000049.png	ĐỀ ÔN TẬP KIỂM TRA HKI MÔN VẬT LÍ 11- ĐỀ ÔN SỐ 2
+images/000062.png	A. 10 cm.
+images/000090.png	b) Tốc độ truyền sóng là 0,48 m/s.
+images/000020.png	A. 7.
+images/000074.png	D. 60 m/s.
+images/000044.png	PHẦN III. TỰ LUẬN (1,5 điểm)
+images/000085.png	c) Phương trình vận tốc của vật là v = 20π.cos(
+images/000021.png	B. 6.
+images/000001.png	ĐỀ ÔN TẬP KIỂM TRA HKI MÔN VẬT LÍ 11- ĐỀ ÔN SỐ 1
+images/000094.png	c) Bước sóng ánh sáng dùng trong thí nghiệm là 0,75µm.
+images/000058.png	A. 4 cm.
+images/000092.png	hay sai?
+images/000054.png	B. 6,28 s.
+images/000088.png	là đúng hay sai?
+images/000026.png	C. 12 bụng và 11 nút.
+images/000072.png	B. 50 m/s.
+images/000083.png	a) Biên độ của con lắc là 40 cm.
+images/000078.png	C. ± 4,8mm.
+images/000065.png	D. 0,01 cm.
+images/000030.png	C. M sáng bậc 2; N tối thứ 9.
+images/000028.png	A. M sáng bậc 2; N tối thứ 16.
+images/000089.png	a) Quãng đường mà mỗi sóng truyền đi được trong một chu kì là 2,4 cm.
+images/000096.png	PHẦN III. TỰ LUẬN (1,5 điểm)
+images/000005.png	A. 7,2 m/s2.
+images/000055.png	C. 4 s.
+images/000076.png	A.± 2,4mm.
+images/000012.png	C. 2 cm.
+images/000070.png	D. 20.
+images/000087.png	d) Tốc độ trung bình của vật trong 2 s đầu tiên là 0,04 m/s.
+images/000014.png	Tốc độ truyền của sóng biển có giá trị bằng
+images/000018.png	D. 0,35 m/s.
+images/000029.png	B. M sáng bậc 6; N tối thứ 16.
+images/000032.png	PHẦN II. TRẮC NGHIỆM ĐÚNG SAI (4,0 điểm)
+images/000036.png	b) Thời gian ngắn nhất để vật thực hiện một dao động toàn phần là 4 s.
+images/000095.png	vân sáng trung tâm) có 15 vân sáng và 16 vân tối.
+images/000004.png	vật có giá trị là
+images/000015.png	A. 2,8 m/s.
+images/000082.png	sau đây là đúng hay sai?

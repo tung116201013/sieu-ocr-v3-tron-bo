@@ -13,6 +13,11 @@ import {
   type ModelKey,
 } from './server/localOcr';
 import {
+  OCR_TIERS,
+  type ExternalVisionConfig,
+  type OcrTierId,
+} from './ocr4-tiers';
+import {
   computeBufferSha256,
   computeFileSha256,
   prepareZipArchive,
@@ -76,6 +81,8 @@ async function startServer() {
         'vudang_encoder_fp16.onnx': 'vudang_enc',
         'vudang_decoder_fp16.onnx': 'vudang_dec',
         'vudang_vocab.txt': 'vudang_vocab',
+        'flash_ocr_int8.onnx': 'flash_ocr_int8',
+        'flash_vocab.txt': 'flash_vocab',
       };
       const key = keyMap[file];
       if (!key) {
@@ -93,11 +100,16 @@ async function startServer() {
     }
   });
 
+  app.get('/api/ocr-tiers', (_req, res) => {
+    res.json({ tiers: OCR_TIERS });
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
       localOcr: true,
+      tiers: Object.keys(OCR_TIERS),
     });
   });
 
@@ -471,23 +483,29 @@ async function startServer() {
   });
 
   app.post('/api/local-ocr', async (req, res) => {
-    const { imageBase64, model, beam, maxSide } = (req.body || {}) as {
+    const { imageBase64, model, tier, beam, maxSide, externalVision } = (req.body || {}) as {
       imageBase64?: unknown;
       model?: unknown;
+      tier?: unknown;
       beam?: unknown;
       maxSide?: unknown;
+      externalVision?: ExternalVisionConfig;
     };
     if (typeof imageBase64 !== 'string' || !imageBase64.trim() || imageBase64.length > 20_000_000) {
       res.status(400).json({ code: 'invalid', error: 'Dữ liệu ảnh base64 không hợp lệ hoặc vượt giới hạn.' });
       return;
     }
     const safeModel = model === 'hw' || model === 'printed' || model === 'auto' ? model : 'auto';
+    const safeTier: OcrTierId | undefined =
+      tier === 'flash' || tier === 'standard' || tier === 'pro' || tier === 'pro_api' ? tier : undefined;
     try {
       const result = await runLocalOcr({
         imageBase64,
         model: safeModel,
+        tier: safeTier,
         beam: typeof beam === 'number' ? beam : undefined,
         maxSide: typeof maxSide === 'number' ? maxSide : undefined,
+        externalVision,
       });
       res.json(result);
     } catch (err) {
@@ -506,15 +524,28 @@ async function startServer() {
     }
     const clean = items
       .map((it) => {
-        const obj = (it || {}) as { imageBase64?: unknown; model?: unknown; beam?: unknown; maxSide?: unknown };
+        const obj = (it || {}) as {
+          imageBase64?: unknown;
+          model?: unknown;
+          tier?: unknown;
+          beam?: unknown;
+          maxSide?: unknown;
+          externalVision?: ExternalVisionConfig;
+        };
         if (typeof obj.imageBase64 !== 'string' || !obj.imageBase64.trim() || obj.imageBase64.length > 10_000_000) {
           return null;
         }
+        const safeTier: OcrTierId | undefined =
+          obj.tier === 'flash' || obj.tier === 'standard' || obj.tier === 'pro' || obj.tier === 'pro_api'
+            ? obj.tier
+            : undefined;
         return {
           imageBase64: obj.imageBase64,
           model: (obj.model === 'hw' || obj.model === 'printed' || obj.model === 'auto' ? obj.model : 'auto') as 'hw' | 'printed' | 'auto',
+          tier: safeTier,
           beam: typeof obj.beam === 'number' ? obj.beam : undefined,
           maxSide: typeof obj.maxSide === 'number' ? obj.maxSide : undefined,
+          externalVision: obj.externalVision,
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);

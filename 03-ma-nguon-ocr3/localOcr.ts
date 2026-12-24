@@ -13,9 +13,17 @@ import {
   type DecoderAlt,
   type DistilledLM,
 } from '../src/ocr3/core';
+import {
+  callExternalVisionOcr,
+  OCR_TIERS,
+  shouldEscalateToExternalApi,
+  type ExternalVisionConfig,
+  type OcrTierId,
+} from './ocr4-tiers';
 
 const MODEL_CACHE_DIR = '/tmp/ocr3-models-cache';
 const LEGACY_PROBE_DIR = '/tmp/hf-probe';
+const REPO_MODELS_DIR = path.resolve(process.cwd(), '05-models');
 
 export type ModelKey =
   | 'vudang_enc'
@@ -25,12 +33,14 @@ export type ModelKey =
   | 'dz_enc_w8'
   | 'dz_init_w8'
   | 'dz_step_w8'
-  | 'dz_vocab';
+  | 'dz_vocab'
+  | 'flash_ocr_int8'
+  | 'flash_vocab';
 
 interface ModelSpec {
   fileName: string;
   legacyFileName?: string;
-  url: string;
+  url?: string;
   minBytes: number;
 }
 
@@ -83,33 +93,54 @@ export const MODEL_SPECS: Record<ModelKey, ModelSpec> = {
     url: 'https://huggingface.co/dzngo/vietocr-models/resolve/main/vietocr/vocab.txt',
     minBytes: 100,
   },
+  flash_ocr_int8: {
+    fileName: 'flash_ocr_int8.onnx',
+    legacyFileName: 'flash_ocr_int8.onnx',
+    minBytes: 500_000,
+  },
+  flash_vocab: {
+    fileName: 'flash_vocab.txt',
+    legacyFileName: 'flash_vocab.txt',
+    minBytes: 100,
+  },
 };
+
+function findLocalModelCandidate(spec: ModelSpec): string | null {
+  const candidates = [
+    path.join(REPO_MODELS_DIR, spec.fileName),
+    path.join(MODEL_CACHE_DIR, spec.fileName),
+    ...(spec.legacyFileName ? [path.join(LEGACY_PROBE_DIR, spec.legacyFileName)] : []),
+  ];
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).size >= spec.minBytes) {
+        return candidate;
+      }
+    } catch {
+      // continue checking next path
+    }
+  }
+  return null;
+}
 
 const pendingDownloads = new Map<ModelKey, Promise<string>>();
 
 export async function ensureModelFile(key: ModelKey): Promise<string> {
   const spec = MODEL_SPECS[key];
-  const dest = path.join(MODEL_CACHE_DIR, spec.fileName);
+  const localHit = findLocalModelCandidate(spec);
+  if (localHit) return localHit;
 
-  try {
-    if (fs.existsSync(dest) && fs.statSync(dest).size >= spec.minBytes) {
-      return dest;
-    }
-  } catch {
-    // continue to download/seed
-  }
+  const dest = path.join(MODEL_CACHE_DIR, spec.fileName);
 
   const existing = pendingDownloads.get(key);
   if (existing) return existing;
 
   const job = (async () => {
     fs.mkdirSync(MODEL_CACHE_DIR, { recursive: true });
-    if (spec.legacyFileName) {
-      const legacy = path.join(LEGACY_PROBE_DIR, spec.legacyFileName);
-      if (fs.existsSync(legacy) && fs.statSync(legacy).size >= spec.minBytes) {
-        fs.copyFileSync(legacy, dest);
-        return dest;
-      }
+    if (!spec.url) {
+      throw new Error(
+        `Không tìm thấy model cục bộ ${spec.fileName} trong 05-models/ hoặc ${MODEL_CACHE_DIR}`
+      );
     }
 
     const tmpDest = `${dest}.part.${Date.now()}`;
@@ -135,11 +166,19 @@ export async function ensureModelFile(key: ModelKey): Promise<string> {
 let cachedLm: DistilledLM | null = null;
 export function getServerDistilledLM(): DistilledLM {
   if (cachedLm) return cachedLm;
-  const dictPath = path.resolve(process.cwd(), 'public/assets/aistudio/am_tiet_vi-2_bd925c24.txt');
-  const distilledPath = path.resolve(process.cwd(), 'public/ocr3/vi-distilled.json');
+  const dictCandidates = [
+    path.resolve(process.cwd(), 'public/assets/aistudio/am_tiet_vi-2_bd925c24.txt'),
+    path.resolve(process.cwd(), '04-du-lieu/am_tiet_vi.txt'),
+  ];
+  const distilledCandidates = [
+    path.resolve(process.cwd(), 'public/ocr3/vi-distilled.json'),
+    path.resolve(process.cwd(), '04-du-lieu/vi-distilled.json'),
+  ];
+  const dictPath = dictCandidates.find((p) => fs.existsSync(p));
+  const distilledPath = distilledCandidates.find((p) => fs.existsSync(p));
 
   const syllables = new Set<string>();
-  if (fs.existsSync(dictPath)) {
+  if (dictPath) {
     const raw = fs.readFileSync(dictPath, 'utf8');
     for (const line of raw.split(/\r?\n/)) {
       const w = line.normalize('NFC').trim().toLowerCase();
@@ -148,7 +187,7 @@ export function getServerDistilledLM(): DistilledLM {
   }
 
   let distilledJson: Record<string, unknown> = {};
-  if (fs.existsSync(distilledPath)) {
+  if (distilledPath) {
     try {
       distilledJson = JSON.parse(fs.readFileSync(distilledPath, 'utf8'));
     } catch {
@@ -173,8 +212,14 @@ interface PrintedSessions {
   vocab: string[];
 }
 
+interface FlashSessions {
+  model: ort.InferenceSession;
+  vocab: string[];
+}
+
 let vuDangPromise: Promise<VuDangSessions> | null = null;
 let printedPromise: Promise<PrintedSessions> | null = null;
+let flashPromise: Promise<FlashSessions> | null = null;
 
 function parseVocabLines(filePath: string): string[] {
   const txt = fs.readFileSync(filePath, 'utf8');
@@ -191,6 +236,24 @@ function getOrtSessionOptions(): ort.InferenceSession.SessionOptions {
     enableMemPattern: true,
     enableCpuMemArena: true,
   };
+}
+
+async function getFlashSessions(): Promise<FlashSessions> {
+  if (flashPromise) return flashPromise;
+  flashPromise = (async () => {
+    const [modelPath, vocabPath] = await Promise.all([
+      ensureModelFile('flash_ocr_int8'),
+      ensureModelFile('flash_vocab'),
+    ]);
+    const opts = getOrtSessionOptions();
+    const model = await ort.InferenceSession.create(modelPath, opts);
+    const vocab = parseVocabLines(vocabPath);
+    return { model, vocab };
+  })().catch((err) => {
+    flashPromise = null;
+    throw err;
+  });
+  return flashPromise;
 }
 
 async function getVuDangSessions(): Promise<VuDangSessions> {
@@ -242,14 +305,20 @@ async function getPrintedSessions(): Promise<PrintedSessions> {
 }
 
 export async function warmLocalOcrSessions(): Promise<void> {
+  const cachedFlashReady = (['flash_ocr_int8', 'flash_vocab'] as ModelKey[]).every((k) =>
+    Boolean(findLocalModelCandidate(MODEL_SPECS[k]))
+  );
+  if (cachedFlashReady) {
+    await getFlashSessions().catch(() => {});
+  }
   const cachedPrintedReady = (['det_v3', 'dz_enc_w8', 'dz_init_w8', 'dz_step_w8', 'dz_vocab'] as ModelKey[]).every(
-    (k) => fs.existsSync(path.join(MODEL_CACHE_DIR, MODEL_SPECS[k].fileName))
+    (k) => Boolean(findLocalModelCandidate(MODEL_SPECS[k]))
   );
   if (cachedPrintedReady) {
     await getPrintedSessions().catch(() => {});
   }
   const cachedHwReady = (['vudang_enc', 'vudang_dec', 'vudang_vocab'] as ModelKey[]).every(
-    (k) => fs.existsSync(path.join(MODEL_CACHE_DIR, MODEL_SPECS[k].fileName))
+    (k) => Boolean(findLocalModelCandidate(MODEL_SPECS[k]))
   );
   if (cachedHwReady) {
     await getVuDangSessions().catch(() => {});
@@ -1173,23 +1242,166 @@ export interface LocalOcrResult {
   text: string;
   lines: LocalOcrLine[];
   modelUsed: string;
+  tier?: OcrTierId;
   elapsedMs: number;
+}
+
+async function decodeFlashLine(
+  sessions: FlashSessions,
+  crop: RgbaImage
+): Promise<{ text: string; conf: number; charConf: number[] }> {
+  const targetH = 32;
+  const rawW = Math.max(16, Math.round((targetH * crop.width) / Math.max(1, crop.height)));
+  const nw = Math.min(1024, Math.max(32, Math.ceil(rawW / 4) * 4));
+  const nh = targetH;
+  const arr = new Float32Array(nh * nw).fill(1.0);
+  const drawW = Math.min(nw, rawW);
+  const scaleX = crop.width / drawW;
+  const scaleY = crop.height / nh;
+
+  for (let dy = 0; dy < nh; dy++) {
+    const sy = Math.min(crop.height - 1, Math.floor(dy * scaleY));
+    for (let dx = 0; dx < drawW; dx++) {
+      const sx = Math.min(crop.width - 1, Math.floor(dx * scaleX));
+      const p = (sy * crop.width + sx) * 4;
+      const lum = (0.299 * crop.data[p] + 0.587 * crop.data[p + 1] + 0.114 * crop.data[p + 2]) / 255;
+      arr[dy * nw + dx] = lum;
+    }
+  }
+
+  const inputName = sessions.model.inputNames[0] || 'image';
+  const out = await sessions.model.run({
+    [inputName]: new ort.Tensor('float32', arr, [1, 1, nh, nw]),
+  });
+  const outName = sessions.model.outputNames[0] || Object.keys(out)[0];
+  const logits = out[outName].data as Float32Array;
+  const [T, , C] = out[outName].dims;
+
+  const chars: string[] = [];
+  const charConf: number[] = [];
+  let prevIdx = 0;
+  for (let t = 0; t < T; t++) {
+    const offset = t * C;
+    const lp = logSoftmax(logits, offset, C);
+    let bestId = 0;
+    let bestVal = -Infinity;
+    for (let c = 0; c < C; c++) {
+      if (lp[c] > bestVal) {
+        bestVal = lp[c];
+        bestId = c;
+      }
+    }
+    if (bestId !== 0 && bestId !== prevIdx) {
+      const ch = sessions.vocab[bestId] ?? '';
+      if (ch && ch !== '<blank>') {
+        chars.push(ch);
+        charConf.push(Math.exp(bestVal));
+      }
+    }
+    prevIdx = bestId;
+  }
+
+  const avgConf = charConf.length
+    ? charConf.reduce((s, x) => s + x, 0) / charConf.length
+    : 0;
+  return { text: chars.join(''), conf: Number(avgConf.toFixed(4)), charConf };
+}
+
+function resolveTier(params: { tier?: OcrTierId; model?: 'hw' | 'printed' | 'auto' }): OcrTierId {
+  if (params.tier && params.tier in OCR_TIERS) {
+    return params.tier;
+  }
+  if (params.model === 'hw') return 'pro';
+  return 'standard';
 }
 
 export async function runLocalOcr(params: {
   imageBase64: string;
   model?: 'hw' | 'printed' | 'auto';
+  tier?: OcrTierId;
   beam?: number;
   maxSide?: number;
+  externalVision?: ExternalVisionConfig;
 }): Promise<LocalOcrResult> {
   const t0 = Date.now();
   const img = decodeImageBase64(params.imageBase64);
   const lm = getServerDistilledLM();
+  const tier = resolveTier(params);
 
   let model = params.model || 'auto';
   if (model === 'auto') {
     const isStrip = img.width / Math.max(1, img.height) >= 4.0 && img.height <= 160;
     model = isStrip ? 'hw' : 'printed';
+  }
+
+  if (tier === 'flash') {
+    const flashSessions = await getFlashSessions();
+    let boxes: Array<{ x: number; y: number; w: number; h: number; score: number }> = [];
+    const isSingleLine = img.width / Math.max(1, img.height) >= 4.0 && img.height <= 160;
+    if (isSingleLine) {
+      boxes = [{ x: 0, y: 0, w: img.width, h: img.height, score: 1 }];
+    } else {
+      try {
+        const printedSessions = await getPrintedSessions();
+        const maxSide = Math.max(640, Math.min(1600, Number(params.maxSide) || 1280));
+        const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const rw = Math.max(1, Math.round(img.width * sc));
+        const rh = Math.max(1, Math.round(img.height * sc));
+        const pw = Math.max(32, Math.ceil(rw / 32) * 32);
+        const ph = Math.max(32, Math.ceil(rh / 32) * 32);
+        const nDet = pw * ph;
+        const detArr = new Float32Array(3 * nDet);
+        detArr.fill((1 - 0.485) / 0.229, 0, nDet);
+        detArr.fill((1 - 0.456) / 0.224, nDet, 2 * nDet);
+        detArr.fill((1 - 0.406) / 0.225, 2 * nDet, 3 * nDet);
+        for (let dy = 0; dy < rh; dy++) {
+          const sy = Math.min(img.height - 1, Math.floor((dy / Math.max(1, rh)) * img.height));
+          for (let dx = 0; dx < rw; dx++) {
+            const sx = Math.min(img.width - 1, Math.floor((dx / Math.max(1, rw)) * img.width));
+            const p = (sy * img.width + sx) * 4;
+            const idx = dy * pw + dx;
+            detArr[idx] = (img.data[p] / 255 - 0.485) / 0.229;
+            detArr[nDet + idx] = (img.data[p + 1] / 255 - 0.456) / 0.224;
+            detArr[2 * nDet + idx] = (img.data[p + 2] / 255 - 0.406) / 0.225;
+          }
+        }
+        const detOut = await printedSessions.det.run({
+          x: new ort.Tensor('float32', detArr, [1, 3, ph, pw]),
+        });
+        const probData = detOut[printedSessions.det.outputNames[0] || Object.keys(detOut)[0]].data as Float32Array;
+        boxes = detectPrintedBoxes(probData, pw, ph, rw, rh, rw / img.width, rh / img.height, img.width, img.height);
+      } catch {
+        boxes = [];
+      }
+      if (!boxes.length) {
+        boxes = splitHorizontalInkBands(img).map((b) => ({ ...b, score: 1 }));
+      }
+    }
+
+    const lines: LocalOcrLine[] = [];
+    for (const box of boxes) {
+      if (!hasSufficientInk(img, box)) continue;
+      const crop = cropRgba(img, box.x, box.y, box.w, box.h);
+      const dec = await decodeFlashLine(flashSessions, crop);
+      const clean = normText(dec.text);
+      if (!clean) continue;
+      const post = contextualCorrectLine(clean, lm, { conf: dec.conf });
+      lines.push({
+        text: post.text,
+        conf: dec.conf,
+        box: { x: box.x, y: box.y, w: box.w, h: box.h },
+        charConf: dec.charConf,
+        alts: [{ text: post.text, score: dec.conf }],
+        via: 'flash-crnn-int8-ctc',
+      });
+    }
+    return {
+      text: lines.map((l) => l.text).join('\n').trim(),
+      lines,
+      modelUsed: 'Flash CRNN Tiny CTC (INT8) + Distilled LM',
+      tier: 'flash',
+      elapsedMs: Date.now() - t0,
+    };
   }
 
   if (model === 'hw') {
@@ -1211,12 +1423,31 @@ export async function runLocalOcr(params: {
         });
       }
     }
-    return {
+    let result: LocalOcrResult = {
       text: lines.map((l) => l.text).join('\n').trim(),
       lines,
       modelUsed: 'vudang449/vietocr-vietnamese-handwriting (FP16) + Distilled LM',
+      tier,
       elapsedMs: Date.now() - t0,
     };
+    if (tier === 'pro_api' && params.externalVision?.apiKey) {
+      const avgConf = lines.length
+        ? lines.reduce((s, l) => s + l.conf, 0) / lines.length
+        : 0;
+      if (shouldEscalateToExternalApi(tier, { text: result.text, confidence: avgConf })) {
+        const cleanedB64 = params.imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const apiText = await callExternalVisionOcr(cleanedB64, 'image/jpeg', params.externalVision);
+        if (apiText) {
+          result = {
+            ...result,
+            text: apiText,
+            modelUsed: `${result.modelUsed} + ${params.externalVision.provider} Vision API`,
+            elapsedMs: Date.now() - t0,
+          };
+        }
+      }
+    }
+    return result;
   }
 
   // Printed mode: det_v3 + dzngo INT8 KV-cache + distilled contextual post-repair
@@ -1323,20 +1554,43 @@ export async function runLocalOcr(params: {
     });
   }
 
-  return {
+  let result: LocalOcrResult = {
     text: lines.map((l) => l.text).join('\n').trim(),
     lines,
     modelUsed: 'dzngo/vietocr-models (DBNet v3 + INT8 KV-Transformer) + Distilled LM',
+    tier,
     elapsedMs: Date.now() - t0,
   };
+
+  if (tier === 'pro_api' && params.externalVision?.apiKey) {
+    const avgConf = lines.length
+      ? lines.reduce((s, l) => s + l.conf, 0) / lines.length
+      : 0;
+    if (shouldEscalateToExternalApi(tier, { text: result.text, confidence: avgConf })) {
+      const cleanedB64 = params.imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+      const apiText = await callExternalVisionOcr(cleanedB64, 'image/jpeg', params.externalVision);
+      if (apiText) {
+        result = {
+          ...result,
+          text: apiText,
+          modelUsed: `${result.modelUsed} + ${params.externalVision.provider} Vision API`,
+          elapsedMs: Date.now() - t0,
+        };
+      }
+    }
+  }
+
+  return result;
 }
 
 export async function runLocalOcrBatch(
   items: Array<{
     imageBase64: string;
     model?: 'hw' | 'printed' | 'auto';
+    tier?: OcrTierId;
     beam?: number;
     maxSide?: number;
+    externalVision?: ExternalVisionConfig;
   }>
 ): Promise<{ results: LocalOcrResult[]; elapsedMs: number }> {
   const t0 = Date.now();
