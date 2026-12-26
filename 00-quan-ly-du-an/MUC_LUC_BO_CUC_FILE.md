@@ -16,7 +16,9 @@ sieu-ocr-v3-tron-bo/
 │   ├── MO_TA_DU_AN.md                  # Miêu tả dự án, mục tiêu & kiến trúc model
 │   ├── YEU_CAU_NGUOI_DUNG.md           # Toàn bộ yêu cầu & luật của chủ dự án
 │   ├── TIEN_DO_VA_DA_LAM.md            # Tiến độ hiện tại, nhật ký việc đã làm & bước tiếp theo
-│   └── MUC_LUC_BO_CUC_FILE.md          # Mục lục & sơ đồ bố cục file này
+│   ├── MUC_LUC_BO_CUC_FILE.md          # Mục lục & sơ đồ bố cục file này
+│   ├── sync_all.py                     # Script đồng bộ 1 lệnh lên GitHub + Drive 5 TB (tiết kiệm token)
+│   └── drive_map.json                  # Sổ ánh xạ Folder/File ID trên Drive để update tại chỗ không cần ls
 │
 ├── 01-ban-giao/                        # Tài liệu bàn giao giữa các phiên (BAN_GIAO_PHIEN_SAU_OCR4*.md)
 ├── 02-bao-cao/                         # Báo cáo tổng hợp & đánh giá kỹ thuật

@@ -1,0 +1,20 @@
+{
+  "folders": {
+    "root": "1qtEX8gVfgEH0-NWrjR6RZwQFSMqaLBQZ",
+    "00-quan-ly-du-an": "1TgdfWbF9wsmFnAqRG0gB8WvkKRL2E2cU",
+    "01-tai-lieu-va-ban-giao": "1FiLQwfPfIl3UBxKT_kjjg1_UcLETnKPu",
+    "02-tai-nguyen-huan-luyen": "1xCpmT3pNV_kQ7kgTwSkOnFXWAP9bXseM",
+    "03-flash-models": "1ateuukco0Ehx4h1Pms92H5WQNrNEpCiY",
+    "04-binaries-linux-x64": "1B6hkOAYNhraoKulfqq8sREEPUdoMtvj3",
+    "05-ocr-teacher-models": "1XTfETVM97HoGjePgoeOm0MUKft9Ddt73"
+  },
+  "files": {
+    "AGENTS.md": "1VLPpqJQDDC7rC6C_gcMWcXOP74C_vFKe",
+    "00-quan-ly-du-an/MO_TA_DU_AN.md": "1Co90QcGXrE_n2Fb0EIE9EdWm_GTrUfCO",
+    "00-quan-ly-du-an/MUC_LUC_BO_CUC_FILE.md": "1bVHsD1rHFWN9Pv1Z8Dc1jE01nuzK1kJM",
+    "00-quan-ly-du-an/TIEN_DO_VA_DA_LAM.md": "15sO7jSMiOCge0sHSOe98QXu6hh3IUc9K",
+    "00-quan-ly-du-an/YEU_CAU_NGUOI_DUNG.md": "15ZsuHLU8Ky1QeSr_Pb-YHlyWR3z5PIp1",
+    "00-quan-ly-du-an/sync_all.py": "1nRgiht_OVL3PqioUmcMr-BPtpNQ52xGI",
+    "00-quan-ly-du-an/drive_map.json": "1bnoo_kJ6BA7B4-6Uf7H-_ZSD7J2oniHW"
+  }
+}
