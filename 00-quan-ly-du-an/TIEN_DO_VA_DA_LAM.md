@@ -1,0 +1,48 @@
+# Tiến Độ & Nhật Ký Những Việc Đã Làm
+
+*Cập nhật lần cuối: 26/12/2026*
+
+## 1. Tổng quan tiến độ hiện tại
+
+| Hạng mục | Trạng thái | Kết quả đạt được |
+| :--- | :--- | :--- |
+| Dựng môi trường & build `llama.cpp` + `CrispEmbed` | ✅ Hoàn tất | Build thành công trên Ubuntu 24.04 x64; vá lỗi `--oxr-layout-model` trong `CrispEmbed` |
+| Tải & sửa lỗi chạy cả 4 model OCR cục bộ | ✅ Hoàn tất | Cả 4 model (`PaddleOCR-VL-1.8`, `Xiaomi-OCR-0`, `LightOnOCR-3-4B`, `OXR-1.0`) chạy ổn định, **0 lỗi** |
+| Gõ tay đáp án chuẩn SGK Toán 11 (134 trang) | 🟡 99.3% (**133/134**) | Xong `0532.md`–`0665.md` (chỉ thiếu duy nhất `0660.md` do bộ lọc nội dung) |
+| Chạy 4 model OCR cục bộ trên SGK Toán 11 | ⏸️ Đã dừng theo lệnh | Paddle **80/134**, Xiaomi **80/134**, LightOn **63/134**, OXR **60/134** (đủ dữ liệu bước đầu) |
+| Kiểm định chéo 2 vòng & báo cáo (Waves 1–3) | ✅ Hoàn tất 60 trang | 60 file chấm điểm JSON (`0532`–`0591`) + `WAVE1/2/3_REPORT.md` + `SUMMARY_WAVES_1_3.md` |
+| Đồng bộ GitHub & di chuyển toàn bộ lên Drive 5 TB | ✅ Hoàn tất | GitHub commit `b7458d5`; Drive 5 TB thư mục `antigravity/` (~13.5 GB); đã dọn sạch Drive cũ 15 GB |
+| Thiết lập luật dự án & thư mục quản lý | ✅ Hoàn tất | Tạo `AGENTS.md` + `00-quan-ly-du-an/` đồng bộ 2 chiều GitHub & Drive 5 TB |
+| **Nâng cấp & huấn luyện Flash v4.1 (SVTRv2-Tiny)** | ⏳ Sắp triển khai | Đã chốt nghiên cứu kiến trúc & dataset nguồn mở; sẵn sàng xây dựng pipeline cắt dòng & train |
+
+---
+
+## 2. Chi tiết những việc đã làm & lỗi đã khắc phục
+
+### A. Sửa lỗi kỹ thuật 4 model OCR
+1. **`LightOnOCR-3-4B` ra chuỗi rỗng (`chars=0`) & chậm:**
+   - Sửa `run_lighton.py` sang prompt rỗng `""`, thêm `--reasoning off --reasoning-budget 0 --reasoning-format none --image-max-tokens 1024`, lọc thẻ `<think></think>`.
+   - Kết quả: dẫn đầu tuyệt đối (**8.95/10** trung bình qua 60 trang, thắng 57/60 trang, **0 ký tự CJK**).
+2. **`OXR-1.0` báo `regions=0`, lỗi JSON, `without EOS` và timeout:**
+   - Vá `CrispEmbed/examples/cli/main.cpp` (lưu tại `06-colab-training/ocr_teachers/crispembed_oxr_layout.patch`) để gọi `crispembed_oxr_document_layout_model` và truyền `nullptr` khi layout trống; bật `CRISPEMBED_OXR_NATIVE_DOC=1`, `allow_truncated_content: true`, `repetition_penalty: 1.15`.
+3. **Ổn định chạy CPU (4 vCPU, 15 GB RAM, không GPU):**
+   - Chuyển sang mô hình chạy tuần tự từng model `-t 4` qua `llama-server` ấm + `batch_client.py` / `batch_oxr.py` có ngân sách thời gian (`--max-seconds`), khắc phục triệt để lỗi timeout 600s và HTTP 503.
+
+### B. Kết quả kiểm định 60 trang đầu Toán 11 (Waves 1–3: `0532`–`0591`)
+- **LightOnOCR-3-4B:** trung bình **~8.95 / 10** (57/60 trang dẫn đầu, 0 CJK).
+- **PaddleOCR-VL-1.8:** trung bình **~7.42 / 10** (nhanh gấp 2.6×, hay bắt được chú thích hình & nhãn `HĐ`).
+- **Xiaomi-OCR-0:** trung bình **~3.73 / 10** (lỗi dấu tiếng Việt nhiều).
+- **OXR-1.0:** trung bình **~1.39 / 10** (nhiều ảo giác ký tự CJK).
+- Quá trình kiểm định đã phát hiện và sửa **3 lỗi nhỏ** trong bản gõ tay Gold Standard (`0554.md`, `0573.md`, `0576.md`) và tổng hợp thủ công trang `0563.md` có kiểm tra ảnh gốc.
+
+### C. Sao lưu & di chuyển hạ tầng lưu trữ
+- Đẩy toàn bộ 133 trang Gold Standard, 283 kết quả OCR JSONL, 60 báo cáo kiểm định và toàn bộ script/patch đã sửa lên GitHub (`tung116201013/sieu-ocr-v3-tron-bo`, nhánh `main`).
+- Tải toàn bộ tài liệu cũ từ Drive 15 GB (`bachlinhmieuu@gmail.com`), xóa sạch 2 thư mục cũ + 4 file gốc và dọn thùng rác.
+- Tổ chức lại toàn bộ **~13.5 GB** tài nguyên lên Google Drive **5 TB** trong thư mục gốc **`antigravity/`** chia 5 nhánh rõ ràng.
+
+---
+
+## 3. Kế hoạch bước kế tiếp
+1. **Tạo bộ dữ liệu cắt dòng (Line-Crop Dataset):** dùng `05-models/det_v3.onnx` cắt dòng từ 133 trang Toán 11 đã có Gold Standard, căn chỉnh nhãn sạch + trộn bộ mở tiếng Việt (`5CD-AI/VietHTR-Line`, `brianhuster/VietnameseOCRdataset`, dữ liệu tổng hợp từ `am_tiet_vi.txt`).
+2. **Xây dựng kiến trúc Flash v4.1 (`SVTRv2-Tiny` / `PP-LCNetV3` + `FRM` + `SGM` lúc train, đầu vào `48px`):** triển khai mã nguồn PyTorch trong repo.
+3. **Huấn luyện, lượng tử hóa & kiểm thử:** xuất `flash_v4.1_int8.onnx` (~4–5 MB), đo CER / WER / độ chính xác dấu tiếng Việt trên `04-du-lieu/samples/` so với `flash_ocr_int8.onnx` cũ, rồi đồng bộ kết quả lên cả GitHub và Drive 5 TB.
