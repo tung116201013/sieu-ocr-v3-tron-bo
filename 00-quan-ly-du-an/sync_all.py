@@ -21,7 +21,7 @@ def run(cmd, cwd=None):
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if p.returncode != 0:
         raise RuntimeError(f"CMD FAILED ({p.returncode}): {' '.join(cmd)}\n{p.stderr.strip() or p.stdout.strip()}")
-    return p.stdout.strip()
+    return p.stdout.rstrip("\r\n")
 
 
 def extract_id(out: str) -> str:
