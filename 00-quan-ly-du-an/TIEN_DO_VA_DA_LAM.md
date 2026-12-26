@@ -13,7 +13,7 @@
 | Kiểm định chéo 2 vòng & báo cáo (Waves 1–3) | ✅ Hoàn tất 60 trang | 60 file chấm điểm JSON (`0532`–`0591`) + `WAVE1/2/3_REPORT.md` + `SUMMARY_WAVES_1_3.md` |
 | Đồng bộ GitHub & di chuyển toàn bộ lên Drive 5 TB | ✅ Hoàn tất | GitHub commit `b7458d5`; Drive 5 TB thư mục `antigravity/` (~13.5 GB); đã dọn sạch Drive cũ 15 GB |
 | Thiết lập luật dự án & thư mục quản lý | ✅ Hoàn tất | Tạo `AGENTS.md` + `00-quan-ly-du-an/` + `sync_all.py` đồng bộ 1 lệnh GitHub & Drive 5 TB |
-| **Nâng cấp & huấn luyện Flash v4.1 (SVTRv2-Lite)** | ⏳ Sẵn sàng chạy phiên mới | Đã chốt kế hoạch 5 giai đoạn tại `00-quan-ly-du-an/KE_HOACH_HUAN_LUYEN_FLASH_V4.md` |
+| **Nâng cấp & huấn luyện Flash v4.1 (`FlashRepSVTR`, H=48px)** | 🟡 Xong GĐ 1–3, chờ duyệt train | Xong bộ dữ liệu (3,235 dòng Toán 11 Gold + 3,660 VietHTR + 8,400 Synth), đo baseline Flash v3 (CER 84–128%), dựng `06-colab-training/flash_v4/` nạp 352/352 key OpenOCR `RepSVTR` (4.62M params) |
 
 ---
 
