@@ -111,10 +111,10 @@ def main():
     train_specs = parse_manifest_specs(args.train_manifests)
     train_ds = FlashLineDataset(train_specs, vocab=vocab, img_h=48, max_w=args.max_w, augment=True, aug_strength=args.aug_strength, seed=args.seed)
 
-    val_toan11_ds = FlashLineDataset([(args.val_toan11, 1.0)], vocab=vocab, img_h=48, max_w=512, augment=False)
+    val_toan11_ds = FlashLineDataset([(args.val_toan11, 1.0)], vocab=vocab, img_h=48, max_w=1024, augment=False)
     val_hw_specs = [(Path(p), 0.3) for p in args.val_hw if Path(p).exists()]
-    val_hw_ds = FlashLineDataset(val_hw_specs, vocab=vocab, img_h=48, max_w=512, augment=False, seed=42)
-    val_math_ds = FlashLineDataset([(args.val_math, 0.5)], vocab=vocab, img_h=48, max_w=512, augment=False, seed=42) if args.val_math.exists() else None
+    val_hw_ds = FlashLineDataset(val_hw_specs, vocab=vocab, img_h=48, max_w=1024, augment=False, seed=42)
+    val_math_ds = FlashLineDataset([(args.val_math, 0.5)], vocab=vocab, img_h=48, max_w=1024, augment=False, seed=42) if args.val_math.exists() else None
 
     print(
         f"[Init v4.2] vocab={len(vocab)} | train={len(train_ds)} | "

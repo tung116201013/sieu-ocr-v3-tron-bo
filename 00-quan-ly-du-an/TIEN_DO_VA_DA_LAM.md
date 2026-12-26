@@ -14,7 +14,7 @@
 | Đồng bộ GitHub & di chuyển toàn bộ lên Drive 5 TB | ✅ Hoàn tất | GitHub commit `b7458d5`; Drive 5 TB thư mục `antigravity/` (~13.5 GB); đã dọn sạch Drive cũ 15 GB |
 | Thiết lập luật dự án & thư mục quản lý | ✅ Hoàn tất | Tạo `AGENTS.md` + `00-quan-ly-du-an/` + `sync_all.py` đồng bộ 1 lệnh GitHub & Drive 5 TB |
 | **Nâng cấp & huấn luyện Flash v4.1 (`FlashRepSVTR`, H=48px)** | ✅ Hoàn tất | Warm-start 352/352 key OpenOCR `RepSVTR` (4.62M), train 920 steps CPU; **Toán 11 CER `101.13% → 7.02%`** (sai dấu `1.21%`), **Synth CER `0.63%`**, **VietHTR CER `39.50%`**; xuất `05-models/flash_v4.1_int8.onnx` (`6.52 MB` Selective INT8) & báo cáo `02-bao-cao/BAO_CAO_HUAN_LUYEN_FLASH_V4_1.md` |
-| **Nâng cấp Flash v4.2 Document Engine (SGM + 6-Module ONNX)** | 🟡 Xong GĐ 1–3, chờ duyệt train | Chuẩn bị **40,165 dòng train / 2,447 val** (Toán 11 + VNOnDB + UIT-HWDB + VietHTR s1/s2 + VinText + Synth v2 Augraphy/Toán), kiểm thử OK 4 module ONNX (`PP-OCRv6_tiny_det`, `PP-DocLayoutV4`, `SLANet_plus`, `pix2text-mfr`), dựng xong `06-colab-training/flash_v4_2/` & `doc_ocr_pipeline.py` |
+| **Nâng cấp Flash v4.2 Document Engine (SGM + 10-Module ONNX)** | ✅ Hoàn tất | Train 706 steps trên **40,165 dòng đa miền** (270 vocab + 40 ký hiệu Toán/Lý/Hóa + SGM); **Toán 11 CER `7.21%`**, **Toán/Lý/Hóa `4.04%`**, **Synth `0.95%`**, **Samples `61.33%`** (`hw_0` giảm xuống `18.7%`, sai dấu `0%`); tích hợp đủ 10 module (`doc_ori`, `UVDoc`, `PP-DocLayoutV4`, `PP-OCRv6_tiny_det`, `textline_ori`, `Flash v4.2`, `BeamLM`, `SLANet_plus`, `pix2text-mfr`, `Inline Formula Merger`) xuất `.md` & `.txt` sạch tại `02-bao-cao/demo_flash_v4_2_doc_ocr/` |
 
 ---
 

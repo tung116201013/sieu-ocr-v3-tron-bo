@@ -28,6 +28,15 @@
     "05-models/flash_v4.1_vocab.txt": "1txzeDAON--W0YvCQi0gcA_8QU2Fplgch",
     "00-quan-ly-du-an/KE_HOACH_HUAN_LUYEN_FLASH_V4_2.md": "1IF7D3lazIiV2RZlPVNVP7rDzKOtH0GqK",
     "06-colab-training/flash_v4/__pycache__/train.cpython-312.pyc": "1Rq3gNOF3l0bgkhCQxqryjvPM6629aOaS",
-    "05-models/flash_v4.2_vocab.txt": "18TYw8UoAmAlhAJUqE7u6zfK8Xkbja8X4"
+    "05-models/flash_v4.2_vocab.txt": "18TYw8UoAmAlhAJUqE7u6zfK8Xkbja8X4",
+    "heavy:03-flash-models/flash_v4.2_best.pt": "10ADJu1JuR3baGiDXuX6mpGRlOPPZHJ4K",
+    "heavy:03-flash-models/flash_v4.2_fp32.onnx": "1FXd9CfDioVmY0rhqzfQV3HBW2I-5Ca_5",
+    "heavy:03-flash-models/flash_v4.2_int8.onnx": "1H077Dl9EzmwVvlzybVBCLoO7PEXhFx-N",
+    "06-colab-training/flash_v4_2/doc_ocr_pipeline.py": "1BiL8XINBsrrMzmUX5OydIPDyzjuQcTUN",
+    "06-colab-training/flash_v4_2/train_v42.py": "11bwmTbEPhXTZ05QMbUpn-hQSOWWofao1",
+    "02-bao-cao/BAO_CAO_FLASH_V4_2_DOCUMENT_OCR.md": "1gZTobeHbAietYUbyqx9Dzn6Qi9OeXsGS",
+    "05-models/flash_v4.2_int8.onnx": "1y9N6LHLzFrgAgisNepY595Xz6oqoPuoD",
+    "06-colab-training/flash_v4_2/__pycache__/doc_ocr_pipeline.cpython-312.pyc": "1jEdSqRZUtoEPA6DgDdhmq14aE3cqRY1-",
+    "06-colab-training/flash_v4_2/__pycache__/model_v42.cpython-312.pyc": "1YvBpcoarxc3YIiJsbQNhmn2TwZAsCuyP"
   }
 }
