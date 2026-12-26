@@ -17,6 +17,7 @@ sieu-ocr-v3-tron-bo/
 │   ├── YEU_CAU_NGUOI_DUNG.md           # Toàn bộ yêu cầu & luật của chủ dự án
 │   ├── TIEN_DO_VA_DA_LAM.md            # Tiến độ hiện tại, nhật ký việc đã làm & bước tiếp theo
 │   ├── MUC_LUC_BO_CUC_FILE.md          # Mục lục & sơ đồ bố cục file này
+│   ├── KE_HOACH_HUAN_LUYEN_FLASH_V4.md # Kế hoạch 5 giai đoạn huấn luyện Flash v4.1 trên VM CPU
 │   ├── sync_all.py                     # Script đồng bộ 1 lệnh lên GitHub + Drive 5 TB (tiết kiệm token)
 │   └── drive_map.json                  # Sổ ánh xạ Folder/File ID trên Drive để update tại chỗ không cần ls
 │
