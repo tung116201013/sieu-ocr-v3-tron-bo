@@ -146,10 +146,11 @@ class ModelEMA:
         self.shadow = {k: v.detach().clone() for k, v in model.state_dict().items()}
 
     @torch.no_grad()
-    def update(self, model: nn.Module):
+    def update(self, model: nn.Module, step: int = 1):
+        d = min(self.decay, float(1 + step) / float(10 + step))
         for k, v in model.state_dict().items():
             if v.dtype.is_floating_point:
-                self.shadow[k].mul_(self.decay).add_(v.detach(), alpha=1.0 - self.decay)
+                self.shadow[k].mul_(d).add_(v.detach(), alpha=1.0 - d)
             else:
                 self.shadow[k].copy_(v.detach())
 
@@ -416,9 +417,8 @@ def main():
                 torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
                 optimizer.step()
                 optimizer.zero_grad(set_to_none=True)
-                ema.update(model)
-
                 global_step += 1
+                ema.update(model, global_step)
                 steps_this_run += 1
 
                 if global_step % args.log_every == 0:

@@ -68,6 +68,6 @@ sieu-ocr-v3-tron-bo/
 | **`00-quan-ly-du-an/`** | `1TgdfWbF9wsmFnAqRG0gB8WvkKRL2E2cU` | Bản sao đồng bộ của `AGENTS.md` và 4 file quản lý trong `00-quan-ly-du-an/` | < 1 MB |
 | **`01-tai-lieu-va-ban-giao/`** | `1FiLQwfPfIl3UBxKT_kjjg1_UcLETnKPu` | `BAN_GIAO_PHIEN_SAU_OCR4_V2.md`, `OCR_KE_HOACH.zip`, `sieu-ocr-v4-session-output.zip`, `sieu-ocr-v3-tron-bo.zip` | ~117 MB |
 | **`02-tai-nguyen-huan-luyen/`** | `1xCpmT3pNV_kQ7kgTwSkOnFXWAP9bXseM` | `pdf-dataset-v4-7pdfs.zip`, `toan11_134pages_png.zip`, và 9 file PDF SGK / đề ôn Toán-Lý-Hóa-Anh 11 | ~743 MB |
-| **`03-flash-models/`** | `1ateuukco0Ehx4h1Pms92H5WQNrNEpCiY` | `flash_crnn.pt`, `flash_ocr_fp32.onnx`, `flash_ocr_int8.onnx`, `flash_vocab.txt` | ~8.3 MB |
+| **`03-flash-models/`** | `1ateuukco0Ehx4h1Pms92H5WQNrNEpCiY` | `flash_crnn.pt`, `flash_ocr_fp32.onnx`, `flash_ocr_int8.onnx`, `flash_vocab.txt`, **`flash_v4.1_int8.onnx` (6.52 MB)**, **`flash_v4.1_fp32.onnx` (17.7 MB)**, **`flash_v4.1_best.pt` (72 MB)** | ~105 MB |
 | **`04-binaries-linux-x64/`** | `1B6hkOAYNhraoKulfqq8sREEPUdoMtvj3` | `llama_cpp_bin_linux_x64.tar.gz`, `crispembed_patched_linux_x64.tar.gz` | ~18.3 MB |
 | **`05-ocr-teacher-models/`** | `1XTfETVM97HoGjePgoeOm0MUKft9Ddt73` | 4 thư mục model GGUF: `paddleocr-vl-1.8/` (1.73 GB), `xiaomi-ocr-0/` (1.70 GB), `lightonocr-3-4b/` (4.85 GB), `oxr-1.0/` (4.28 GB) | ~12.56 GB |

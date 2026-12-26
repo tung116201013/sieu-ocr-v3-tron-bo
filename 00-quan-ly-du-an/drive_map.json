@@ -6,7 +6,8 @@
     "02-tai-nguyen-huan-luyen": "1xCpmT3pNV_kQ7kgTwSkOnFXWAP9bXseM",
     "03-flash-models": "1ateuukco0Ehx4h1Pms92H5WQNrNEpCiY",
     "04-binaries-linux-x64": "1B6hkOAYNhraoKulfqq8sREEPUdoMtvj3",
-    "05-ocr-teacher-models": "1XTfETVM97HoGjePgoeOm0MUKft9Ddt73"
+    "05-ocr-teacher-models": "1XTfETVM97HoGjePgoeOm0MUKft9Ddt73",
+    "06-repo-sync": "1mg7dR7GIO5XLiqT52hq0uPITNELPlY1t"
   },
   "files": {
     "AGENTS.md": "1VLPpqJQDDC7rC6C_gcMWcXOP74C_vFKe",
@@ -16,6 +17,14 @@
     "00-quan-ly-du-an/YEU_CAU_NGUOI_DUNG.md": "15ZsuHLU8Ky1QeSr_Pb-YHlyWR3z5PIp1",
     "00-quan-ly-du-an/sync_all.py": "1nRgiht_OVL3PqioUmcMr-BPtpNQ52xGI",
     "00-quan-ly-du-an/drive_map.json": "1bnoo_kJ6BA7B4-6Uf7H-_ZSD7J2oniHW",
-    "00-quan-ly-du-an/KE_HOACH_HUAN_LUYEN_FLASH_V4.md": "1BHahSldLhgdVx8RYEXwYOLHfDj8X_hGo"
+    "00-quan-ly-du-an/KE_HOACH_HUAN_LUYEN_FLASH_V4.md": "1BHahSldLhgdVx8RYEXwYOLHfDj8X_hGo",
+    "heavy:03-flash-models/flash_v4.1_best.pt": "1ywZoh_M-aVtvJyk4-JVigXN88egGFPbb",
+    "heavy:03-flash-models/flash_v4.1_fp32.onnx": "1H14fkIu3V1vGyLS1QAUYrdQZJFs50TTo",
+    "heavy:03-flash-models/flash_v4.1_int8.onnx": "191J7vOB6ha8JwT0bWfHH1Ifk1GzMnnz2",
+    "06-colab-training/flash_v4/export_onnx.py": "1Gmr-E1agJA0frjsH26vDpUiEu-pf0WZk",
+    "06-colab-training/flash_v4/train.py": "1F1D1gSjP3A5DsXgz0oZcIc3TYifpQGyp",
+    "02-bao-cao/BAO_CAO_HUAN_LUYEN_FLASH_V4_1.md": "1Mczno4ZtJ6Invz3qETGkUnitRXGkdQyU",
+    "05-models/flash_v4.1_int8.onnx": "1vT-GUrfhUsVdYf47Tnf3BKTjHg8P_CH9",
+    "05-models/flash_v4.1_vocab.txt": "1txzeDAON--W0YvCQi0gcA_8QU2Fplgch"
   }
 }
