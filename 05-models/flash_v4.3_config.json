@@ -1,0 +1,36 @@
+{
+  "modelId": "flash_v4.3_int8",
+  "version": "4.3",
+  "architecture": "FlashRepSVTRv43 (RepViT-SVTR + HighRes T=W/4, CTC)",
+  "precision": "Selective INT8 Per-Channel (25 sensitive Depthwise/stem/head nodes FP32)",
+  "onnxFile": "05-models/flash_v4.3_int8.onnx",
+  "vocabFile": "05-models/flash_v4.3_vocab.txt",
+  "fp32BackupDrive": "antigravity/03-flash-models/flash_v4.3_fp32.onnx",
+  "sizeMB": 6.56,
+  "vocabSize": 270,
+  "blankIndex": 0,
+  "input": {
+    "name": "image",
+    "layout": "NCHW",
+    "dtype": "float32",
+    "channels": 3,
+    "colorOrder": "RGB",
+    "height": 48,
+    "minWidth": 32,
+    "maxWidth": 1024,
+    "padMultiple": 4,
+    "padValueNormalized": 1.0,
+    "normalize": "(pixel / 255.0 - 0.5) / 0.5"
+  },
+  "output": {
+    "name": "logits",
+    "shape": ["time", "batch", 270],
+    "timeStrideW": 4
+  },
+  "recommendedPreprocess": {
+    "autoTrimHorizontalMargins": true,
+    "trimGrayThreshold": 225,
+    "trimMarginPx": 6,
+    "strokeEnhanceIfInkPctBelow": 4.8
+  }
+}
