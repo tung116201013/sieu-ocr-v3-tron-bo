@@ -1,0 +1,35 @@
+CHƯƠNG V GIỚI HẠN. HÀM SỐ LIÊN TỤC
+
+Chương này trinh bày khái niệm giới hạn của dãy số, của hậm sỗ và một số đinh li, quy tắc tim giới hạn. Chúng là co sở cho việc nghiên cứu cảcnội dung khác của Giải tích và cho phép giậi quyết nhiều bài toán của khoa học vậ thực tiễn. Khái niệm hàm số liên tục và một vậi tính chất đơn giản của chúng được trinh bày ở phần cuối chương.
+
+GIỚI HẠN CỦÁ DÃY SỐ
+
+GIỚI HẠN CỦA DÃY SỐ
+
+THUẬT NGỮ
+
+KIẾN THỨC, KĨ NĂNG
+
+- Giới hạn của dãy số
+
+- Nhận biết khái niệm giới hạn của dãy số.
+
+- Các phép toán giới hạn
+
+- Giải thích một số giới hạn cơ bản.
+
+- Cấp số nhân lùi vô hạn
+
+rẹp ọS 1ộu eno ueu 1ọi un ệp uê4 ọi6 uẹoI dộụd ẹo Bunpuệλ.
+
+uẹqu ọs dẹo enu Tuộ1.
+
+Tinh tổng của một cấp số nhân lùi vộ han và vận dụng được kết qua đo đề giãi quyết một só tinh hương thực tiến giã đinh hoặc iên quan đền thực tiễn.
+
+Nghịch lí Zonọ. AchHes (A sim, một nhân vật trọng thẳn thoại Hy Lap, dưọc mó tả là có the chay nhanh nnưgiọ) đuợi theo một con na tên mi đương thẳng Ví xuất phất của Achillẹs là $A _ {1 3}$ cách vị trí xuất phát $R _ {1}$ của rùa một quẫng đường có chiểu dài là a (H.5.1). ZenoI uện ằng, mặcdũ chay nhanh hon nhung Achmes không bao giở đuỗi kp na.
+
+[Hình 2: A | 6 | A | Ag | ... | , | "N | R,]
+
+Thật vậy, trước tiên Achilles phải đến được vị trí $A _ {2} = R _ {1}$ và trong khoảng thời gian nậy, rùa đã dị chuyến đến vị trí $R _ {2}$. Sau đó, Achilles phải đến ẳược vị trí $A _ {3} = R _ {2}$, lúc này rũa đã dí chuyển đền vị tri $R _ {3},$.. Cứ nhữ vậy, Achilles khống bao giờ đuổi kịp rủa.
+
+Zen0(490 - 29 trước Công nguyên là một triết gia Hý Lập, đến từ thành phó Eea (niền namnượcY ngày na) Tong số cáonghch l của Zẹn nghch I Achles đuổi na đuọcco la đ thúc ấy s híh thănmh khai nếm gơi hen mọi công c thiết yếu cia oan học được sử dụng để nghiên cứu các quá trình liên quan đến sự vố hạn.

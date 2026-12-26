@@ -1,0 +1,29 @@
+ĐỀ ÔN TẬP KIÊM TRA GIỮA HKI MÔN VẬT Lí 11
+
+ĐỀ ÔN SỐ 1
+
+PHÀN1. TRÁC NGHIỆM 4 PHƯƠNG ÁN LỰA CHỌN (,5 điểm)
+
+Câu1. Trong dao động điều hòa, dại lưọng nào sau đây không có giá trị âm? A. Pha dao động B. Pha ban đầu C. Li độ D. Biên độ.
+
+Cu2, Một vệi dao dộng điển hoi theo phưong tinhx= Aos(at + ợ) (A> C,0>0)Pha cia dao dộng ở thời điểm t là A. 0. B. cos(ot + ợ). C. (ột + p). D. p.
+
+Cu3. Mội chất điểm dao dộng điền hảa tên quỳ dạo có chiều dai L Biên dộ dao dộng của chái điểm là A. L. B. L/2. C. L/4. D. L/3.
+
+Câu 4. Một vật dao động điều hỏa sẽ có vận tốc triệt tiêu khi vật A. có gia tốc triệt tiêu. B. có gia tốc cực dại. C. có li dộ triệt tiêu. D. qua vị trí cân bằng.
+
+Câu5. Trong dao động điều hoà, dâu là công thức liên hệ giửa gia tốc vả li dộ A. $a = - \omega ^ {2} x$. B. $a = \omega ^ {2} x$. C. $a = - \omega ^ {2} A$. D. $a = \omega ^ {2} A$.
+
+Câu 6. Trong dao động điều hòa, vận tốc biến đổi A. ngược pha với li độ. B. sớm pha π/2 so với li độ. C. trễ pha π/2 so với li độ. D. trùng pha với li độ.
+
+Câu7. Trong dao động có điều hỏa hai dại luọng nào sau dây lôn biến thiên ngược pha nhau. A. gia tốc và li độ. B. vận tốc và li độ. C. Lực kéo về và gia tốc. D. Gia tốc và vận tốc.
+
+Câu8. Thế năng của vật dao động điều hoa (với mốc thế năng lại vị tícân bằng) dạt cục dại B. chỉ khi vật qua vị trí biên dương. C. chỉ khi vật qua vị trí biên âm. D. chỉ khi vật qua vị trí biên.
+
+Can9.Mội con lấc lò xo dao dộng đều hỏa vói ầu só25. Động năng của con lác biến thiên uần hoản theo thời gian với tần số $f _ {2}$ bằng A. $f _ {1}$ $\frac{f _ {1}}{2}$. C. $4 f _ {1}$. D. $2 f _ {1}$.
+
+Câu10. Khi vật dao động điều hoa chuyển động qua vị trí cân bằng, co năng của vật A. cực đại. B. bằng thế năng. C. cực tiểu. D. bằng động năng.
+
+Câu1. Mội vật khối lưoọngm, dao động điều hỏa với phưong tinh x= sos(). Cô năng của vậi đợn tính bằng biểu thức ${\frac{1}{2}} \mathrm {m} \omega \mathrm {A} ^ {2}$. $\frac{1}{2} \mathrm {m} \omega ^ {2} \mathrm {A}$. $\frac{1}{2} \mathrm {m} \omega ^ {2} \mathrm {A} ^ {2}$. D. $\mathrm {m} \omega ^ {2} \mathrm {A} ^ {2}$
+
+Câu12. Một vật dao động tắt dần có các dại lượng giảm liên tục theo thói gian là
