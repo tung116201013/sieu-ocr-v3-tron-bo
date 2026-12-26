@@ -1,0 +1,89 @@
+{
+  "page": "0548",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": [
+        "khi tìm giãn ra (thay vì 'khi tim giãn ra')",
+        "BÀITẬP (thiếu khoảng trắng giữa BÀI và TẬP)",
+        "Hoàn thành bằng sau: (thay vì 'Hoàn thành bảng sau:')",
+        "Số đo radian và theo độ và radian (dùng 'radian' thay vì 'rađian' ở cả 2 chỗ)",
+        "milimét thủy ngân (quy tắc dấu thanh mới so với bản in 'thuỷ')"
+      ],
+      "latex_errors": [
+        "Dùng \\(...\\) thay vì $...$/$$...$$"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "Sai chính tả: 'tìm' (tim), 'bằng' (bảng), 'radian' (rađian x2), 'BÀITẬP' dính chữ",
+        "Bảng 1.1 mất cấu trúc bảng Markdown/HTML, chỉ xuất thành 2 dòng văn bản thường",
+        "Dùng \\(...\\) thay vì $...$/$$...$$"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": [
+        "Sai dấu thanh và ký tự tiếng Việt hàng loạt: 'Vàn dung 2', 'Huyét áp', 'mõi nguòi thay dòi', 'túc là', 'tîm', 'BÀI TÂP', 'Hoàn thânh bàng sau', 'Sô dò dô', 'dùrong tròn', 'giày' (thay vì 'giây')",
+        "radian thay vì rađian (2 lần)"
+      ],
+      "latex_errors": [
+        "Ô bảng 1.1 ghi '\\frac{3\\pi}{8}' thiếu dấu $ bao quanh",
+        "Bài 1.2b ghi '1.5' (dấu chấm) thay vì '1,5' (dấu phẩy)",
+        "Bài 1.3d dùng Unicode '°' bên trong math mode \\(-225°\\) thay vì ^\\circ",
+        "Dùng \\(...\\) và \\[...\\] thay vì $...$/$$...$$"
+      ],
+      "missing_sections": [
+        "Số trang 16"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â có hệ thống trên toàn trang",
+        "Ô bảng thiếu dấu $ quanh \\frac{3\\pi}{8}",
+        "Đổi '1,5' thành '1.5' ở bài 1.2b và thiếu dấu chấm phẩy cuối bài 1.5a",
+        "Thiếu số trang 16"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": [
+        "radian thay vì rađian ở bảng 1.1 và bài 1.6a",
+        "milimét thủy ngân (quy tắc dấu thanh mới so với bản in 'thuỷ')"
+      ],
+      "latex_errors": [
+        "Ký hiệu độ dùng lẫn lộn giữa Unicode ° ngoài math (15°, 0°, 900°, 35°, 315°, 150°) và LaTeX $-225^\\circ$ ở 1.3d",
+        "Dư khoảng trắng trước dấu chấm/chấm phẩy sau $...$ (ví dụ '$\\frac{\\pi}{12}$ ;')"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "Chuẩn hóa 'rađian' thành 'radian' ở 2 vị trí",
+        "Không nhất quán ký hiệu độ (Unicode ° vs ^\\circ)",
+        "Dư khoảng trắng trước dấu câu sau biểu thức toán"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Nhiễu 31 ký tự CJK và chữ rác nặng: 'm妇i người thayShei long ngay', 't 如 là ap l齐c', 'thanh敬', 'Tim', 'BÀI TÀP', '6地方 sáng', 'Trên运动 trônr以为nggiác', 'xe 道p'",
+        "radian thay vì rađian"
+      ],
+      "latex_errors": [
+        "Ô bảng 1.1 hỏng '\\frac{3\\pi}{8}' thành '3/8'",
+        "Escape \\$ trong công thức toán",
+        "Ảo giác thẻ HTML đóng bảng lỗi ở cuối bài 1.6b: '</td></tr><tr><td>c) Cuabán xe 680 mm.</td></tr></table>'",
+        "Lặp lại ý a), b) ở Vận dụng 2 hai lần"
+      ],
+      "missing_sections": [
+        "Số trang 16",
+        "Phần cuối câu 1.6b bị cắt/hỏng"
+      ],
+      "key_errors": [
+        "Chứa 31 ký tự CJK lẫn vào văn bản",
+        "Sai giá trị toán học trong bảng (3/8 thay vì \\frac{3\\pi}{8})",
+        "Ảo giác cấu trúc HTML bảng và ý c) ở cuối bài 1.6b",
+        "Lặp nội dung ở Vận dụng 2 và thiếu số trang 16"
+      ]
+    }
+  }
+}

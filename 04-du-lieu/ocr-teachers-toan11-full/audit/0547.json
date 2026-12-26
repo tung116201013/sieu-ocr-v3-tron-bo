@@ -1,0 +1,91 @@
+{
+  "page": "0547",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": [
+        "Vi dụ 9. (thiếu dấu sắc ở 'Ví')"
+      ],
+      "latex_errors": [
+        "Dùng \\(...\\) thay vì $...$/$$...$$",
+        "Dùng ký tự Unicode π trong 'hơn kém π,' thay vì $\\pi$",
+        "Gộp sai phạm vi công thức: 'Góc hơn kém \\(\\pi(\\alpha\\) và \\(\\pi+\\alpha)\\)'"
+      ],
+      "missing_sections": [
+        "Hình 1.12c",
+        "Hình 1.12d",
+        "Số trang 15"
+      ],
+      "key_errors": [
+        "Sai chính tả 'Vi dụ 9.'",
+        "Thiếu chú thích Hình 1.12c, Hình 1.12d và số trang 15",
+        "Gộp nhầm dấu ngoặc vào công thức \\pi(\\alpha",
+        "Dùng \\(...\\) thay vì $...$"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": [
+        "Sai dấu thanh và ký tự tiếng Việt hàng loạt trên toàn trang: 'Tuong tù HD6, ta cūng có liên hê giūra giá trì luròng giác... phu nhau và hon kém π, nhu sau'",
+        "Góc phù nhau (thay vì 'phụ nhau')",
+        "dùra vièc tinh, bát ki, Ví dù 9. Tình:, Giài., Luyên tâp 7. Tình:"
+      ],
+      "latex_errors": [
+        "Dùng \\(...\\) và \\[...\\] thay vì $...$/$$...$$",
+        "Dùng \\\\ trực tiếp trong \\[...\\] mà không có môi trường aligned/gather",
+        "Dùng ký tự Unicode π trong dòng đầu thay vì $\\pi$"
+      ],
+      "missing_sections": [
+        "Hình 1.12b",
+        "Hình 1.12c",
+        "Hình 1.12d",
+        "Số trang 15"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â nghiêm trọng trên toàn bộ văn bản",
+        "Thiếu toàn bộ 3 chú thích hình (Hình 1.12b, 1.12c, 1.12d) và số trang 15",
+        "Cú pháp \\[...\\] nhiều dòng không hợp lệ do thiếu môi trường aligned"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.2,
+      "diacritic_errors": [
+        "HD6 thay vì HĐ6 (D thay cho Đ)"
+      ],
+      "latex_errors": [
+        "Dư khoảng trắng trước dấu câu hoặc trong ngoặc quanh $...$ (ví dụ: '$\\pi$ ,', '( $\\alpha$ và $\\pi - \\alpha$ )')"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "HĐ6 bị nhận diện thành HD6",
+        "Dư khoảng trắng quanh dấu $...$ trước dấu phẩy/chấm và bên trong ngoặc đơn",
+        "Chèn thẻ HTML div và ảnh giả định image_1.png..image_3.png"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Nhiễu ký tự CJK và chữ rác nặng trên toàn trang: 'Tường凝', 'liability hệtdi入口ia≥ trior以为geiac của các Yorkbùnhau', 'Góc候ored nhau', 'Ví duct. Tinh:', 'Luyễn t)p 7.'"
+      ],
+      "latex_errors": [
+        "Escape ký tự dollar thành \\$...\\$ ở toàn bộ công thức inline",
+        "Lặp và gộp 4 công thức góc bù nhau / góc phụ nhau trên 1 dòng $$...$$ rồi lặp lại từng dòng",
+        "Lặp lại ý b) \\tan\\frac{15\\pi}{4} hai lần (một lần $$...$$, một lần inline)"
+      ],
+      "missing_sections": [
+        "Hình 1.12c",
+        "Hình 1.12d",
+        "Số trang 15"
+      ],
+      "key_errors": [
+        "Chứa 13 ký tự CJK lẫn vào tiếng Việt",
+        "Văn bản tiếng Việt hỏng nặng kèm từ tiếng Anh rác ('liability', 'Yorkbùnhau', 'Ví duct')",
+        "Escape dấu \\$ trong LaTeX và lặp công thức",
+        "Thiếu Hình 1.12c, Hình 1.12d và số trang 15"
+      ]
+    }
+  }
+}

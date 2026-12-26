@@ -1,0 +1,60 @@
+{
+  "page": "0537",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 6.0,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Entire 'KIẾN THỨC, KĨ NĂNG' section (heading and all 5 bullets)"
+      ],
+      "key_errors": [
+        "Completely omitted the right-hand 'KIẾN THỨC, KĨ NĂNG' column (5 bullets)",
+        "1 diacritic error ('THUẬT NGŨ' instead of 'THUẬT NGỮ')",
+        "Missing markdown heading hierarchy and italics on '*Hình 1.1*'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 2.0,
+      "diacritic_errors": 180,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number '5'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption across the whole page (e.g., 'CHUÓNG', 'LUŨNG GIÁC', 'lurong giác', 'có bàn', 'dùròc')",
+        "Typos such as 'Giài quèyt' for 'Giải quyết' and 'bàn khìh' for 'bán kính'",
+        "Missing page number '5'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Dropped syllable 'ăng' in 'phía trên ăng-ten theo dõi' -> 'phía trên-ten theo dõi'",
+        "Used plain Unicode 'π' and '45°' instead of LaTeX '$\\pi$' and '$45^\\circ$'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.5,
+      "diacritic_errors": 170,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Lesson number '1' in 'Bài 1'",
+        "Last bullet of 'KIẾN THỨC, KĨ NĂNG' (corrupted into circled-number loop)",
+        "Page number '5'"
+      ],
+      "key_errors": [
+        "60 CJK characters injected (e.g., '六大', '候选人', '以为', '为止', '取得', '折叠', '見', '绌', '导', '绵')",
+        "Severe token degeneration loop repeating circled numbers ⑤–⑳",
+        "Corrupted/spurious LaTeX mixed into Vietnamese prose",
+        "Dropped '1' from 'Bài 1' and missing page number '5'"
+      ]
+    }
+  }
+}

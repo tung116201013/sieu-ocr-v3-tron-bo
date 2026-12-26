@@ -1,0 +1,63 @@
+{
+  "page": "0568",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 4,
+      "latex_errors": 3,
+      "missing_sections": [],
+      "key_errors": [
+        "Trộn nhãn hình vẽ ('Mặt Trăng', 'Mặt Trời', 'Trai Đất') vào cuối các ý b, c, d của bài Vận dụng",
+        "Lỗi chính tả/dấu thanh: 'Trai Đất', 'đỏ thị', 'tình tuần hoàn', 'độ thi'",
+        "Dùng \\alpha^0 thay vì \\alpha^\\circ (2 lần ở Chú ý)",
+        "Nhiều biểu thức để dạng chữ thường thay vì LaTeX (y = 1, tan x = m, tan α = m, m)"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 35,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Số trang 36"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â có hệ thống ('HĐ4' -> 'Hò4.', 'đường thẳng' -> 'dùròng thàng', 'công thức' -> 'công thùc')",
+        "Dùng dấu phẩy thay dấu chấm phẩy trong khoảng (-\\pi/2, \\pi/2) ở 3 chỗ",
+        "Đổi số thập phân 0,25 và 0,5 thành 0.25 và 0.5",
+        "Thiếu số trang 36"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": 2,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Tiêu đề HĐ4. Nhận biết công thức nghiệm của phương trình tan x = 1",
+        "Chú thích Hình 1.24. Đường thẳng y = 1 và đồ thị hàm số y = tan x"
+      ],
+      "key_errors": [
+        "Ảo giác thay toàn bộ tiêu đề HĐ4 bằng '### HƯỚNG DẪN'",
+        "Bỏ sót chú thích Hình 1.24",
+        "Thỏa mãn (quy tắc dấu thanh mới) thay cho 'thoả mãn' (2 lần)",
+        "Dư khoảng trắng trước dấu câu sau biểu thức toán"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 35,
+      "latex_errors": 8,
+      "missing_sections": [
+        "Số trang 36"
+      ],
+      "key_errors": [
+        "Chứa 15 ký tự CJK và từ tiếng Anh rác ('Family')",
+        "Đoạn HĐ4a bị vỡ công thức \\text{...} và escape \\$ lồng ghép",
+        "Lỗi \\inZ thiếu \\mathbb ở Ví dụ 7a và tách b) \\tan x = 2 thành display math",
+        "Thiếu số trang 36"
+      ]
+    }
+  }
+}

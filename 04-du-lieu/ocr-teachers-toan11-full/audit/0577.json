@@ -1,0 +1,55 @@
+{
+  "page": "0577",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.8,
+      "diacritic_errors": 6,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "6 diacritic/character errors ('Đề' for 'Để', 'DẠY' x3 for 'DÃY' in heading 3, 'H04.', 'H05.')",
+        "Garbled number-line diagram labels as nonsensical fractions with hallucinated '1/2'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 105,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '45'"
+      ],
+      "key_errors": [
+        "Unclosed display math '\\[' in Ví dụ 7",
+        "Pervasive Vietnamese diacritic corruption (~105 errors, e.g., 'TÃNG', 'GIÀM', 'BÌ CHÂN', 'Hô4.', 'Hô5.')",
+        "Missing page number '45'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.2,
+      "diacritic_errors": 2,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "2 character errors: 'HĐ4.' -> 'H04.' and 'HĐ5.' -> 'H05.'",
+        "Added label '**Page 45**' around page number '45'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.8,
+      "diacritic_errors": 120,
+      "latex_errors": 9,
+      "missing_sections": [
+        "Page number '45'"
+      ],
+      "key_errors": [
+        "15 CJK characters injected (e.g., '谋', '自', '内', '律', '艺术品', '复杂的')",
+        "Duplicated equations in Chú ý, Ví dụ 7, and definition box",
+        "Broken LaTeX commands and non-Vietnamese word hallucinations ('diethyl', 'Sánchez', 'mington', 'utan')",
+        "Missing page number '45'"
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "page": "0549",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": [
+        "THUẬT NỮ (thiếu G -> 'THUẬT NGỮ')",
+        "KIẾN THỨC, KIẾNẼ (hỏng cụm 'KIẾN THỨC, KĨ NĂNG')",
+        "lập lại tín hiệu đó (sai 'lặp' -> 'lập')",
+        "cổ định (sai 'cố' -> 'cổ')",
+        "biến độ âm k (sai 'biên' -> 'biến')"
+      ],
+      "latex_errors": [
+        "Dùng \\(...\\) thay vì $...$/$$...$$",
+        "Thiếu định dạng toán học quanh biến t ('trong đó t là') và k ('âm k')",
+        "Gộp \\(\\varphi(-\\pi\\leq\\varphi\\leq\\pi)\\) thành một biểu thức thay vì tách $\\varphi$ ($-\\pi \\le \\varphi \\le \\pi$)"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "Gộp 2 tiêu đề thành 'THUẬT NỮ KIẾN THỨC, KIẾNẼ' và gộp 2 danh sách gạch đầu dòng làm mất bố cục 2 cột",
+        "Lỗi chính tả/dấu thanh: 'lập lại', 'cổ định', 'biến độ'",
+        "Dùng \\(...\\) và bỏ sót delimiter toán ở biến t, k"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": [
+        "Sai dấu thanh và ký tự tiếng Việt hàng loạt: 'CÓNG THÚC LUŨNG GIÁC', 'THUÀT NGŨ', 'tich lânh tông', 'KIÉN THÚC, KÍ NÀNG', 'thiét bj', 'dùrcq', 'HÒI.' (thay vì 'HĐ1.'), 'HD1a', 'HD1b', 'mây tînh'"
+      ],
+      "latex_errors": [
+        "Sai toán học nghiêm trọng ở HĐ1c: viết '\\cos \\left[ \\frac{\\pi}{2} - a \\right] + b' (mất ngoặc ngoài bao quanh + b) thay vì '\\cos\\left[\\left(\\frac{\\pi}{2} - a\\right) + b\\right]'",
+        "Thiếu $ quanh biến t và k trong đoạn mở đầu"
+      ],
+      "missing_sections": [
+        "Số trang 17"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â nặng trên toàn trang ('HĐ1' -> 'HÒI', 'thành' -> 'lânh', 'được' -> 'dùrcq')",
+        "Sai ngoặc công thức ở HĐ1c làm sai nghĩa toán học",
+        "Thiếu số trang 17"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": [
+        "Chừng tỏ (sai dấu 'Chứng tỏ')",
+        "HD1, HD1a, HD1b (sai D thay cho Đ ở HĐ1, HĐ1a, HĐ1b)"
+      ],
+      "latex_errors": [
+        "Dư khoảng trắng quanh $...$ trước dấu câu và trong ngoặc đơn (ví dụ: '$f_1(t) + f_2(t)$ ,', '( $-\\pi \\leq \\varphi \\leq \\pi$ )')"
+      ],
+      "missing_sections": [
+        "Số trang 17"
+      ],
+      "key_errors": [
+        "Ảo giác tiêu đề '### KẾT QUẢ' không tồn tại trên trang gốc trước hộp công thức",
+        "Lỗi chính tả 'Chừng tỏ' và 'HD1'/'HD1a'/'HD1b'",
+        "Thiếu số trang 17",
+        "Dư khoảng trắng quanh dấu $...$"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": [
+        "Nhiễu 21 ký tự CJK và dính chữ hàng loạt: 'Côngthmathrmcighândripi', 'Côngthmathrmcbiêndripotôngthanhtích', 'co Federal', 'tlich', 'B苗adiáchVi载', 'Không会被'"
+      ],
+      "latex_errors": [
+        "Rò rỉ lệnh LaTeX \\mathrmc và thẻ HTML <s>, <i> vào văn bản",
+        "Escape \\$ trong các biểu thức inline",
+        "Viết sai 'cos($a+b$)' trong HĐ1b",
+        "Lặp lại ý a) \\cos 75^\\circ hai lần (một lần $$...$$, một lần inline)"
+      ],
+      "missing_sections": [
+        "Số trang 17"
+      ],
+      "key_errors": [
+        "Chứa 21 ký tự CJK và rò rỉ thẻ HTML/lệnh LaTeX (\\mathrmc, <s>, <i>)",
+        "Văn bản tiếng Việt đoạn mở đầu và mục tiêu bài học bị hỏng gần như hoàn toàn",
+        "Escape \\$ và lặp công thức ở Ví dụ 1a",
+        "Thiếu số trang 17"
+      ]
+    }
+  }
+}

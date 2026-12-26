@@ -1,0 +1,60 @@
+{
+  "page": "0555",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 4,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Figure caption '*Đồ thị hàm số y = f(x) = x^2*'",
+        "Figure caption '*Đồ thị hàm số y = g(x) = x^3*'",
+        "Page number '23'"
+      ],
+      "key_errors": [
+        "Missing both figure captions ('Đồ thị hàm số y = f(x) = x^2', 'Đồ thị hàm số y = g(x) = x^3') and page number '23'",
+        "4 diacritic/character errors ('Vi dụ 1.', 'CHẢN', 'LẼ', 'H02.')",
+        "Missing '\\setminus' in tangent domain set difference"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.0,
+      "diacritic_errors": 95,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '23'"
+      ],
+      "key_errors": [
+        "Critical math sign error in Ví dụ 1: 'cos x = 0' instead of '\\cos x \\neq 0'",
+        "Pervasive Vietnamese diacritic corruption across the entire page (e.g., 'lurong giác', 'dùrçc', 'CHÂN', 'LÊ', 'HO2.')",
+        "Missing page number '23'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "1 character/diacritic error: 'HĐ2.' misread as 'HỌ2.'",
+        "Minor extra spaces before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 120,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Page number '23'"
+      ],
+      "key_errors": [
+        "22 CJK characters injected (e.g., '以为', '务', '魯', '正面', '幅', '有一个', '泰', '坦', '答')",
+        "Broken/spurious LaTeX commands ('\\inflecturung', '\\Re\\left\\{...\\right\\}') and duplicated lines",
+        "English hallucinations ('TWO', 'Sir', 'time', 'ile', 'term')",
+        "Missing page number '23'"
+      ]
+    }
+  }
+}

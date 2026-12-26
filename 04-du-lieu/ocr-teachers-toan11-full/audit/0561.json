@@ -1,0 +1,61 @@
+{
+  "page": "0561",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 2.5,
+      "diacritic_errors": 2,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Paragraph below table ('Bằng cách lấy nhiều điểm M(x; cot x)...')",
+        "Part c) ('c) Bằng cách làm tương tự câu b...')",
+        "Caption 'Hình 1.17'",
+        "Page number '29'"
+      ],
+      "key_errors": [
+        "Infinite repetition loop emitting 189 lines of '\\text{?}' and truncating the entire bottom third of the page",
+        "Misread table header 'x' as '\\times' and flattened table structure",
+        "Diacritic errors: 'vẽ' -> 'về', 'bảng' -> 'bằng'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 45,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Page number '29'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic and đ->d corruption ('Vi dù 6', 'dô thi dã vê', 'Hô7.', 'cô thi' for 'đồ thị')",
+        "Used display math '\\[ ... \\]' inline inside prose three times for [-π; 3π/2]",
+        "Missing page number '29'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Misread 'HĐ7.' as 'HỖ7.'",
+        "Minor extra whitespace before punctuation after inline math (e.g., '$y = \\tan x$ :')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 50,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Caption 'Hình 1.17'",
+        "Page number '29'"
+      ],
+      "key_errors": [
+        "Severe text garbling with 12 CJK hallucinations and English word intrusions ('Greene', 'Sir', 'super', 'still')",
+        "Duplicated Giải b) sentence inside a '$$' display math block",
+        "Escaped '\\$' delimiters, HTML '&gt;=' entities, and 'HĐ7.' -> 'HD7.'"
+      ]
+    }
+  }
+}

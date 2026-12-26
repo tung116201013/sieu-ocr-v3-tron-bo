@@ -1,0 +1,100 @@
+{
+  "page": "0538",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": [
+        "HĐ1. -> HỒI.",
+        "gốc O -> góc O",
+        "bội nguyên -> bộ nguyên",
+        "sđ -> \\mathrm{sd} (dropped crossbar on đ)"
+      ],
+      "latex_errors": [
+        "Uses \\( ... \\) instead of $ ... $",
+        "\\mathrm{sd} instead of sđ",
+        "Inline math variables (Ou, Ov, Om, (Ou, Ov)) left un-wrapped in math delimiters"
+      ],
+      "missing_sections": [
+        "12 giờ 10 phút",
+        "Hình 1.3 caption",
+        "Page number 6"
+      ],
+      "key_errors": [
+        "HĐ1. misread as HỒI.",
+        "gốc misread as góc; bội misread as bộ",
+        "sđ rendered as \\mathrm{sd}",
+        "Ov. misread as Ov,",
+        "Missing figure caption Hình 1.3, clock text 12 giờ 10 phút, and page number 6"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 2.5,
+      "diacritic_errors": [
+        "Pervasive Vietnamese diacritic corruption: LƯỢNG -> LUŨNG, niệm -> niem, lượng -> lurong, số đo -> só dò, HĐ1. -> HÔL., đồng hồ -> dông hô, một -> mòt, dương -> dùrcè/dùrong, âm -> àm, được -> dùrcè, nguyên -> nguýen, như thế -> nhuh thê, sđ -> sð"
+      ],
+      "latex_errors": [
+        "No LaTeX math delimiters used anywhere",
+        "sđ rendered as sð"
+      ],
+      "missing_sections": [
+        "12 giờ 10 phút",
+        "Hình 1.2 caption",
+        "Hình 1.3 caption",
+        "Four sđ(Ou, Ov) equations (360°, 720°, -180°, -540°)",
+        "Page number 6"
+      ],
+      "key_errors": [
+        "Severe diacritic corruption across almost all Vietnamese words",
+        "Missing all 4 sđ(Ou, Ov) equations below diagrams",
+        "Missing all figure captions and page number 6"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": [
+        "HĐ1. -> H01.",
+        "sđ -> s\\hat{d} (5 occurrences)"
+      ],
+      "latex_errors": [
+        "s\\hat{d} used instead of sđ",
+        "Extra spaces inserted before punctuation after inline math (e.g., '$Ou$ ,')"
+      ],
+      "missing_sections": [
+        "12 giờ 10 phút",
+        "Page number 6"
+      ],
+      "key_errors": [
+        "HĐ1. misread as H01.",
+        "sđ rendered as s\\hat{d}",
+        "chiều dương / chiều âm bolded instead of italicized",
+        "Missing '12 giờ 10 phút' and page number 6"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Extreme Vietnamese diacritic corruption and word gluing (niêmarkotunggiacvàsôdocuacócluronggiac)",
+        "46 CJK character hallucinations (以为, 挡, 肚子, 练君, 息, 候, 干, 比利时, 重要, 定, 去了, 劳动劳动任务, etc.)",
+        "sđ -> s♂"
+      ],
+      "latex_errors": [
+        "Broken \\underline escapes on line 115",
+        "Broken \\( ... \\) and HTML &gt; entities inside final box ('Morphoon Kim...')"
+      ],
+      "missing_sections": [
+        "12 giờ 10 phút",
+        "Hình 1.3 caption",
+        "Four sđ(Ou, Ov) equations",
+        "Page number 6"
+      ],
+      "key_errors": [
+        "46 CJK character hallucinations",
+        "Severe character/word corruption making multiple sentences unreadable",
+        "Missing all 4 sđ(Ou, Ov) equations and page number 6"
+      ]
+    }
+  }
+}

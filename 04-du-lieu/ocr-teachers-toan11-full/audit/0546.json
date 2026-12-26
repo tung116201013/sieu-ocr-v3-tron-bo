@@ -1,0 +1,79 @@
+{
+  "page": "0546",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.5,
+      "diacritic_errors": [
+        "Vi dụ 8 (expected: Ví dụ 8)",
+        "Vi 90° (expected: Vì)",
+        "nhân xét (expected: nhận xét)"
+      ],
+      "latex_errors": [
+        "Uses \\(...\\) delimiters instead of $...$ / $$...$$",
+        "Leaves Oxy in plain text instead of $Oxy$"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "3 minor Vietnamese diacritic omissions (Vi dụ, Vi, nhân xét)",
+        "Uses \\(...\\) inline delimiters for all display equations and lacks Markdown headings/bolding",
+        "All mathematical formulas and page number 14 are otherwise accurate"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": [
+        "Systematic diacritic corruption throughout: Đói vói (Đối với), luròng giác (lượng giác), hê thúrc có bàn (hệ thức cơ bản), Ví dù (Ví dụ), Tinh (Tính), biét (biết), Giái (Giải), Mát khác (Mặt khác), Luyèn tâp (Luyện tập), dãc biét (đặc biệt), HD6 (HĐ6), Nhân biét lién hê giūra (Nhận biết liên hệ giữa), dói nhau (đối nhau), Cô nhàn xét gi vè vi trí (Có nhận xét gì về vị trí), két quà (kết quả), Hinh 1.12a (Hình 1.12a)"
+      ],
+      "latex_errors": [
+        "Mathematical error in Ví dụ 8: writes -\\sqrt{\\frac{9}{25}} = -\\frac{4}{5}, dropping '1 - ' inside the square root",
+        "Uses \\(...\\) and \\[...\\] delimiters; leaves Oxy in plain text"
+      ],
+      "missing_sections": [
+        "Page number 14"
+      ],
+      "key_errors": [
+        "Drops '1 -' in -\\sqrt{1 - \\frac{9}{25}} in Ví dụ 8",
+        "Severe systematic Vietnamese diacritic corruption across the entire page",
+        "Misreads HĐ6 as HD6 and omits page number 14"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": [
+        "HD6 x3 (expected: HĐ6)"
+      ],
+      "latex_errors": [
+        "Extra spaces before punctuation after inline math ($\\alpha$ , $180^\\circ$ .)",
+        "Leaves Oxy in plain text instead of $Oxy$"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "Misreads HĐ6 as HD6 in 3 occurrences",
+        "Minor extra spaces before punctuation around inline math",
+        "All mathematical formulas, structure, Hình 1.12a, and page number 14 are preserved accurately"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.0,
+      "diacritic_errors": [
+        "Severe diacritic corruption and mojibake throughout (Đ\\(oì ‘vó’, geía trị, Vi du 8, Giài, Luyễn t胸 6, Hö6, Khân biét, kêt quà, Hinh 1.12a)"
+      ],
+      "latex_errors": [
+        "Leaked HTML attributes in line 152 (colspan='2'&gt;th\\mathrm colspan='2'&gt;)",
+        "Broken escaped LaTeX delimiters (\\$90^{\\\\circ}&lt;\\\\alpha&lt;180^{\\\\circ}\\$, Góc\\_d\\(ìi nhau)",
+        "Duplicates equations twice (Do đó... repeated inline + display; opposite-angle formulas repeated as 4 blocks + array)"
+      ],
+      "missing_sections": [
+        "Page number 14"
+      ],
+      "key_errors": [
+        "24 hallucinated CJK characters (以为, 胸, 已被, 的东西, 不再是, 原来, 敬, etc.) and hallucinated English word 'TWO'",
+        "Leaked HTML table attributes and duplicated equation blocks",
+        "Severe Vietnamese garbling and missing page number 14"
+      ]
+    }
+  }
+}

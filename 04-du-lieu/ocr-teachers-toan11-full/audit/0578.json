@@ -1,0 +1,59 @@
+{
+  "page": "0578",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.0,
+      "diacritic_errors": 3,
+      "latex_errors": 3,
+      "missing_sections": [],
+      "key_errors": [
+        "2.3c) (-1)^{n-1} misread as (-1)^n - 1 (mathematical formula error)",
+        "lương -> lượng; mỗi -> mối; BÀI TẬP -> BÀITẬP",
+        "0,06 -> 0.06; uses \\( ... \\) instead of $ ... $"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 105,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number 46"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption (~105 word errors: Đãy só, bi chân, Õng An, nguên, BÀI TÂP)",
+        "0,06 -> 0.06; otherwise LaTeX formulas are accurate",
+        "Missing page number 46"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.7,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number 46"
+      ],
+      "key_errors": [
+        "Missing page number 46",
+        "Extra spaces before punctuation after inline math (e.g. '$2n - 1$ .')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 85,
+      "latex_errors": 14,
+      "missing_sections": [
+        "Exercise 2.5 prompt severely corrupted",
+        "Page number 46"
+      ],
+      "key_errors": [
+        "49 CJK character hallucinations and English word hallucinations (typicaler during, times, place, told you, sheen)",
+        "Duplicated exercise 2.4d and broken math delimiters ($ inside $$)",
+        "Dropped * in N* on line 221 and broken subscript u_{n-1} in 2.2",
+        "Missing page number 46"
+      ]
+    }
+  }
+}

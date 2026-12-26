@@ -1,0 +1,68 @@
+{
+  "page": "0564",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 3,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Luyện tập 1 display equation",
+        "Hình 1.20 caption"
+      ],
+      "key_errors": [
+        "Completely drops the Luyện tập 1 equation ((x-1)/(x+1) = 0 và x^2 - 1 = 0)",
+        "Drops the full caption 'Hình 1.20. Đường thẳng y = 1/2 và đồ thị hàm số y = sin x'",
+        "Writes 'hai về' instead of 'hai vế' twice and 'H02.' instead of 'HĐ2.'",
+        "Leaves 'sinx' outside LaTeX math mode and uses \\(...\\) delimiters"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 68,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Hình 1.19 caption",
+        "Hình 1.21 caption",
+        "Page number 32"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic and letter corruption across almost every word (Luyên tâp, turong dùròng, phuòng, Hò2, dùra vòt tình)",
+        "Raw LaTeX \\frac{1}{2}, \\frac{\\pi}{2}, \\frac{3\\pi}{2} output without math delimiters",
+        "Wrong interval separator (comma instead of semicolon in [-\\frac{\\pi}{2}, \\frac{\\pi}{2}])",
+        "Missing Hình 1.19 caption, Hình 1.21 caption, and page number 32"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 7.5,
+      "diacritic_errors": 0,
+      "latex_errors": 2,
+      "missing_sections": [
+        "HĐ2 heading and equation (replaced by hallucinated '### HƯỚNG DẪN')",
+        "Hình 1.20 full caption text"
+      ],
+      "key_errors": [
+        "Replaces 'HĐ2. Nhận biết công thức nghiệm của phương trình sin x = 1/2' with hallucinated '### HƯỚNG DẪN'",
+        "Omits full caption text of Hình 1.20 (only keeps '<!-- Image: Hình 1.20 -->')",
+        "Minor extra spaces before punctuation around inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 60,
+      "latex_errors": 15,
+      "missing_sections": [
+        "HĐ2 equation RHS (1/2)",
+        "Hình 1.19 caption",
+        "Page number 32"
+      ],
+      "key_errors": [
+        "25 hallucinated CJK characters (很, 品, 府, 欧, 甘, 馆, 候, 务, 給, 方, 程, 時, 敬, etc.) and English word hallucinations (rathor, beginning, thoughtharing, pend)",
+        "Broken escaped LaTeX delimiters, leaked HTML &gt; entities, and missing 1/2 in HĐ2",
+        "Severe garbling and missing Hình 1.19 and page 32"
+      ]
+    }
+  }
+}

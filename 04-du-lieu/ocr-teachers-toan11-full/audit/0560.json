@@ -1,0 +1,60 @@
+{
+  "page": "0560",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 1,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Bảng giá trị y = tan x (8-column table)"
+      ],
+      "key_errors": [
+        "Completely omitted the 8-column y = tan x value table",
+        "bảng giá trị -> bằng giá trị",
+        "Uses \\( ... \\) instead of $ ... $"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 5.0,
+      "diacritic_errors": 60,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number 28"
+      ],
+      "key_errors": [
+        "Widespread Vietnamese diacritic corruption (ĐÔ THÌ, Hô6, knoàng, dîèm, dùròc, tùrong tù, dõng bién)",
+        "Clean LaTeX math and 8-column Markdown table",
+        "Missing page number 28"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [
+        "HĐ6. Cho hàm số y = tan x. (replaced by hallucinated heading '## HƯỚNG DẪN')"
+      ],
+      "key_errors": [
+        "Hallucinated '## HƯỚNG DẪN' and omitted 'HĐ6. Cho hàm số y = tan x.'",
+        "toạ độ -> tọa độ (minor tone placement)",
+        "Extra space before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.5,
+      "diacritic_errors": 45,
+      "latex_errors": 9,
+      "missing_sections": [
+        "Page number 28"
+      ],
+      "key_errors": [
+        "9 CJK character hallucinations and English/nonsense substitutions (Sir you have so, solid-thi, seehea, karam)",
+        "Broken LaTeX delimiters, mismatched braces, and T = π corrupted to 'chu karam = π'",
+        "Missing page number 28"
+      ]
+    }
+  }
+}

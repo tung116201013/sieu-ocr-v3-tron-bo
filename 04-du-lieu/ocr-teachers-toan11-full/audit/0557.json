@@ -1,0 +1,62 @@
+{
+  "page": "0557",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 2.5,
+      "diacritic_errors": 6,
+      "latex_errors": 4,
+      "missing_sections": [
+        "Paragraph after table ('Bằng cách lấy nhiều điểm M(x; sin x)...')",
+        "Item 'c)'",
+        "Caption '*Hình 1.14*'",
+        "Page number '25'"
+      ],
+      "key_errors": [
+        "Catastrophic '?' repetition loop in table truncating the entire bottom half of the page",
+        "Dropped minus signs on '-π/2' and '-π/4' in the table",
+        "6 diacritic errors ('Đề về', 'về' instead of 'vẽ', 'H04.', 'ĐỔ THỊ') and uppercase 'X' in display math"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.0,
+      "diacritic_errors": 115,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '25'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption (e.g., 'Nhân xét', 'hâm só', 'dòan', 'dùrc', 'H04.', 'tuân hoàn')",
+        "Interval punctuation error ('[-π, π]' instead of '[-π; π]' in item b))",
+        "Missing page number '25'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Prompt line '**HĐ4.** Cho hàm số $y = \\sin x$.' (replaced by hallucinated '### HƯỚNG DẪN')"
+      ],
+      "key_errors": [
+        "Hallucinated '### HƯỚNG DẪN' instead of '**HĐ4.** Cho hàm số $y = \\sin x$.'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 110,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Page number '25'"
+      ],
+      "key_errors": [
+        "18 CJK characters injected (e.g., '去了', '自', '务', '先后', '苗', '我能', '人家', '特别是', '作')",
+        "Hallucinated Weibo URL ('https://weibo.com/song/1-π; π]') inside item b)",
+        "Dropped minus sign on '-π/2' in table, uppercase 'X', and English hallucinations ('USA', 'super', 'stillen')",
+        "Missing page number '25'"
+      ]
+    }
+  }
+}

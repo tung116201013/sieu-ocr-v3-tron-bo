@@ -1,0 +1,70 @@
+{
+  "page": "0567",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 1,
+      "latex_errors": 4,
+      "missing_sections": [
+        "Hình 1.22b"
+      ],
+      "key_errors": [
+        "Ảo giác thêm 'c)' trước công thức trong bong bóng (cos u = cos v)",
+        "Ví dụ 6 gộp cả 3 bước biến đổi vào một khối \\begin{bmatrix} lồng nhau sai cấu trúc",
+        "Dùng \\alpha^0 thay vì \\alpha^\\circ (3 lần ở Chú ý a)",
+        "Lỗi dấu thanh: 'độ thi' thay vì 'độ thì'",
+        "Thiếu chú thích Hình 1.22b",
+        "Dùng \\(...\\) thay vì $...$"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 45,
+      "latex_errors": 6,
+      "missing_sections": [
+        "Hình 1.22b",
+        "Bong bóng lời nhắc cos u = cos v",
+        "Dòng (Theo trang usno.navy.mil).",
+        "Số trang 35"
+      ],
+      "key_errors": [
+        "Dùng \\begin{cases} (ngoặc nhọn '{') thay vì ngoặc vuông '[' ở cả 6 tập nghiệm (sai nghĩa toán học thành 'và' thay vì 'hoặc')",
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â hàng loạt trên toàn trang",
+        "Khoảng [0, \\pi] dùng dấu phẩy thay vì dấu chấm phẩy [0; \\pi]",
+        "Thiếu Hình 1.22b, bong bóng lời nhắc, dòng nguồn usno.navy.mil và số trang 35",
+        "Để 'cosx = m' và 'F' ở dạng văn bản thường"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.8,
+      "diacritic_errors": 0,
+      "latex_errors": 5,
+      "missing_sections": [],
+      "key_errors": [
+        "Dùng \\begin{cases} (ngoặc nhọn '{') thay vì ngoặc vuông '[' ở 5 cụm nghiệm (khối định nghĩa, Chú ý a và Ví dụ 6)",
+        "Bong bóng lời nhắc xuất thành Unicode thuần (cos u = cos v ⇔ ...) thay vì LaTeX",
+        "Dư khoảng trắng trước dấu chấm/chấm phẩy sau $...$ và bên trong ngoặc đơn",
+        "Chèn thẻ ảnh giả định image_1.png, image_2.png"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 40,
+      "latex_errors": 14,
+      "missing_sections": [
+        "Hình 1.22b",
+        "Số trang 35"
+      ],
+      "key_errors": [
+        "Chứa 8 ký tự CJK và văn bản đoạn Vận dụng bị hỏng nặng kèm lệnh \\^e, \\\\u0c",
+        "Escape \\$ trong toàn bộ công thức inline và lỗi \\inZ thiếu \\mathbb",
+        "Dùng \\begin{cases} ở Chú ý a và Ví dụ 6 thay vì ngoặc vuông '['",
+        "Viết hoa sai \\cos U = \\cos V trong bong bóng lời nhắc",
+        "Thiếu Hình 1.22b và số trang 35"
+      ]
+    }
+  }
+}

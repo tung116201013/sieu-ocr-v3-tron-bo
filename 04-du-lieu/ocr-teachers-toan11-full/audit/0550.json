@@ -1,0 +1,94 @@
+{
+  "page": "0550",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.0,
+      "diacritic_errors": [
+        "Vi dụ 2. -> Ví dụ 2.",
+        "Đằng thức -> Đẳng thức",
+        "HD2. -> HĐ2.",
+        "công thức công -> công thức cộng",
+        "Vi dụ 3. -> Ví dụ 3.",
+        "Vi \\frac{\\pi}{2} -> Vì \\frac{\\pi}{2}"
+      ],
+      "latex_errors": [
+        "Uses inline \\(...\\) delimiters for display equations and lacks \\begin{aligned} for the 3-line double-angle formula block (math expressions themselves are accurate)."
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "6 Vietnamese diacritic/character errors (HD2, Vi x3, Đằng, công)",
+        "Lost italic styling on 'tình huống mở đầu'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": [
+        "Giái -> Giải (x3)",
+        "Ví dù 2./3. -> Ví dụ 2./3.",
+        "Chúng minh ràng -> Chứng minh rằng (x2)",
+        "Đàng thúc dùc cúng minh -> Đẳng thức được chứng minh",
+        "Luyên tâp 1. -> Luyện tập 1.",
+        "Vàn dùng 1. Giài bái toân trong tình huóng mõ dàu -> Vận dụng 1. Giải bài toán trong tình huống mở đầu",
+        "2. CÓNG THÚC NHÂN ĐÕI -> 2. CÔNG THỨC NHÂN ĐÔI",
+        "Hò2. Xây dùng công thúc nhân dôi -> HĐ2. Xây dựng công thức nhân đôi",
+        "Láy, công thúc công, hây tim công thúc tình -> Lấy, công thức cộng, hãy tìm công thức tính",
+        "Tình -> Tính",
+        "Vi -> Vì",
+        "Do dô -> Do đó",
+        "Vây -> Vậy"
+      ],
+      "latex_errors": [
+        "Math error: \\frac{\\sqrt{8}}{9} instead of \\sqrt{\\frac{8}{9}} in Ví dụ 3 solution",
+        "Uses display \\[ ... \\] delimiters for inline math inside sentences"
+      ],
+      "missing_sections": [
+        "Page number 18"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic corruption across nearly every line",
+        "Incorrect math expression \\frac{\\sqrt{8}}{9} (instead of \\sqrt{\\frac{8}{9}})",
+        "Missing page number 18"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": [],
+      "latex_errors": [
+        "Broken \\boxed{ wrapper split across separate display blocks ($$\\boxed{$$ ... $$}$$), which is invalid LaTeX",
+        "Minor extra spaces before inline punctuation ($ . and $ ;)"
+      ],
+      "missing_sections": [
+        "HĐ2. label replaced with 'HƯỚNG DẪN'"
+      ],
+      "key_errors": [
+        "Invalid split $$\\boxed{$$ ... $$}$$ LaTeX around the double-angle formula box",
+        "Misread 'HĐ2.' as '### HƯỚNG DẪN'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe corruption throughout: Giài, Ví duold 2., Ch齐ng minh roral, Đ{\\ddot{a}}ngth}\\\\{u}cđuc..., Luyễn term 1. Charing minh ràng:, Văn dùng 1. Giài bái toán long tinh huông mồ dàu., CONG THÚC NHÀN DÓI, H02. X裁aages..., Viens 3., Vi, nèn, Vay"
+      ],
+      "latex_errors": [
+        "Escaped dollar signs \\$ and broken backslashes \\\\ throughout",
+        "Missing closing parenthesis in b) condition (k\\in\\mathbb{Z}$",
+        "HTML entities &lt; inside math mode",
+        "Splits 'sin' outside math mode in 'Tính sin $2a$.'",
+        "Missing trailing period in a) solution and boxed tan 2a"
+      ],
+      "missing_sections": [
+        "Page number 18"
+      ],
+      "key_errors": [
+        "7 CJK hallucinated characters (齐, 裁, 道, 更, 多, 的, 候)",
+        "Garbled English/nonsense words (duold, roral, aages, Figurec, Viens)",
+        "Broken LaTeX escaping and unrendered Vietnamese accents",
+        "Missing page number 18"
+      ]
+    }
+  }
+}

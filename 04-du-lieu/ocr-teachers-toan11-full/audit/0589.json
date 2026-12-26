@@ -1,0 +1,54 @@
+{
+  "page": "0589",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.0,
+      "diacritic_errors": 14,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "14 lỗi dấu tập trung ở bài 2.31 ('Mặt sản tăng một', 'Câu thang', 'tăng một lên tăng hai', 'sản tăng hai') cùng 'bảo giờ', 'Tế bảo', 'cấp số công', 'hon', 'lập lại'",
+        "Dùng \\(...\\) thay vì $...$/$$...$$"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 55,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Số trang 57"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â có hệ thống ('TỰ LUẬN' -> 'TUY LUÂN', 'sàn tầng' -> 'sân tàng', 'được' -> 'dùrc')",
+        "Thiếu số trang 57"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.6,
+      "diacritic_errors": 0,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "Tự động thêm dấu chấm sau 'như Hình 2.1' ở bài 2.32 (bản in gốc thiếu dấu chấm)",
+        "Dư khoảng trắng trước dấu phẩy sau $(u_n)$ ở bài 2.29a"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 45,
+      "latex_errors": 5,
+      "missing_sections": [
+        "Số trang 57"
+      ],
+      "key_errors": [
+        "Chứa 22 ký tự CJK và từ tiếng Anh rác ('Download', 'phosphmore', 'this term')",
+        "Văn bản tiếng Việt các bài 2.27–2.32 bị hỏng nặng",
+        "Escape \\$ và thiếu \\text trong công thức 2.29a",
+        "Thiếu số trang 57"
+      ]
+    }
+  }
+}

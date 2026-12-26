@@ -1,0 +1,60 @@
+{
+  "page": "0563",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.2,
+      "diacritic_errors": 7,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "Misread v_0 as v_y",
+        "Merged lesson banner with THUẬT NGỮ heading",
+        "7 diacritic errors (GIẮC, KẶ, đồ, bán x2, cần, KHẢI)"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 50,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Lesson title ('Bài 4. PHƯƠNG TRÌNH LƯỢNG GIÁC CƠ BẢN')",
+        "Caption 'Hình 1.18. Dàn pháo'",
+        "Page number '31'"
+      ],
+      "key_errors": [
+        "Missing lesson title, figure caption, and page number",
+        "Pervasive Vietnamese diacritic and đ->d corruption",
+        "Corrupted v_0 and α into plain text ('vò', 'ã'); HĐ1 -> H01"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": 1,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Caption 'Hình 1.18. Dàn pháo'"
+      ],
+      "key_errors": [
+        "Dropped subscript in v_0 -> '$v$ ,'",
+        "Misread HĐ1 as HD1",
+        "Omitted figure caption 'Hình 1.18. Dàn pháo'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 60,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Page number '31'"
+      ],
+      "key_errors": [
+        "Severe text garbling with 39 CJK hallucinations and English word intrusions",
+        "Broken LaTeX escaping ('\\$') and stray braces/commands in prose",
+        "Misread HĐ1 as H01 and omitted page number"
+      ]
+    }
+  }
+}

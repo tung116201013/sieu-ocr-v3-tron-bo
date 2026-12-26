@@ -1,0 +1,57 @@
+{
+  "page": "0535",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "PaddleOCR-VL-1.8",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.8,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Missing markdown heading markup on 'LỜI NÓI ĐẦU'",
+        "Missing italic formatting on '*TOÁN 11*' and '*cần thiết*'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 2.0,
+      "diacritic_errors": 230,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Heading 'LỜI NÓI ĐẦU'",
+        "Page number '3'"
+      ],
+      "key_errors": [
+        "Missing title 'LỜI NÓI ĐẦU' and page number '3'",
+        "Severe, pervasive Vietnamese diacritic and tone-mark corruption across the entire page (e.g., 'hòc', 'churong', 'dùròc', 'thúc tiên', 'kî nàng')"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number '3'"
+      ],
+      "key_errors": [
+        "Missing page number '3'",
+        "Missing italic formatting on '*TOÁN 11*' and '*cần thiết*'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.5,
+      "diacritic_errors": 195,
+      "latex_errors": 18,
+      "missing_sections": [
+        "Page number '3'"
+      ],
+      "key_errors": [
+        "13 CJK characters injected (e.g., 'L的好', '地方', '助增添', '候', '凝', '寧', '妇')",
+        "English/symbol hallucinations ('capable', 'FE', '①', U+FFFD replacement chars)",
+        "Spurious broken LaTeX wrappers and HTML entities inside plain Vietnamese prose",
+        "Missing page number '3'"
+      ]
+    }
+  }
+}

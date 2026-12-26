@@ -1,0 +1,50 @@
+{
+  "page": "0572.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (40)"],
+      "key_errors": [
+        "Missing page number 40",
+        "Many equations rendered as plain Unicode text instead of LaTeX (e.g., sin(π − α), 1 − 2 cos² a, y = cot x)",
+        "No Markdown headings or bold formatting"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 5.5,
+      "diacritic_errors": 62,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (40)"],
+      "key_errors": [
+        "Pervasive diacritic corruption (BÀI TÂP CUÕI CHUÓNG I, TRÂC NGHIÈM, khàng dînh, saí, dùrçc, Hàm só, hoân dô, cát nhau)",
+        "Missing page number 40"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.8,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Extra spaces before punctuation after inline LaTeX expressions"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 50,
+      "latex_errors": 12,
+      "missing_sections": ["Page number (40)"],
+      "key_errors": [
+        "16 CJK character hallucinations (欧, 劳动, 廢, 是很, 去了, 敬, 再也, 门)",
+        "Duplicated option blocks across exercises 1.24, 1.25, 1.27, 1.30, and 1.31",
+        "Escaped \\$ math delimiters, \\inZ instead of \\in \\mathbb{Z}, khelf{\\ddot{d}}nh gibberish, English hallucinations (Sir, visit, past)",
+        "Missing page number 40 and swapped option order (C before B) in 1.31"
+      ]
+    }
+  }
+}

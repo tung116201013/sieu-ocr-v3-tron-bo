@@ -1,0 +1,55 @@
+{
+  "page": "0552.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.3,
+      "diacritic_errors": 9,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Vi dụ -> should be Ví dụ",
+        "nhân -> should be nhấn (2 occurrences)",
+        "bản phim / phim -> should be bàn phím / phím (6 occurrences)",
+        "Missing '*' key and used music sharp '♯' instead of '#' in Hình 1.13"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 85,
+      "latex_errors": 2,
+      "missing_sections": ["Tần số thấp label in Hình 1.13", "Page number (20)"],
+      "key_errors": [
+        "Pervasive diacritic corruption (CÓNG THÚC, TŌNG THANH TÍCH, nhàn dùc, tînh giá trì, còsin)",
+        "Hò4. Xáy dùng công thúc bién dôi tîch thành tông thành tîch (duplication)",
+        "Misread f_1 as f_t (2 occurrences)",
+        "dién thoi ai câm ùng -> garbled 'điện thoại cảm ứng'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.8,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": ["Hình 1.13 keypad frequency labels"],
+      "key_errors": [
+        "Misread 'HĐ4.' as 'HƯỚNG DẪN'",
+        "cầm ứng -> should be cảm ứng",
+        "Replaced Hình 1.13 keypad diagram with ungrounded ![image](image_1.png)"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 65,
+      "latex_errors": 6,
+      "missing_sections": ["4. CÔNG THỨC BIẾN ĐỔI TỔNG THÀNH TÍCH", "Hình 1.13", "Page number (20)"],
+      "key_errors": [
+        "21 CJK character hallucinations (个小, 小事, 欧, 院, 材, 道, 機)",
+        "Dropped section 4 heading and page number 20",
+        "Escaped \\$ math delimiters and broken LaTeX (\\partial r, \\widehat{h}oˈp)",
+        "English hallucinations (term, ages, Tagedon) and oxr/0_12.png placeholder"
+      ]
+    }
+  }
+}

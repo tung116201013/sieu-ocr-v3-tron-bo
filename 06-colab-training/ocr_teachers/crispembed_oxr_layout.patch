@@ -1,0 +1,22 @@
+diff --git a/examples/cli/main.cpp b/examples/cli/main.cpp
+index 236210c..3382355 100644
+--- a/examples/cli/main.cpp
++++ b/examples/cli/main.cpp
+@@ -873,8 +873,16 @@ static int cli_main(int argc, char ** argv) {
+                     model_arg.c_str());
+             return 1;
+         }
++        if (!oxr_doc_layout_model.empty() &&
++            !crispembed_oxr_document_layout_model(octx, oxr_doc_layout_model.c_str(), n_threads)) {
++            for (auto * d : images) stbi_image_free(d);
++            fprintf(stderr, "error: %s\n", crispembed_oxr_last_error(octx));
++            crispembed_oxr_free(octx);
++            return 1;
++        }
+         const char * json = crispembed_oxr_process_pages(octx, ptrs.data(), ws.data(), hs.data(), cs.data(),
+-                                                         (int)ptrs.size(), nullptr, nullptr, layout.c_str(),
++                                                         (int)ptrs.size(), nullptr, nullptr,
++                                                         layout.empty() ? nullptr : layout.c_str(),
+                                                          oxr_doc_options.empty() ? nullptr : oxr_doc_options.c_str());
+         for (auto * d : images) stbi_image_free(d);
+         int rc = 0;

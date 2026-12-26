@@ -1,0 +1,59 @@
+{
+  "page": "0585",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "PaddleOCR-VL-1.8",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 1,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "Interleaves the girl's speech bubble ('Đề chứng minh...') mid-proof between '\\frac{1}{3},' and 'tức là...' and misreads 'Để' as 'Đề'",
+        "Uses \\(...\\) delimiters and drops trailing period after '6 144' in \\begin{cases}",
+        "All sections, HĐ2, math formulas, and page number 53 are otherwise preserved accurately"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 95,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Girl speech bubble (Để chứng minh dãy số...)",
+        "Page number 53"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic corruption across the entire page (Giài, Vói mòi, só hàng dãu, công bòi, Hò2, dùrçc, Ví dù)",
+        "Omits the girl's speech bubble and page number 53",
+        "Drops thousand-separator spaces in 1536 and 6144"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": 1,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Girl speech bubble (Để chứng minh dãy số...)"
+      ],
+      "key_errors": [
+        "Omits the girl's speech bubble ('Để chứng minh dãy số (u_n) gồm các số khác 0...')",
+        "Misreads 'HĐ2.' as 'H02.'",
+        "Drops trailing period after '6\\,144' in \\begin{cases} and has minor extra spaces before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 68,
+      "latex_errors": 10,
+      "missing_sections": [
+        "Page number 53"
+      ],
+      "key_errors": [
+        "29 hallucinated CJK characters (如, 自, 過, 勅, 谋, 定, 齐, 幅, 更多的, 第三, 不负, 笑声, etc.) and gibberish tokens (encefo, hanging detr, du rong, Taged)",
+        "Drops 'u_1' in line 165, corrupts LaTeX delimiters and HTML &gt; entities, uses Unicode subscripts u₁/uₙ",
+        "Severe Vietnamese garbling and missing page number 53"
+      ]
+    }
+  }
+}

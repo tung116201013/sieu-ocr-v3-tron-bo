@@ -1,0 +1,90 @@
+{
+  "page": "0541",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": [
+        "Replaced 'rađian'/'Rađian' with 'radian'/'Radian' (5 occurrences)",
+        "Misread 'HĐ3.' as 'H03.'"
+      ],
+      "latex_errors": [
+        "Broken inline math delimiters on speech-bubble formulas: 'α \\(^{\\circ} = \\alpha \\cdot \\frac{\\pi}{180}\\) rad.' and 'α \\(rad = \\alpha \\cdot \\left(\\frac{180}{\\pi}\\right)^{\\circ}\\).'",
+        "Uses \\(...\\) inconsistently alongside plain Unicode math (e.g., 'l = Rα', '45°; 150°')"
+      ],
+      "missing_sections": [
+        "Page number '9'",
+        "Table markdown/HTML structure lost (rendered as two space-separated plain text lines)"
+      ],
+      "key_errors": [
+        "Speech-bubble formulas have 'α' outside math delimiter and 'rad' inside math mode",
+        "Conversion table structure flattened to plain text",
+        "rađian -> radian (x5) and HĐ3 -> H03"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": [
+        "Systematic Vietnamese diacritic and 'đ'/'d' corruption throughout: 'Vi dù 3', 'Đôi tù dô', 'só dô', 'Giài', 'Luyèn tâp 3', 'Chú y', 'Dúoi dây', 'bàng tuong úng', 'dâc biêt', 'Đô dài', 'Ho3.', 'Xây dùng', 'dùròng tròn bân kinh', 'quý dào cùa tràm vû trù quóc tê'",
+        "Replaced 'rađian'/'Rađian' with 'radian'/'Radian'",
+        "Misread 'số đo' as 'só sô' in HĐ3b"
+      ],
+      "latex_errors": [
+        "Dropped thin space in '6 400' and '6 800' (rendered '6400', '6800')"
+      ],
+      "missing_sections": [
+        "Both speech-bubble formulas ('α° = α · π/180 rad.' and 'α rad = α · (180/π)°') completely omitted",
+        "Page number '9'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese tone/diacritic loss and đ->d errors on nearly every line",
+        "Both speech-bubble formulas missing",
+        "HĐ3 -> Ho3, 'số đo' -> 'só sô' in HĐ3b"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": [
+        "Replaced 'rađian'/'Rađian' with 'radian'/'Radian' (5 occurrences)",
+        "Misread 'HĐ3.' as 'H03.'"
+      ],
+      "latex_errors": [
+        "Minor extra spaces before punctuation after inline math (e.g., '$45^\\circ$ ;')"
+      ],
+      "missing_sections": [
+        "Speech-bubble formulas omitted as text (replaced by '![image](image_1.png)' and '![image](image_2.png)')",
+        "Page number '9'"
+      ],
+      "key_errors": [
+        "Did not OCR the two speech-bubble formulas (left as image placeholders)",
+        "rađian -> radian (x5) and HĐ3 -> H03"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe text corruption and replacement chars: 'Đ\\(i \\tür \\drag', 'Luyễn t)p 3', 'qu 绒 d 0 o c u a tr m v ù tr u q u o c t e'",
+        "10 CJK hallucinations ('幅', '裁', '六', '广西', '酒', '仪', '绒', etc.)",
+        "English word hallucinations ('leave', 'quarter', 'past', 'beginning')",
+        "Replaced 'rađian'/'Rađian' with 'radian'/'Radian' and 'HĐ3.' with 'H03.'"
+      ],
+      "latex_errors": [
+        "Misread degree symbol as power 0 in part b: '\\left(\\frac{180}{\\pi}\\right)^{0}'",
+        "Escaped dollar signs '\\$' instead of inline math delimiters",
+        "Table fractions flattened to plain text ('π/6', 'π/4', etc.)",
+        "HTML entity '&gt;=' in prose and CJK inside \\text{Đ酒i }"
+      ],
+      "missing_sections": [
+        "Page number '9'",
+        "Multiple sentences rendered unreadable by garbling"
+      ],
+      "key_errors": [
+        "Widespread garbled Vietnamese text with CJK and English token hallucinations",
+        "Broken LaTeX escaping ('\\$'), degree '^\\circ' -> '^{0}'",
+        "Table fractions lost LaTeX formatting"
+      ]
+    }
+  }
+}

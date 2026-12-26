@@ -1,0 +1,63 @@
+{
+  "page": "0558",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 8,
+      "latex_errors": 6,
+      "missing_sections": [
+        "Bảng giá trị cos x (10-column table)",
+        "Page number 26"
+      ],
+      "key_errors": [
+        "Completely omitted the 10-column cos x value table",
+        "tình huống -> tính hướng (2 occurrences)",
+        "người đó -> người đồ / người đô; thở ra -> thờ ra; bảng -> bằng",
+        "Uses \\( ... \\) with un-wrapped inline variables (x, cos x) and \\text{thì } inside math",
+        "Missing page number 26"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 95,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number 26"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption across nearly all words (dô thi, hâm só, dînh, dùrong, rô thi, Hô5)",
+        "Clean LaTeX math and Markdown table structure",
+        "Missing page number 26"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": 4,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "tình huống -> tính hướng (2 occurrences)",
+        "HĐ5. -> H05.",
+        "toạ độ -> tọa độ (minor tone placement difference)",
+        "Uses HTML wrapper divs and HTML table instead of Markdown table; extra spaces before punctuation"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.0,
+      "diacritic_errors": 60,
+      "latex_errors": 15,
+      "missing_sections": [
+        "Page number 26"
+      ],
+      "key_errors": [
+        "20 CJK character hallucinations and English word hallucinations (TWO, Sir, household, traged, ages)",
+        "Broken LaTeX delimiters, mismatched braces, and raw Unicode π inside math",
+        "Severe Vietnamese word corruption throughout",
+        "Missing page number 26"
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "page": "0590",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 9,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "9 Vietnamese diacritic/character errors: 'DO'->'ĐO', 'MẦU'->'MẪU', 'NGŨ'->'NGỮ', 'KIẶNĂNG'->'KĨ NĂNG', 'kí thi'->'kì thi', 'thể nào'->'thế nào', 'trường thầy'->'trường thấy', casing 'Mẫu số LIỆU'",
+        "Flattened 5-column score table into space-separated lines",
+        "Lost italics on 'vietnamnet.vn, ngày 26/07/2021'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 115,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number 58"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic corruption across nearly every word (~115 errors, e.g., 'Đò lóp 10' for 'Ở lớp 10', 'Biêu dièm' for 'Biểu diễn')",
+        "Corrupted table headers ('Diem Toân', 'Diem Vàt li', 'Diem Hoà hòc', 'Tông dièm')",
+        "Missing page number 58"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.8,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Lost italics on 'vietnamnet.vn, ngày 26/07/2021' (all text, diacritics, table structure, numbers, and page 58 are exact)"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.0,
+      "diacritic_errors": 85,
+      "latex_errors": 4,
+      "missing_sections": [
+        "Lesson number '8' in 'Bài 8'",
+        "Page number 58"
+      ],
+      "key_errors": [
+        "23 CJK hallucinated characters (擋, 民, 主, 第, 二, 节, 受, 位, 欧, 酒, 已, 被, 时, 间, 嘛, 擞, 却, 去, 了, etc.)",
+        "Spurious LaTeX fragments injected into prose (\\tfrac{\\det x}{x}, totooperator\\!nghi colspan, li-\\(^{u}\\))",
+        "Dropped lesson number '8' ('# Bài') and page number 58"
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "page": "0565",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 6.0,
+      "diacritic_errors": 1,
+      "latex_errors": 9,
+      "missing_sections": [
+        "Page number 33"
+      ],
+      "key_errors": [
+        "Misreads degree symbol ^\\circ as ^0 across Chú ý a) and Ví dụ 3",
+        "Mathematical and structural error in Ví dụ 3: writes x = 120^0 + k72^0 instead of 12^\\circ + k72^\\circ and nests \\begin{cases} inside the preceding \\begin{cases}",
+        "Uses \\begin{cases} (curly brace) instead of square bracket [ for all 6 disjunction systems",
+        "Writes 'công vào' instead of 'cộng vào' and omits page number 33"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 52,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Robot speech bubble formula (sin u = sin v)",
+        "Page number 33"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic corruption across the entire page (tuân hoàn, vói, phurong trinh, Giài, Ví dù)",
+        "Drops word 'khi' in 'khi và chỉ khi'",
+        "Uses \\begin{cases} instead of square bracket [ and comma instead of semicolon in [-\\frac{\\pi}{2}, \\frac{\\pi}{2}]",
+        "Omits robot speech bubble formula and page number 33"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": 0,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Robot speech bubble formula (sin u = sin v)"
+      ],
+      "key_errors": [
+        "Uses \\begin{cases} (curly brace) instead of square bracket [ in all 6 equation systems",
+        "Omits the robot speech bubble formula (sin u = sin v)",
+        "Minor extra spaces before punctuation around inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.0,
+      "diacritic_errors": 34,
+      "latex_errors": 14,
+      "missing_sections": [
+        "Page number 33"
+      ],
+      "key_errors": [
+        "5 hallucinated CJK characters (验, 缺, 包, 方程) and English tokens (subset, duty)",
+        "Leaked HTML tags (&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;) and broken escaped LaTeX delimiters (k\\inZ, \\alpha^0 + k360^\\circ)",
+        "Duplicates boxed formula and Ví dụ 3 first step; severe Vietnamese garbling; omits page 33"
+      ]
+    }
+  }
+}

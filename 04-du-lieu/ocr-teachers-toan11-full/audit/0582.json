@@ -1,0 +1,60 @@
+{
+  "page": "0582",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 5,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Display formula 'S_n = n(u_1 + u_n) / 2' under Chú ý."
+      ],
+      "key_errors": [
+        "Completely omitted the display formula S_n = n(u_1 + u_n)/2 under Chú ý.",
+        "Misread HĐ3 -> H03, 'vế' -> 'về', 'Ví dụ' -> 'Vi dụ' (x2), and 'n' -> 'N' in section heading",
+        "Plain-text 'd' and '1000' without thin space"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 60,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '50'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic and đ->d corruption throughout",
+        "Misread HĐ3 as Hô3",
+        "Missing page number '50' and thin space in '1000'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.6,
+      "diacritic_errors": 2,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '50'"
+      ],
+      "key_errors": [
+        "Expanded/hallucinated 'HĐ3.' as '## HƯỚNG DẪN'",
+        "Diacritic error: 'Để' -> 'Đề'",
+        "Placed blockquote '>' inside '$$' display math block and omitted page number '50'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 65,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Page number '50'"
+      ],
+      "key_errors": [
+        "Severe text garbling with 25 CJK hallucinations and English intrusions ('disc', 'hypo', 'worked', 'keep')",
+        "Corrupted inline formula 'u_n = u_1 + (n-1)d' in Chú ý sentence",
+        "Broken LaTeX escaping ('\\$'), stray '\\sigma'/'\\hat', and HĐ3 -> H3"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "page": "0575",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.8,
+      "diacritic_errors": 3,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "3 diacritic errors ('nắm' for 'năm' in Luyện tập 1b, 'DẦY SỐ' for 'DÃY SỐ', 'đề ý' for 'để ý' in speech bubble)",
+        "Missing markdown headings, bold, and italic formatting"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 2.5,
+      "diacritic_errors": 135,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Speech bubble 'Hãy để ý đến hiệu hai số hạng liên tiếp của dãy số.'",
+        "Page number '43'"
+      ],
+      "key_errors": [
+        "Dropped superscript '*' in 'm \\in \\mathbb{N}^*' and comma instead of semicolon after '1' in set M",
+        "Missing speech bubble and page number '43'",
+        "Pervasive Vietnamese diacritic corruption (~135 errors, e.g., 'Vià 1.', 'Hô2.', 'hûru hàn', 'dăy só')"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.7,
+      "diacritic_errors": 0,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "Minor set-notation punctuation normalization: '\\dots; m' instead of '\\dots, m'",
+        "Minor extra spaces before periods after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.8,
+      "diacritic_errors": 125,
+      "latex_errors": 8,
+      "missing_sections": [
+        "Page number '43'"
+      ],
+      "key_errors": [
+        "28 CJK characters injected (e.g., '自', '衣', '更多的', '灰', '第三', '勅', '制', '如')",
+        "Broken LaTeX commands ('\\inflecturung', '\\text{táp}', unescaped math blocks)",
+        "English/garbage word hallucinations ('tWOoid', 'phosphorus', 'operator', 'long')",
+        "Dropped 'Đ' in 'H2.' (for 'HĐ2.') and missing page number '43'"
+      ]
+    }
+  }
+}

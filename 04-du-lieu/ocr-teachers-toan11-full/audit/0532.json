@@ -1,0 +1,54 @@
+{
+  "page": "0532.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 10,
+      "latex_errors": 0,
+      "missing_sections": ["GD logo", "Red stamp (BẢN MẪU – Tháng 11 - 2022)"],
+      "key_errors": [
+        "ĐĂNG HÙNG THẮNG -> should be ĐẶNG HÙNG THẮNG",
+        "TRẦN MẠNH CƯƠNG / LÊ VĂN CƯƠNG -> should be CƯỜNG",
+        "PHẠN THANH HỒNG -> should be PHAN",
+        "PHẨM ANH MINH -> should be PHẠM",
+        "KẾT HỒI TRI THÚC VỐI CƯỢC SỐNH -> should be KẾT NỐI TRI THỨC VỚI CUỘC SỐNG",
+        "Hyphens instead of en-dashes in author list"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 35,
+      "latex_errors": 0,
+      "missing_sections": ["KẾT NỐI TRI THỨC VỚI CUỘC SỐNG", "GD logo", "Red stamp (BẢN MẪU – Tháng 11 - 2022)"],
+      "key_errors": [
+        "Conversational English wrapper around OCR output",
+        "Widespread tone/vowel diacritic corruption (TÀP MÔT, KHOAÍ, Tông Chù bién, TRÂN VÂN TÂN, ĐÀNG HÙNG THÀNG, CUÓNG, NGUYEN ĐAT, HÓNG, ĐINH KÉ, PHAM, SÒN, XUÁT BÂN DUC VIET NAM)"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": 3,
+      "latex_errors": 0,
+      "missing_sections": ["GD logo"],
+      "key_errors": [
+        "TRẦN MANH CƯƠNG / LÊ VĂN CƯƠNG -> should be MẠNH CƯỜNG",
+        "KẾT NỐI THỊ TRƯỜNG VỚI CUỘC SỐNG -> misread/hallucinated TRI THỨC as THỊ TRƯỜNG",
+        "Swapped reading order (title before authors) and appended English commentary note"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.0,
+      "diacritic_errors": 38,
+      "latex_errors": 0,
+      "missing_sections": ["KẾT NỐI TRI THỨC VỚI CUỘC SỐNG", "GD logo", "Red stamp (BẢN MẪU – Tháng 11 - 2022)"],
+      "key_errors": [
+        "Corrupted UTF-8/garbled characters (VN TN, HcloNG)",
+        "Severe diacritic errors on almost every word (TÁP MÓT, KHOAI, Tông Chù, TRÁN MÀNH CÜÖNG, DÍNH KÉ, PHÁM, MÍNH, SÒN, XUÁT BÀN GIáo DUC VIÊT NAM)",
+        "Unresolved oxr/*.png image placeholders"
+      ]
+    }
+  }
+}

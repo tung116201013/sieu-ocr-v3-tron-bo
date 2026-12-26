@@ -1,0 +1,85 @@
+{
+  "page": "0551",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.5,
+      "diacritic_errors": [
+        "Công thức hạ bắc -> Công thức hạ bậc",
+        "Vi dụ 4. -> Ví dụ 4."
+      ],
+      "latex_errors": [
+        "Uses inline \\(...\\) delimiters for display equations and lacks \\begin{aligned} alignment (all math expressions themselves are accurate)."
+      ],
+      "missing_sections": [
+        "Page number 19"
+      ],
+      "key_errors": [
+        "2 Vietnamese diacritic typos (bắc -> bậc, Vi -> Ví)",
+        "Missing page number 19"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": [
+        "Luyên tâp 2./3. -> Luyện tập 2./3.",
+        "mây tînh, tînh -> máy tính, tính",
+        "Công thúc hà bâc -> Công thức hạ bậc",
+        "3. Công thúc bién dói tích thành tông -> 3. CÔNG THỨC BIẾN ĐỔI TÍCH THÀNH TỔNG",
+        "Hô3. Xây dùng công thúc bién dói tích thành tông -> HĐ3. Xây dựng công thức biến đổi tích thành tổng",
+        "Tùc các công thúc công, hây tîm -> Từ các công thức cộng, hãy tìm (x2)",
+        "Ví dù 4. Tînh giá trì của các biêu thúc -> Ví dụ 4. Tính giá trị của các biểu thức",
+        "Giài -> Giải"
+      ],
+      "latex_errors": [
+        "Unclosed display math delimiter on line 47 (missing closing $$ after \\sin a \\cos b formula)"
+      ],
+      "missing_sections": [
+        "Page number 19"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic corruption and word corruption (Từ -> Tùc)",
+        "Unclosed $$ delimiter breaking LaTeX rendering",
+        "Missing page number 19"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": [
+        "H03. -> HĐ3. (digit 0 instead of Đ)"
+      ],
+      "latex_errors": [
+        "Swapped term order in product-to-sum formula: \\sin(a + b) + \\sin(a - b) instead of \\sin(a - b) + \\sin(a + b)",
+        "Minor extra spaces before inline punctuation ($ ., $ ,, $ ;)"
+      ],
+      "missing_sections": [],
+      "key_errors": [
+        "Misread 'HĐ3.' as 'H03.'",
+        "Minor term order swap in \\sin a \\cos b formula (mathematically equivalent, differs from textbook)"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe corruption throughout: Luyễn\\(t\\)p 2., máyrminh, tinh, Công曲rùc hā bàn:, CONG THÚC BIÉN DÓI TÍCH THÁNH TÔNG, H3. X裁ing..., TWO CAC CONG真实, T For..., Ví du 4. Tinh geá trị của các bi载uth}^{\\[1\\]}:, Giài, Luyễn táp 3. Không dụng máy skinh, skinh geia tri của cácbi欧thúc:"
+      ],
+      "latex_errors": [
+        "Broken/escaped \\$ and \\\\ inside Vietnamese prose and math",
+        "Spurious footnote superscript ^{\\ [1\\]} in Ví dụ 4",
+        "Duplicate display math blocks at bottom for Luyện tập 3 (repeats A and B, plus B again)",
+        "Splits 'sin' outside math mode on line 161"
+      ],
+      "missing_sections": [
+        "Page number 19"
+      ],
+      "key_errors": [
+        "13 CJK hallucinated characters (会, 被, 曲, 裁, 道, 真, 实, 理, 由, 這, 樣, 载, 欧)",
+        "Watermark hallucination $$\\mathrm{VOI~CUOC~SONG}$$",
+        "Spurious English tokens (TWO CAC CONG, T For) and duplicated equations at bottom",
+        "Missing page number 19"
+      ]
+    }
+  }
+}

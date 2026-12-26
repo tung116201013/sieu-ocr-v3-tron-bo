@@ -1,0 +1,58 @@
+{
+  "page": "0588",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 2,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "Lỗi dấu: 'liên trước nó' (liền trước nó) ở 2.23 và 'cộng bội' (công bội) ở 2.24D",
+        "Tách dãy số ở 2.23 thành chữ thường xen \\(...\\) và dùng dấu '…' Unicode",
+        "Dùng \\(...\\) thay vì $...$"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 45,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Số trang 56"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â hàng loạt trên toàn trang",
+        "Câu 2.23 ghi '1, \\frac{1}{2}, \\frac{1}{4}, \\frac{1}{8}, ...' thiếu dấu $ bao quanh",
+        "Thiếu số trang 56"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.4,
+      "diacritic_errors": 0,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Số trang 56"
+      ],
+      "key_errors": [
+        "Thiếu số trang 56",
+        "Dư khoảng trắng trước dấu chấm sau biểu thức toán (ví dụ '$\\left(\\frac{1}{2}\\right)^n$ .')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 30,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Số trang 56"
+      ],
+      "key_errors": [
+        "Chứa 12 ký tự CJK và văn bản hỏng nặng",
+        "Ảo giác nặng và lặp lại đáp án ở câu 2.24 (\\begin{array} và \\begin{cases} 1 & 0 <= n <= 3)",
+        "Lặp lại các phương án câu 2.26 hai lần và rò rỉ colspan=\"2\"> ở câu 2.25",
+        "Thiếu số trang 56"
+      ]
+    }
+  }
+}

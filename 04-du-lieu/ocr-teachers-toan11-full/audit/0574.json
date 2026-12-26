@@ -1,0 +1,53 @@
+{
+  "page": "0574.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 7,
+      "latex_errors": 2,
+      "missing_sections": ["Lesson title (DÃY SỐ)", "Sidebar note (Số chính phương...)"],
+      "key_errors": [
+        "Missing lesson title 'DÃY SỐ' under Bài 5 and missing sidebar note",
+        "DẪY SỐ -> should be DÃY SỐ (2 occurrences)",
+        "THUẬT NỮ / KIẶNG -> garbled THUẬT NGỮ / KĨ NĂNG",
+        "Thế hiện / trực thuộc tính / nghin người -> Thể hiện / tỉnh / nghìn",
+        "Misread u_1 as u_i and wrote N^* instead of \\mathbb{N}^*"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.2,
+      "diacritic_errors": 170,
+      "latex_errors": 2,
+      "missing_sections": ["Sidebar note (Số chính phương...)", "Page number (42)"],
+      "key_errors": [
+        "Pervasive diacritic corruption (CHUÓNG II, CÂP SÔ CÔNG, THUÀT NGÙ, KÌ NÀNG, ĐÌNH NGHÍA, H01., chinh phurong)",
+        "Changed Vietnamese decimal comma '0,02' to '0.02'",
+        "Misread u_1 as 'u,' and dropped sidebar note & page number 42"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.6,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Period misread as comma in chapter title ('DÃY SỐ, CẤP SỐ CỘNG' instead of 'DÃY SỐ. CẤP SỐ CỘNG')",
+        "Emitted ungrounded ![image](image_1.png) for robot illustration and extra spaces before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.5,
+      "diacritic_errors": 110,
+      "latex_errors": 18,
+      "missing_sections": ["Page number (42)"],
+      "key_errors": [
+        "36 CJK character hallucinations (导, 據, 来说, 真实, 也会, 牢董, 数, 第三, 勅, 从小, 标记)",
+        "Broken LaTeX (\\operatorname{\\text{h}an}, \\sigma, n-^{1}\\hat{u}, \\hat{r}uong) and escaped \\$",
+        "English hallucinations (Rock, deviation, TWO, named, Morphon) and duplicated headings"
+      ]
+    }
+  }
+}

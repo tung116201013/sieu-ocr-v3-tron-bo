@@ -1,0 +1,55 @@
+{
+  "page": "0580",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 3,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "THUẬT NGỮ -> THUẬT NGŨ",
+        "liền trước -> liên trước; Ví dụ 1. -> Vi dụ 1.",
+        "Un-wrapped inline math variables (d, a, a, a, ...) and uses \\( ... \\)"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 85,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Bài 6 header",
+        "Page number 48"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption (~85 word errors: CÂP SÕ CÓNG, THUÁT NGŨ, nhùu hàn, rô hàng)",
+        "Missing 'Bài 6' header and page number 48"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "HĐ1. -> HỖI.",
+        "Extra space before punctuation after inline math (e.g. '$d$ .')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 70,
+      "latex_errors": 10,
+      "missing_sections": [
+        "Page number 48"
+      ],
+      "key_errors": [
+        "24 CJK character hallucinations and HTML/English hallucinations (colspan=\"3\", fourth, Name, ritau)",
+        "Broken LaTeX braces and unclosed math delimiters on lines 190-192",
+        "Missing page number 48"
+      ]
+    }
+  }
+}

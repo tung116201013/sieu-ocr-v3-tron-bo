@@ -92,7 +92,9 @@ def run_inference(port: int, img_path: Path, prompt: str, max_tokens: int) -> st
     r = requests.post(url, json=payload, timeout=600)
     r.raise_for_status()
     data = r.json()
-    return data["choices"][0]["message"]["content"]
+    content = data["choices"][0]["message"]["content"] or ""
+    content = re.sub(r"^\s*<think>\s*</think>\s*", "", content)
+    return content
 
 
 def main():
@@ -103,7 +105,8 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--ctx", type=int, default=4096)
     ap.add_argument("--max-tokens", type=int, default=2048)
-    ap.add_argument("--prompt", default="grounding")
+    ap.add_argument("--image-max-tokens", type=int, default=1024)
+    ap.add_argument("--prompt", default="")
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
@@ -128,8 +131,10 @@ def main():
         "--mmproj", MMPROJ_GGUF,
         "-c", str(args.ctx),
         "-t", str(args.threads),
+        "--image-max-tokens", str(args.image_max_tokens),
         "--reasoning", "off",
         "--reasoning-budget", "0",
+        "--reasoning-format", "none",
         "--host", "127.0.0.1",
         "--port", str(args.port),
     ]

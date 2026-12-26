@@ -1,0 +1,56 @@
+{
+  "page": "0586",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.0,
+      "diacritic_errors": 9,
+      "latex_errors": 3,
+      "missing_sections": [],
+      "key_errors": [
+        "9 Vietnamese diacritic/word errors: nuôi cây (cấy), Đề tính (Để), phân a (phần), phân cả hai về (nhân cả hai vế), từng về (từng vế), nhân được (nhận), gián ước (giản)",
+        "Uses \\(...\\) delimiters and leaves 'n' in heading and '2, 6, 18, ...' outside math mode",
+        "All equations and page number 54 are preserved accurately"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 96,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Page number 54"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic and word corruption across the entire page (Do dô, Luyên tâp, Hô3., Tù dô sau ry for Từ đó suy ra, Ví dù, Giài)",
+        "Drops thousand-separator spaces in 1572864 and 3019",
+        "Omits page number 54"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 1,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "1 diacritic error: 'Đề tính' instead of 'Để tính' in HĐ3",
+        "Minor extra spaces before punctuation around inline math and leaves '2, 6, 18, ...' in plain text"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 78,
+      "latex_errors": 15,
+      "missing_sections": [
+        "u_1 = 240 và công bội q = 1,05 in Ví dụ 5 (replaced with hallucinated 10%)",
+        "Page number 54"
+      ],
+      "key_errors": [
+        "23 hallucinated CJK characters (门, 裁, 尤, 欧, 马, 帕, 我动, 板动, etc.) and English hallucinations (oster, term, break, pseudo Costan, right name, board)",
+        "Hallucinates \\frac{d}{dt} in HĐ3 a) and replaces 'u_1 = 240 và công bội q = 1,05' with '+ 10%, 10%, 10%, 10%'",
+        "Leaked HTML tags (</td><td>c</td><td>n</td></tr></table>), \\underline noise in Ví dụ 6, and missing page 54"
+      ]
+    }
+  }
+}

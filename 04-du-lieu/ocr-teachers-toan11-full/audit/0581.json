@@ -1,0 +1,57 @@
+{
+  "page": "0581",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.2,
+      "diacritic_errors": 4,
+      "latex_errors": 4,
+      "missing_sections": [
+        "Robot speech bubble ('Để chứng minh (u_n) là một cấp số cộng, hãy chứng minh hiệu hai số hạng liên tiếp u_n - u_{n-1} không đổi.')"
+      ],
+      "key_errors": [
+        "Completely omitted the robot speech bubble text",
+        "4 diacritic errors ('Vi dụ' x3, 'QUẢT')",
+        "Plain-text 'd' and 'd = 5'/'d = -5' left outside math delimiters"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.8,
+      "diacritic_errors": 55,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Robot speech bubble ('Để chứng minh (u_n) là một cấp số cộng...')",
+        "Page number '49'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic and đ->d corruption ('Vi dù', 'cáp só công', 'dùrçc', 'Hò2.')",
+        "Omitted the robot speech bubble and page number '49'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.6,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Misread 'HĐ2.' as 'H02.'",
+        "Minor extra whitespace before punctuation after inline math (e.g., '$u_n = 5n - 1$ .')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 65,
+      "latex_errors": 14,
+      "missing_sections": [
+        "Page number '49'"
+      ],
+      "key_errors": [
+        "Severe text garbling with 37 CJK hallucinations and English/HTML token intrusions ('colspan', 'Tells', 'NumerMPs')",
+        "Duplicated equation in Ví dụ 2 Giải (once inline with '\\$', once in '$$')",
+        "Broken LaTeX escaping ('\\$') and HĐ2 -> H02"
+      ]
+    }
+  }
+}

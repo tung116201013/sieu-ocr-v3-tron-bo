@@ -1,0 +1,54 @@
+{
+  "page": "0553.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.2,
+      "diacritic_errors": 4,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "điện tích -> should be diện tích (2 occurrences in 1.12)",
+        "lệ độ -> should be li độ (1.13)",
+        "biến độ -> should be biên độ (1.13)",
+        "BÀITẬP (missing space)",
+        "Put Vietnamese word 'có' inside LaTeX math mode (\\(ABC\\ c\\ o\\)",
+        "Missing opening '\\(' delimiter on x_2(t) equation"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 115,
+      "latex_errors": 3,
+      "missing_sections": ["Page number (21)"],
+      "key_errors": [
+        "Pervasive diacritic corruption (BÀI TÂP, Sù dung, luòng giác, biét, Chúng minh dàng thúc, diên tich, Vát li, phuòng trình)",
+        "\\overline{B} and \\overline{C} instead of \\widehat{B} and \\widehat{C} (1.12)",
+        "Hallucinated '\\cdot \\text{công}' at end of formula in 1.12a"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.6,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (21)"],
+      "key_errors": [
+        "Missing page number 21",
+        "Extra spaces before punctuation after inline LaTeX expressions"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 80,
+      "latex_errors": 12,
+      "missing_sections": ["BÀI TẬP heading", "Page number (21)"],
+      "key_errors": [
+        "25 CJK character hallucinations (欧, 人生, 差复杂品, 房间里, 动量, 吮)",
+        "English word hallucinations (long enough to, subset, leave, ages)",
+        "Escaped \\$ math delimiters, HTML entities (&lt;), and broken LaTeX (\\dinh, congth}uc)"
+      ]
+    }
+  }
+}

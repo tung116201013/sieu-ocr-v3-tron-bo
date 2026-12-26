@@ -1,0 +1,60 @@
+{
+  "page": "0559",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 3,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Page number 27"
+      ],
+      "key_errors": [
+        "đối xứng -> đổi xứng",
+        "biên độ -> biến độ (2 occurrences)",
+        "Uses \\( ... \\) and leaves t, A un-wrapped in Vận dụng 2",
+        "Missing page number 27"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 85,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Page number 27"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption (t trong tù, cô thì, hâm só, knoàng, Hìh, ãm, Vát li)",
+        "Dropped brackets on [-3π/2; π/2] (3 occurrences) and replaced ; with , in intervals",
+        "Dropped word 'một' in 'Giả sử một vật'",
+        "Missing page number 27"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.8,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Near-perfect transcription with 0 diacritic/LaTeX errors and page 27 included",
+        "Uses HTML div wrapper for summary box and adds extra space before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 75,
+      "latex_errors": 14,
+      "missing_sections": [
+        "Ví dụ 5 Giải part b) replaced by hallucinated math",
+        "Page number 27"
+      ],
+      "key_errors": [
+        "33 CJK character hallucinations and English/nonsense substitutions (super, various, language, Sir, times, begin, TWO, triple)",
+        "Hallucinated wrong math in Ví dụ 5b (\\xi [10], \\overline{x}=3π/2, y=-π/2) and Vận dụng 2 (1 instead of A)",
+        "Missing page number 27"
+      ]
+    }
+  }
+}

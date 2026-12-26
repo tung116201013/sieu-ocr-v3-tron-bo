@@ -1,0 +1,65 @@
+{
+  "page": "0569",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 2,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Bong bóng lời nhắc cot u = cot v",
+        "Số trang 37"
+      ],
+      "key_errors": [
+        "HĐ5 -> H05, Vi dụ 8 (thiếu dấu sắc)",
+        "Dùng \\alpha^0 và 180^0 thay vì ^\\circ trong Chú ý",
+        "Thiếu bong bóng lời nhắc 'cot u = cot v' và số trang 37",
+        "Để nhiều công thức ở dạng văn bản thường/Unicode (cot x = m, y = -1, α ∈ (0; π))"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 30,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Hình 1.25. Đường thẳng y = -1 và đồ thị hàm số y = cot x",
+        "Bong bóng lời nhắc cot u = cot v",
+        "Số trang 37"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â có hệ thống ('HĐ5' -> 'Hô5.', 'côtang' -> 'còtang', 'đường thẳng' -> 'dùròng thàng')",
+        "Dùng \\alpha^0 thay vì \\alpha^\\circ (2 lần trong Chú ý)",
+        "Thiếu chú thích Hình 1.25, bong bóng lời nhắc và số trang 37"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.8,
+      "diacritic_errors": 4,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "HĐ5 -> H05 và 'hàm côtang' -> 'hàm cotang'",
+        "Thỏa mãn (quy tắc dấu thanh mới) thay cho 'thoả mãn' (2 lần)",
+        "Bong bóng lời nhắc xuất thành Unicode blockquote thay vì LaTeX",
+        "Lặp chú thích Hình 1.25 ở cả HTML comment và dòng in đậm (dư khoảng trắng trước **)"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 30,
+      "latex_errors": 9,
+      "missing_sections": [
+        "Số trang 37"
+      ],
+      "key_errors": [
+        "Chứa 20 ký tự CJK và từ tiếng Anh rác ('though', 'subset')",
+        "Đặt nhầm và lặp lại 2 lần công thức bong bóng 'cot u = cot v' vào giữa Luyện tập 5a và 5b",
+        "Lặp lại ý b) của Luyện tập 5 hai lần",
+        "Escape \\$ và dùng \\alpha^0 thay vì \\alpha^\\circ",
+        "Thiếu số trang 37"
+      ]
+    }
+  }
+}

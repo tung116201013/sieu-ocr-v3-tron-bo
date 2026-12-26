@@ -1,0 +1,63 @@
+{
+  "page": "0566",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 5,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Equation \\cos x = -\\frac{1}{2} in HĐ3 heading",
+        "Hình 1.22a caption",
+        "Page number 34"
+      ],
+      "key_errors": [
+        "Drops \\cos x = -\\frac{1}{2} from HĐ3 heading",
+        "5 Vietnamese errors: Giai (Giải), khấu pháo x2 (khẩu pháo), trong trường (trọng trường), Vây (Vậy)",
+        "Omits Hình 1.22a caption and page number 34",
+        "Uses \\(...\\) delimiters and leaves Ox, g, 45° outside math mode"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 62,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Hình 1.22a caption",
+        "Page number 34"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic corruption across the entire page (Vi à 4, tì trí, trong truòng, Hô3, nùra khòàng)",
+        "Wrong interval separator (comma instead of semicolon in [-\\pi, \\pi))",
+        "Omits Hình 1.22a caption and page number 34"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": 1,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "Misreads 'HĐ3.' as 'HỖ3.'",
+        "Wraps Hình 1.22a and Hình 1.23 captions inside HTML comments rather than visible text",
+        "Minor extra spaces before punctuation around inline math and leaves Ox in plain text"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 48,
+      "latex_errors": 14,
+      "missing_sections": [
+        "Hình 1.22a caption",
+        "Page number 34"
+      ],
+      "key_errors": [
+        "17 hallucinated CJK characters (敬, 构成, 绌, 导, 庶, 忙, 方程, 约翰, 擋, etc.), replacement chars (), and English hallucinations (society, inf, cillin, over, Sir)",
+        "Catastrophic repeated brace noise in Giải line 1 and leaked HTML colspan='2'&gt; in line 110",
+        "Broken escaped LaTeX delimiters, missing \\mathbb in k\\in Z, and missing Hình 1.22a and page 34"
+      ]
+    }
+  }
+}

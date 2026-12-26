@@ -1,0 +1,64 @@
+{
+  "page": "0536",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 5.0,
+      "diacritic_errors": 3,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Heading 'CHƯƠNG II. DÃY SỐ. CẤP SỐ CỘNG VÀ CẤP SỐ NHÂN'",
+        "Item 'Bài tập cuối chương I' (40)",
+        "Item 'Bài tập cuối chương II' (56)",
+        "Heading 'CHƯƠNG III. CÁC SỐ ĐẶC TRƯNG ĐO XU THẾ TRUNG TÂM CỦA MẪU SỐ LIỆU GHÉP NHÓM'"
+      ],
+      "key_errors": [
+        "Scrambled 2-column reading order (places CHƯƠNG IV heading before Bài 1, then lists Bài 1–9 before Bài 10–14)",
+        "Drops CHƯƠNG II and CHƯƠNG III headings completely",
+        "Drops 'Bài tập cuối chương I' (40) and 'Bài tập cuối chương II' (56)",
+        "3 diacritic errors ('TRAI NGHIỆM' for 'TRẢI NGHIỆM', 'Lực càng' for 'Lực căng', 'Bảng trả cứu' for 'Bảng tra cứu')"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 1.5,
+      "diacritic_errors": 140,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number '4'"
+      ],
+      "key_errors": [
+        "Hallucinated fake table header '| Baí | Dà |' in every chapter table and stripped 'Bài' / 'Bài tập cuối chương' prefixes",
+        "Interleaved 2-column reading order (Chương I -> IV -> II -> V -> III)",
+        "Pervasive Vietnamese diacritic corruption and word truncation (e.g., 'MŨC LŨC', 'CHUŨNG', 'cùa nùc' for 'của nước')",
+        "Missing page number '4'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": 2,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "2 diacritic/punctuation errors ('DẤY SỐ,' instead of 'DÃY SỐ.', 'GHEP NHÓM' instead of 'GHÉP NHÓM')",
+        "Merges the separate 'Bảng tra cứu/giải thích thuật ngữ' box into the 'HOẠT ĐỘNG THỰC HÀNH TRẢI NGHIỆM' card",
+        "Interleaved row-by-row 2-column HTML layout with inline CSS"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 160,
+      "latex_errors": 15,
+      "missing_sections": [
+        "Page number '4'"
+      ],
+      "key_errors": [
+        "30 CJK characters injected (e.g., '他的', '以为', '胸', '纽', '上下', '說')",
+        "Severe duplication of TOC entries outside and inside HTML tables",
+        "Broken HTML/LaTeX mixing ('locr&gt;&lt;/td&gt;', 'ngoperator', 'apagesm according')",
+        "Missing page number '4'"
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "page": "0591",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 3,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "3 diacritic errors: 'HỒ1.'->'HĐ1.', 'bằng thống kê'->'bảng thống kê', 'phân bổ'->'phân bố'",
+        "Math notation error: '[a; b]' (closed) instead of '[a; b)' (half-open) in definition box",
+        "Flattened all 3 tables into plain spaces; lost italics on 'tình huống mở đầu' and citation"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 135,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Page number 59"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic corruption (~135 errors) plus ~25 broken '}{' brace artifacts inside words ('dù li}{u', 'tông di}{em', 'bi}{u di}{n')",
+        "Two interval bracket errors: Table 1 '[29; 30)' (instead of '[29; 30]') and definition '[a; b]' (instead of '[a; b)')",
+        "Missing page number 59"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.8,
+      "diacritic_errors": 5,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "5 Vietnamese diacritic/word errors: 'GHEP'->'GHÉP', 'HỖ1.'->'HĐ1.', 'có thể'->'có dễ', 'kết quả thì'->'kết quả thi', 'Nếu các nhóm'->'Nêu các nhóm'",
+        "Lost italics on 'tình huống mở đầu', variables a/b, and source citation (HTML tables, intervals, numbers, and page 59 are exact)"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 140,
+      "latex_errors": 6,
+      "missing_sections": [
+        "Page number 59"
+      ],
+      "key_errors": [
+        "31 CJK hallucinated characters (舥, 已, 有, 冲, 突, 了, 我, 的, 理, 去, 尔, 定, 說, 完, 全, 嘛, 多, 欧, 一, 生, 广, 西, 似, 重, 不, etc.)",
+        "Severe LaTeX/prose corruption (\\dfrac{du\\alpha^{'}c}{ghép}, Ssup理去了h, Sốwidehatviên, broken \\u2013 escapes)",
+        "Missing page number 59"
+      ]
+    }
+  }
+}

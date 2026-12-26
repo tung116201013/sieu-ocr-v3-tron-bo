@@ -1,0 +1,83 @@
+{
+  "page": "0544",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 4.5,
+      "diacritic_errors": [
+        "Góc phân tư (expected: Góc phần tư)",
+        "Giai (expected: Giải)"
+      ],
+      "latex_errors": [
+        "Uses \\(...\\) delimiters instead of $...$ / $$...$$",
+        "Drops \\sqrt{3} and 'Không xác định' in tan α row of Table 2",
+        "Drops \\frac{1}{\\sqrt{3}} in cot α row of Table 2"
+      ],
+      "missing_sections": [
+        "Hình 1.10 caption",
+        "Page number 12"
+      ],
+      "key_errors": [
+        "Table 1 (sign table) is flattened and corrupted with labels from Hình 1.10 (A' O α A x, III K IV, B' M) and wrong signs (+ + + in cos α, tan α, cot α)",
+        "Table 2 loses HTML/Markdown table structure and omits 3 cell values",
+        "Misplaces 'Hình 1.11' caption inside Luyện tập 4"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": [
+        "Systematic diacritic corruption across the entire page: Đãu (Dấu), lurong (lượng), mót (một), phù thuóc (phụ thuộc), vì trí (vị trí), diem bièu diën (điểm biểu diễn), trén dùong (trên đường), phân tú (phần tư), Vi à 5 (Ví dụ 5), só dò bàng (số đo bằng), dînh (định), dã (đã), Giái (Giải), dùcng (được), Hính (Hình), Luyên tâp (Luyện tập), dàc biêt (đặc biệt)"
+      ],
+      "latex_errors": [
+        "Trailing colon instead of period after -\\frac{\\pi}{3} in Ví dụ 5",
+        "Uses plain Unicode α instead of LaTeX \\alpha in tables"
+      ],
+      "missing_sections": [
+        "Hình 1.10 caption",
+        "Page number 12"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic and spelling failures on almost every word",
+        "Table 1 header shifts columns (6 headers for 5 data columns)",
+        "Table 2 misses rowspan on 'Góc α', shifting degree row left by one column and omitting trailing pipe on last row"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": [],
+      "latex_errors": [
+        "Extra space before punctuation in math (-\\frac{\\pi}{3} . and \\frac{5\\pi}{6} .)",
+        "Uses plain Unicode α and degrees inside HTML tables instead of math mode"
+      ],
+      "missing_sections": [
+        "Page number 12"
+      ],
+      "key_errors": [
+        "Table 1 HTML structure bug: uses two rowspan='2' header cells alongside 4 quadrant headers (6 columns) while row 2 has 5 <td> cells, causing column misalignment",
+        "Hallucinates an extra empty image placeholder (image_3.png) at bottom of page",
+        "Missing page number 12"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.0,
+      "diacritic_errors": [
+        "Severe diacritic corruption throughout: Dáu (Dấu), giac (giác), phuthu (phụ thuộc), bièudiên (biểu diễn), Giài (Giải), Luyễn (Luyện), tinh (tính), xácđinh (xác định)"
+      ],
+      "latex_errors": [
+        "Broken/double-escaped LaTeX delimiters (\\$-\\\\frac{\\\\pi}{3}\\$, Luyễn\\(t\\)p 4)",
+        "Uses Unicode π inside \\frac{π}{6} in Table 2",
+        "Catastrophic escaped/HTML corruption in Giải a) line"
+      ],
+      "missing_sections": [
+        "Page number 12"
+      ],
+      "key_errors": [
+        "28 hallucinated CJK characters (既, 以为, 会, 軍, 徐, 于, 是, 窜, 元素, 干, 预, etc.) embedded inside Vietnamese words",
+        "Severe garbling and word concatenation across all prose paragraphs",
+        "Corrupted Giải a) sentence with LaTeX/HTML mojibake"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "page": "0584",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.5,
+      "diacritic_errors": 5,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "5 Vietnamese diacritic errors: THUẬT NGŨ (NGỮ), KẢ NĂNG (KĨ NĂNG), chuyển gia (chuyên gia), Vi dụ 1 (Ví), Vi dụ 2 (Ví)",
+        "Places robot speech bubble (Hãy xét tỉ số u_n/u_{n-1}) before HĐ1 instead of after HĐ1 b)",
+        "Uses \\(...\\) delimiters and leaves 'a, a, a, ...' in plain text"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 88,
+      "latex_errors": 4,
+      "missing_sections": [
+        "Robot speech bubble (Hãy xét tỉ số u_n / u_{n-1})",
+        "Page number 52"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic corruption across the entire page (CÂP SÕ NHÂN, THUÀT NGŨ, tièu dông for triệu đồng, ĐÌNH NGHÌA, HÒI. for HĐ1., Cúhng minh, Giài)",
+        "Leaves n, q, and 'a, a, a, ...' outside math mode",
+        "Omits robot speech bubble and page number 52"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 2,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "Reads 'HĐ1.' as 'HD1.' and writes 'kề từ' instead of 'kể từ'",
+        "Minor extra spaces before punctuation around inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 72,
+      "latex_errors": 12,
+      "missing_sections": [
+        "Page number 52"
+      ],
+      "key_errors": [
+        "24 hallucinated CJK characters (定, 但仍, 劳动, 线路, 說, 的东西, 第二, 术分布, 谋, 自, etc.) and English hallucinations (tripleu, hydroc, ergo whole)",
+        "Broken LaTeX delimiters and \\begin{array} leaking into prose in Ví dụ 1",
+        "Severe garbling across the entire page and missing page number 52"
+      ]
+    }
+  }
+}

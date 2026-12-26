@@ -1,0 +1,83 @@
+{
+  "page": "0543",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": [
+        "Misread 'HĐ4.' as 'H04.'",
+        "Misread 'tuỳ ý' as 'tuy ý' (dropped tone mark)"
+      ],
+      "latex_errors": [
+        "Added spurious period before '(H.1.9b).' ('\\alpha. (H.1.9b).')",
+        "Mixes plain text 'sin \\alpha', 'cos \\alpha', 'cot \\alpha' with LaTeX '\\(\\cos\\alpha\\)'"
+      ],
+      "missing_sections": [
+        "Caption 'Hình 1.9b'",
+        "Page number '11'"
+      ],
+      "key_errors": [
+        "Emits stray diagram labels ('M(x; y)', 'A', 'B', 'A'', 'C', 'D', 'B'') including hallucinated 'C' and 'D'",
+        "HĐ4 -> H04, tuỳ ý -> tuy ý",
+        "Missing 'Hình 1.9b' and page number '11'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": [
+        "Pervasive Vietnamese diacritic and 'đ'/'d' corruption: 'Luyên tâp 4', 'dùròng tròn luròng giác', 'H04.', 'Nhác lai khái niem', 'tuy ÿ', 'dùròc goi là còsin', 'còtang', 'Chú y', 'Tùr dình nghã' (định nghĩa)"
+      ],
+      "latex_errors": [
+        "Changed semicolons to commas in '-1 \\leq \\sin \\alpha \\leq 1, -1 \\leq \\cos \\alpha \\leq 1,'",
+        "Plain text 'sin \\alpha', 'cos \\alpha', 'tan \\alpha', 'cot \\alpha' in prose"
+      ],
+      "missing_sections": [
+        "Page number '11'"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic and đ->d corruption across the entire page",
+        "HĐ4 -> H04",
+        "Semicolons changed to commas in inequality chain"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.2,
+      "diacritic_errors": [
+        "Misread 'HĐ4.' as 'HD4.' (dropped crossbar on 'Đ')"
+      ],
+      "latex_errors": [
+        "Minor extra spaces before punctuation after inline math (e.g., '$\\sin \\alpha$ ,')"
+      ],
+      "missing_sections": [
+        "Page number '11'"
+      ],
+      "key_errors": [
+        "HĐ4 -> HD4",
+        "Missing page number '11'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe text corruption: 'Luyễn term 4', 'đã hHC ồ lóp 10', 'củaheoc', 'Ta cóATS mô rông', 'crosin', 'Tungtild o y', 'xácaginevíi mòi guàtrì'",
+        "21 CJK hallucinations ('干预', '是很', '以为', '戏', '幅', '定', '什么')"
+      ],
+      "latex_errors": [
+        "Wrong case '\\cos\\alpha = X.' instead of 'x'",
+        "Dropped degree symbol on '0' in '(0 \\leq \\alpha \\leq 180^{\\circ})'",
+        "Escaped '\\$' delimiters, HTML '&gt;' before 'Ti sô', and LaTeX backslash explosion on 'giá trị lượng giác của α'"
+      ],
+      "missing_sections": [
+        "Page number '11'",
+        "Lines severely garbled/unreadable"
+      ],
+      "key_errors": [
+        "Widespread garbling with 21 CJK hallucinations and LaTeX token explosion",
+        "cos α = X (uppercase X), 0 instead of 0°",
+        "HĐ4 -> H4"
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "page": "0570",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 4.0,
+      "diacritic_errors": 24,
+      "latex_errors": 4,
+      "missing_sections": [],
+      "key_errors": [
+        "10x 'phim' -> 'phím', 8x 'radian' -> 'rađian', 4x 'ăn' -> 'ấn', 'Đề' -> 'Để', 'Vi dụ 9.' -> 'Ví dụ 9.'",
+        "7x 'SỬT' instead of 'SHIFT', 1 CJK char '三' instead of '[=]', '⋯' instead of '[° ' \"]'",
+        "Wrong number in Table 2: '35.6187286907' instead of '0.6187286907'",
+        "Flattened both 4-column tables into plain unaligned lines and dropped '[.]' keycap"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 120,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Page number 38"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic corruption across nearly every word (~120 errors) plus 8x 'radian' -> 'rađian'",
+        "7x 'SIFT' instead of 'SHIFT', '≡' used for both '[=]' and '[° ' \"]', dropped '[.]' keycap",
+        "Interval (-π/2, π/2) uses comma instead of semicolon; no LaTeX math formatting",
+        "Missing page number 38"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": 8,
+      "latex_errors": 4,
+      "missing_sections": [
+        "Page number 38"
+      ],
+      "key_errors": [
+        "8x 'radian' instead of 'rađian' (all other Vietnamese diacritics are accurate)",
+        "Decimal keycap '[.]' misread as '→'; DMS keycap '[° ' \"]' misread as '---'",
+        "Table 1 header 'a' normalized to '\\alpha'; extra spaces before inline punctuation",
+        "Missing page number 38"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 95,
+      "latex_errors": 8,
+      "missing_sections": [
+        "Keycap sequence in Table 1 (Bấm phím cell)",
+        "Page number 38"
+      ],
+      "key_errors": [
+        "32 CJK hallucinated characters (努, 力, 六, 大, 不, 成, 敬, 苗, 我, 進, 凛, etc.)",
+        "English gibberish ('projectm works', 'assignedrp', 'What power is the most powerful', 'SIRE dụng')",
+        "Broken HTML table fragments injected into prose and Table 1 missing key sequence (shifted columns)",
+        "Broken LaTeX escaping (\\$, \\\\), HTML entities (&lt;, &gt;, &amp;), missing page number 38"
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "page": "0583",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.0,
+      "diacritic_errors": 17,
+      "latex_errors": 6,
+      "missing_sections": [],
+      "key_errors": [
+        "17 diacritic errors ('dây' for 'dãy' x5, 'nhân' for 'nhấn' x4, 'cảm' for 'cầm' x3, 'phim' for 'phím' x2, 'hiện', 'liên', 'it')",
+        "Misread '\\Sigma' as '\\sum' (2 occurrences)",
+        "Duplicated 'SHIFT -> x' instead of '[SHIFT] [x^□]' and misread '=' keycap as '\\boxed{1}'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.8,
+      "diacritic_errors": 65,
+      "latex_errors": 3,
+      "missing_sections": [
+        "Page number '51'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic and đ->d corruption ('tiêu' for 'triệu' x3, duplicated 'hàng hàng' in 2.11)",
+        "Corrupted calculator keycaps ('[SHF]', '[☐]', omitted x^□ key)",
+        "Missing page number '51'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.2,
+      "diacritic_errors": 0,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '51'"
+      ],
+      "key_errors": [
+        "Misread calculator keycap '[x^□]' as '\\boxed{\\Sigma}'",
+        "Omitted page number '51'",
+        "Minor extra whitespace before punctuation after inline math (e.g., '$(u_n)$ .')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 70,
+      "latex_errors": 15,
+      "missing_sections": [
+        "Page number '51'"
+      ],
+      "key_errors": [
+        "Severe text garbling with 35 CJK hallucinations and English intrusions ('varsity', 'natural economy', 'tripleu')",
+        "Hallucinated '\\begin{array}{c}1\\%\\\\3\\%\\end{array}' in 2.8 and duplicated 2.8b, 2.9a/c/d",
+        "Broken LaTeX escaping ('\\$') and missing page number '51'"
+      ]
+    }
+  }
+}

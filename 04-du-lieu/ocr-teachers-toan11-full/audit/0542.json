@@ -1,0 +1,93 @@
+{
+  "page": "0542",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": [
+        "Lowercased 'Vận dụng 1.' to 'vận dụng 1.'",
+        "Misread 'HĐ4.' as 'H04.'",
+        "Replaced 'rađian' with 'radian'"
+      ],
+      "latex_errors": [
+        "Misread 'sđ' as 's\\bar{d}' (3 occurrences)",
+        "Dropped thin spaces in '6 800', '5 340,708', '5 341' (rendered '6800', '5340,708', '5341')",
+        "Plain text 'Oxy', 'A(1; 0)', 'Ox' instead of math delimiters"
+      ],
+      "missing_sections": [
+        "Page number '10'"
+      ],
+      "key_errors": [
+        "Extracts scattered figure axis/vertex labels ('M', 'A'', 'H', 'O', 'A x', 'B'', 'N') as stray text lines",
+        "sđ -> s\\bar{d}, HĐ4 -> H04, rađian -> radian",
+        "Lowercased 'vận dụng 1.'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.0,
+      "diacritic_errors": [
+        "Pervasive Vietnamese diacritic and letter corruption throughout: 'dùcòg' / 'dùcòng' (được/đường), 'tràm màt dàt', 'vàn tóc kòng dôi', 'dòan dùcòng tâng' (đoạn đường thẳng), 'GIÁ TRÌ LUÒNG GIÁC', 'Hò4.', 'chiêu ngùrc', 'bièu diêm', 'làn lùròt'",
+        "Replaced 'rađian' with 'radian'",
+        "Duplicated 'dùcòng dùcòng' in BOTH sentences of Ví dụ 5 Giải (original only duplicates 'đường đường' in the first)"
+      ],
+      "latex_errors": [
+        "Misread 'sđ' as 's\\vec{O}' (3 occurrences)",
+        "Dropped thin spaces in '6800', '5340,708', '5341'"
+      ],
+      "missing_sections": [
+        "Captions 'Hình 1.7' and 'Hình 1.8'",
+        "Page number '10'"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic/character corruption across the entire page",
+        "sđ -> s\\vec{O}, HĐ4 -> Hò4",
+        "Missing figure captions and page number"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": [
+        "Misread 'HĐ4.' as 'HỌ4.'",
+        "Replaced 'rađian' with 'radian'",
+        "Normalized 'toạ độ' to 'tọa độ' (2 occurrences)",
+        "Normalized printed typo 'đường đường tròn' in Ví dụ 5 to 'đường tròn'"
+      ],
+      "latex_errors": [
+        "Misread 'sđ' as '\\widehat{s}' (3 occurrences, dropping 'đ')",
+        "Dropped thin space in '6800' (kept thin space in '5\\,340,708' and '5\\,341')"
+      ],
+      "missing_sections": [
+        "Captions 'Hình 1.7' and 'Hình 1.8' omitted (only '![image](image_2.png)' and '![image](image_3.png)' emitted)"
+      ],
+      "key_errors": [
+        "sđ -> \\widehat{s} (3 occurrences)",
+        "HĐ4 -> HỌ4, rađian -> radian",
+        "Omitted figure captions 'Hình 1.7' and 'Hình 1.8'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe text corruption: 'Vănages 1.', 'mạtuchioto đô', 'ch\\(en\\)\\(đ\\)ong', 'Viens 5.', 'Sôdoso'",
+        "40 CJK hallucinations ('説', '胸', '运动', '是很', '展', '弚', '歐', '各类', '庂', '綁', '以为', '定')",
+        "HTML/LaTeX token leaks ('colspan', 'pick', 'beginning')"
+      ],
+      "latex_errors": [
+        "Misread 'l =' as 'I =' in the ISS distance formula and duplicated the entire formula (once inline, once display)",
+        "Misread 'sđ' as 's_{t}^{\\prime}' (twice) and 'sdet' (once)",
+        "Broken inline escaping '\\$' and stray LaTeX fragments ('\\(D_{r}\\)', '\\(x_{n}\\)', 'lần{l}r}_{0}t')"
+      ],
+      "missing_sections": [
+        "Page number '10'",
+        "Many sentences rendered unintelligible"
+      ],
+      "key_errors": [
+        "Massive garbling with 40 CJK hallucinations and broken LaTeX",
+        "l -> I in ISS formula + duplicated equation",
+        "sđ -> s'_t / sdet, HĐ4 -> H04"
+      ]
+    }
+  }
+}

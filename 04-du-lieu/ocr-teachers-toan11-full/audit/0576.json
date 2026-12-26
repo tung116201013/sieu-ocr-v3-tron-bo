@@ -1,0 +1,63 @@
+{
+  "page": "0576",
+  "gold_verified": true,
+  "gold_fixes_applied": [
+    "Ví dụ 5: fixed 'xác định bởi hệ thức truy hồi:' -> 'xác định bằng hệ thức truy hồi:' after re-checking 0576.png"
+  ],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.8,
+      "diacritic_errors": 1,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Speech bubble 'Hệ thức truy hồi là hệ thức biểu thị số hạng thứ n của dãy số qua số hạng (hay vài số hạng) đứng trước nó.'"
+      ],
+      "key_errors": [
+        "Critical math exponent error in Ví dụ 3b: '(-1)^1' instead of '(-1)^{100}'",
+        "Inserted robot speech bubble text inside Ví dụ 3b between bullet b) and its solution line",
+        "Broken 2-line brace syntax '\\left\\{ ... \\right.' instead of '\\begin{cases}' in Luyện tập 2b",
+        "Missing second speech bubble and 1 diacritic error ('bắt kì' for 'bất kì')"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.0,
+      "diacritic_errors": 110,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Speech bubble 'Số nguyên tố là số tự nhiên lớn hơn 1...'",
+        "Speech bubble 'Hệ thức truy hồi là hệ thức biểu thị...'",
+        "Page number '44'"
+      ],
+      "key_errors": [
+        "Missing both speech bubbles and page number '44'",
+        "Pervasive Vietnamese diacritic corruption (~110 errors, e.g., 'Litê kê', 'Ví dù', 'Luèn tâp', 'thúr', 'dùc')"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.4,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "1 diacritic error: 'Sổ nguyên tố' instead of 'Số nguyên tố' in the robot speech bubble",
+        "Relocates both speech bubbles to the bottom of the page under an HTML comment",
+        "Missing italic formatting on '*tình huống mở đầu*'"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.8,
+      "diacritic_errors": 130,
+      "latex_errors": 10,
+      "missing_sections": [
+        "Page number '44'"
+      ],
+      "key_errors": [
+        "23 CJK characters injected (e.g., '第三', '的', '歷', '足', '时代', '自')",
+        "Duplicated 'a) u_n = 2n' and misplaced 'b) u_n = (-1)^n/n' below 'Giải'",
+        "Corrupted LaTeX superscript explosion in second speech bubble and spurious display blocks",
+        "Missing page number '44'"
+      ]
+    }
+  }
+}

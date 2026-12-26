@@ -1,0 +1,49 @@
+{
+  "page": "0533.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "PaddleOCR-VL-1.8",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": ["Red stamp (BẢN MẪU – Tháng 11 - 2022)"],
+      "key_errors": [
+        "KẾT NỐI TRI THÚC -> should be TRI THỨC"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.0,
+      "diacritic_errors": 36,
+      "latex_errors": 0,
+      "missing_sections": ["Red stamp (BẢN MẪU – Tháng 11 - 2022)"],
+      "key_errors": [
+        "Wrapped output in ```markdown code fence",
+        "Swapped title before authors and used hyphens instead of en-dashes",
+        "Severe diacritic corruption including non-Vietnamese macrons (TÂP MÔT, Tông Chù, TRÂN VÂN TÂN, CUŌNG, KÊT NÕI TRI THU VÓI CUÔC SŌNG, XUÃT BÀN GIÀO DÙC VIÊT NAM)"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.8,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": ["Red stamp text (replaced by ![image](image_1.png))"],
+      "key_errors": [
+        "NGUYỄN ĐẠT ĐẶNG -> should be NGUYỄN ĐẠT ĐĂNG",
+        "Emitted ungrounded ![image](image_1.png) placeholder for the red stamp"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 2.5,
+      "diacritic_errors": 34,
+      "latex_errors": 0,
+      "missing_sections": ["KẾT NỐI TRI THỨC VỚI CUỘC SỐNG", "Red stamp (BẢN MẪU – Tháng 11 - 2022)"],
+      "key_errors": [
+        "Corrupted UTF-8 replacement characters (TRÁN VN TÁN)",
+        "Severe diacritic errors across all lines (Tóng Chù bièn, ĐÄNG HUNG THÁNG, MÁNH CUONG, DÍNH KÉ, TÀP MÔT, XUÁT BÀN GIáo Đức VIÊT NAM)",
+        "Unresolved oxr/0_1.png placeholder"
+      ]
+    }
+  }
+}

@@ -39,6 +39,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input-dir", default=os.path.expanduser("~/ocr_teachers/input"))
     ap.add_argument("--output", default=os.path.expanduser("~/ocr_teachers/outputs/oxr_1.0.jsonl"))
+    ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
@@ -59,18 +60,21 @@ def main():
 
     env = os.environ.copy()
     env["CRISPEMBED_OXR"] = "1"
+    env["CRISPEMBED_OXR_NATIVE_DOC"] = "1"
     env["CRISPEMBED_ACCEPT_OXR_LICENSE"] = "1"
 
     with out_jsonl.open("a", encoding="utf-8") as fout:
         for img in todo:
             cmd = [
                 CRISPEMBED_BIN,
-                "--ocr-pipeline", str(img),
-                "--ocr-engine", "oxr",
-                "--ocr-rec", REC_GGUF,
+                "-t", str(args.threads),
+                "-m", REC_GGUF,
+                "--oxr-document", str(img),
+                "--oxr-doc-format", "markdown",
+                "--oxr-doc-options", '{"allow_truncated_content":true}',
             ]
             if os.path.exists(LAYOUT_GGUF):
-                cmd += ["--ocr-layout", LAYOUT_GGUF]
+                cmd += ["--oxr-layout-model", LAYOUT_GGUF]
             t0 = time.time()
             err = None
             text = ""

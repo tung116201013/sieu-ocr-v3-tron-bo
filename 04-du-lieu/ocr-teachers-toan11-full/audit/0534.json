@@ -1,0 +1,56 @@
+{
+  "page": "0534.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.5,
+      "diacritic_errors": 4,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (2)"],
+      "key_errors": [
+        "HUỐNG DẪN -> should be HƯỚNG DẪN",
+        "lĩnh hồi -> should be lĩnh hội",
+        "làm này sinh -> should be làm nảy sinh",
+        "cùng cố -> should be củng cố",
+        "trả lời đặt -> misread ? icon as 'đặt'",
+        "học sinh lớp sau: -> exclamation mark ! misread as colon :"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 2.0,
+      "diacritic_errors": 250,
+      "latex_errors": 0,
+      "missing_sections": ["Footer notice (Hãy bảo quản, giữ gìn sách giáo khoa...)", "Page number (2)"],
+      "key_errors": [
+        "Pervasive diacritic/character corruption on nearly every word (HUÓNG DÂN SŨ DŨNG, dùròc thít kê, Thuát ngûr, Kién thúrc kî nâng, tù nhìem, gòo trèn lóp)",
+        "(HO) instead of (HĐ) and 'q' instead of '?' icon"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.2,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (2)"],
+      "key_errors": [
+        "Dấu tên -> misread Điểm tên",
+        "đi qua -> misread điểm qua",
+        "(HO) instead of (HĐ) (2 occurrences)",
+        "Minor punctuation drift (extra comma after 'khung chữ', dropped comma after '?')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.5,
+      "diacritic_errors": 120,
+      "latex_errors": 15,
+      "missing_sections": ["Page number (2)"],
+      "key_errors": [
+        "28 CJK character hallucinations (雀, 看, 道, 府, 么, 定, 了我的, 漏, 都有, 谋, 邨, 胸)",
+        "Broken HTML table tags (</td><td>) and spurious LaTeX superscripts",
+        "English word hallucinations (immune, thrust, played, term, ages)",
+        "Corrupted UTF-8 replacement characters and severe diacritic breakdown"
+      ]
+    }
+  }
+}

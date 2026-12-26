@@ -1,0 +1,86 @@
+{
+  "page": "0545",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 5.5,
+      "diacritic_errors": [
+        "Vi dụ 6 (expected: Ví dụ 6)",
+        "Bấm phim (expected: Bấm phím)",
+        "radian x3 (expected: rađian)",
+        "b) Hồ. (expected: HĐ5.)"
+      ],
+      "latex_errors": [
+        "Uses \\(...\\) delimiters instead of $...$",
+        "Leaves tan 63°52'41\", tan(-37°25'), tan α in plain text instead of math mode"
+      ],
+      "missing_sections": [
+        "Page number 13"
+      ],
+      "key_errors": [
+        "Drops all [° ' \"] DMS calculator key symbols in both tables",
+        "Corrupts calculator key sequences (SIFT instead of SHIFT, drops ÷ in 3 ÷ 4, prints '= =' instead of '= [° ' \"]')",
+        "Flattens both tables into plain text lines",
+        "Misreads 'HĐ5.' as 'b) Hồ.'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": [
+        "Systematic diacritic corruption across the entire page: Sù dung (Sử dụng), tinh câm tay (tính cầm tay), dê dôi só dò (để đổi số đo), luòng giác (lượng giác), dôc (độ), nguòc lài (ngược lại), Vi dù (Ví dụ), két quà (kết quả), Giài (Giải), Bám phim (Bấm phím), Màn hình hièn (Màn hình hiện), Luyèn tàp (Luyện tập), H05 (HĐ5), Nhân biét (Nhận biết), dînh nghîa (định nghĩa)",
+        "radian x3 (expected: rađian)"
+      ],
+      "latex_errors": [
+        "Extra whitespace inside \\left( ... \\right) delimiters"
+      ],
+      "missing_sections": [
+        "Page number 13"
+      ],
+      "key_errors": [
+        "Severe systematic Vietnamese diacritic errors",
+        "Corrupts calculator keys: '(-9)' instead of '( (-) 9', '1' instead of ')' in Table 1; '0 3 ÷ 4 7' instead of '( 3 ÷ 4 )' and drops trailing [° ' \"] in Table 2",
+        "Misreads 'HĐ5.' as 'H05.' and 'độ' as 'dôc' in intro paragraph"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.5,
+      "diacritic_errors": [
+        "radian x3 (expected: rađian)",
+        "HDS. (expected: HĐ5.)"
+      ],
+      "latex_errors": [
+        "Extra spaces before punctuation after inline math"
+      ],
+      "missing_sections": [
+        "Page number 13"
+      ],
+      "key_errors": [
+        "Substitutes 'radian' for 'rađian' (3 times) and misreads 'HĐ5.' as 'HDS.'",
+        "Missing page number 13",
+        "Minor calculator key formatting: '(-' instead of '(-)' and '....' for DMS key"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe diacritic corruption and mojibake across almost every line (mAyrmímpm, Giài, Bssm phim, Mân hinh hiên, Luyễn, Dõi, QUAN HÈ GIUÀ)"
+      ],
+      "latex_errors": [
+        "Leaked HTML tags in prose (&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;)",
+        "Broken LaTeX escaping and mixed delimiters (Luyễn\\(t\\$p 5, H\\(\\bar{D}\\)5a, \\dina\\bar{h}a, \\square)",
+        "Uses dot instead of comma in Kết quả (-0.7071 instead of -0,7071)"
+      ],
+      "missing_sections": [
+        "Page number 13",
+        "Calculator key sequences in Table 2 (both rows replaced with '1')"
+      ],
+      "key_errors": [
+        "19 hallucinated CJK characters (岁, 验, 始, 凛, 六大, 劳动, 务, etc.) and Unicode replacement chars ()",
+        "Table 2 calculator key sequences completely lost (replaced with '1')",
+        "Severe garbling of Ví dụ 6, Ví dụ 7, and section 4 prose"
+      ]
+    }
+  }
+}

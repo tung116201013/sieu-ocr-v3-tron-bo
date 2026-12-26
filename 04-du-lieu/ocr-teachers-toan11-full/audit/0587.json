@@ -1,0 +1,59 @@
+{
+  "page": "0587",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.8,
+      "diacritic_errors": 4,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "Lỗi dấu/chính tả: 'tuyền thêm' (tuyển thêm), 'hàng năm' (hằng năm), 'kế trước đó' (kề trước đó)",
+        "Thiếu khoảng trắng: 'BÀITẬP'",
+        "Dùng \\(...\\) thay vì $...$/$$...$$ và đặt dấu chấm ngoài biểu thức Giải"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 85,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Số trang 55"
+      ],
+      "key_errors": [
+        "Hỏng dấu tiếng Việt và chữ đ/ư/ă/â có hệ thống trên toàn trang ('tăng nhanh' -> 'tàng nhàn', 'máy ủi' -> 'mây uì', 'được' -> 'dùrç')",
+        "Bài 2.15a để '1, 4, 16, ...;' dạng văn bản thường và bọc ngoặc quanh ($u_n$)",
+        "Thiếu số trang 55"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": 2,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Số trang 55"
+      ],
+      "key_errors": [
+        "Sai từ/dấu: 'lương chọn về lương' (lựa chọn về lương) ở Vận dụng và 'ngày kế trước đó' (kề trước đó) ở 2.21",
+        "Thiếu số trang 55",
+        "Dư khoảng trắng trước dấu chấm/chấm phẩy sau $...$"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 75,
+      "latex_errors": 10,
+      "missing_sections": [
+        "Số trang 55"
+      ],
+      "key_errors": [
+        "Chứa 37 ký tự CJK và từ tiếng Anh rác ('TWO', 'IXert', 'persons', 'Supreme', 'Entry')",
+        "Rò rỉ thẻ HTML (</tr></table>, colspan=\"2\">) vào nội dung Vận dụng và 2.21",
+        "Escape \\$ trong công thức inline và hỏng cú pháp toán ở 2.16",
+        "Thiếu số trang 55"
+      ]
+    }
+  }
+}

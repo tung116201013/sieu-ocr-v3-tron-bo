@@ -1,0 +1,54 @@
+{
+  "page": "0562",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 9.0,
+      "diacritic_errors": 2,
+      "latex_errors": 2,
+      "missing_sections": [],
+      "key_errors": [
+        "Misread 'vẽ' as 'về' in Ví dụ 7 and Luyện tập 7 (2 occurrences)",
+        "Missing space in 'BÀI TẬP' -> 'BÀITẬP'",
+        "Minor plain-text variables ('π', 'x', 't') outside math delimiters"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": 60,
+      "latex_errors": 1,
+      "missing_sections": [
+        "Page number '30'"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic and đ->d corruption ('hâm sô', 'dô thì', 'Tù', 'Giái', 'nùcòc bién', 'dây và dînh')",
+        "Missing page number '30'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.8,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Minor extra whitespace before punctuation after inline math (e.g., '$y = \\cot x$ :')",
+        "Verbose inline HTML/CSS <div> wrappers around summary box and page number"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 65,
+      "latex_errors": 15,
+      "missing_sections": [
+        "Page number '30'"
+      ],
+      "key_errors": [
+        "Severe garbling with 35 CJK hallucinations and English/HTML token intrusions ('household', 'according', 'Sir', 'colspan=')",
+        "Duplicated output blocks in Giải b), 1.15b, 1.17a, and 1.17b",
+        "Invalid '\\$' nested inside '$$' display math and broken LaTeX escaping"
+      ]
+    }
+  }
+}

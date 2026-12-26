@@ -1,0 +1,61 @@
+{
+  "page": "0579",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 6.5,
+      "diacritic_errors": 18,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Binet's formula F_n = 1/sqrt(5)[...]",
+        "Fibonacci (1170 – 1250) portrait caption"
+      ],
+      "key_errors": [
+        "Completely omitted Binet's formula (F_n = 1/sqrt(5)[...])",
+        "18 Vietnamese diacritic/character errors (đối for đôi x5, cảnh for cánh x7, đê for đẻ x2, mặt for mật, cài ở rõ for cải ô rô, van for vạn)",
+        "Uses \\atop instead of \\begin{cases} and \\( ... \\) instead of $ ... $",
+        "Missing Fibonacci (1170 – 1250) caption"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 5.0,
+      "diacritic_errors": 115,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number 47"
+      ],
+      "key_errors": [
+        "Pervasive Vietnamese diacritic corruption (~115 word errors: Chì Hurong, mõi, nòc, cái ò rô)",
+        "Both Fibonacci recurrence and Binet's formula are mathematically accurate",
+        "Missing page number 47"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 1,
+      "latex_errors": 1,
+      "missing_sections": [],
+      "key_errors": [
+        "Minor: added trailing period after Binet's formula",
+        "Minor: Hội hoạ -> Hội họa tone placement",
+        "Fibonacci (1170–1250) placed in HTML image comment at end"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 85,
+      "latex_errors": 10,
+      "missing_sections": [
+        "Page number 47"
+      ],
+      "key_errors": [
+        "30 CJK character hallucinations and English/nonsense substitutions (Sheu, gender, exposure, spend, prime)",
+        "Duplicated sub-questions 2.7a and 2.7b",
+        "Broken LaTeX delimiters and corrupted final paragraph",
+        "Missing page number 47"
+      ]
+    }
+  }
+}

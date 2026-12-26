@@ -1,0 +1,57 @@
+{
+  "page": "0556",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.8,
+      "diacritic_errors": 4,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "4 diacritic/character errors: 'toạ độ' misread as 'toạ đồ' (3 times) and 'HĐ3.' misread as 'H03.'",
+        "Missing markdown heading and bold formatting"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 2.5,
+      "diacritic_errors": 165,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Page number '24'"
+      ],
+      "key_errors": [
+        "2 math subscript errors: 'D' and 'D_r' instead of 'D_f'",
+        "Pervasive Vietnamese diacritic corruption (e.g., 'hâm só', 'dùrçc', 'chân', 'lê', 'Hô3.')",
+        "Missing page number '24'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.0,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": [
+        "Page number '24'"
+      ],
+      "key_errors": [
+        "Missing page number '24'",
+        "1 character/diacritic error ('HĐ3.' -> 'H03.') plus tone-placement shift ('toạ'/'thoả' -> 'tọa'/'thỏa')"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 150,
+      "latex_errors": 10,
+      "missing_sections": [
+        "Page number '24'"
+      ],
+      "key_errors": [
+        "31 CJK characters injected (e.g., '大声', '平', '妇', '质', '去了', '武装', '内', '一生', '苗', '也会', '运动增添')",
+        "Duplicated and garbled display equation in Ví dụ 2",
+        "Spurious display math wrappers around 'i)' and 'ii)' and broken inline math",
+        "Missing page number '24'"
+      ]
+    }
+  }
+}

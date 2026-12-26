@@ -1,0 +1,56 @@
+{
+  "page": "0573.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [
+    "Exercise 1.36: removed spurious repeated 'huyết áp' ('huyết áp tâm thu và huyết áp tâm trương.' -> 'huyết áp tâm thu và tâm trương.')"
+  ],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.3,
+      "diacritic_errors": 6,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (41)"],
+      "key_errors": [
+        "lực cơ bóp -> should be lực co bóp",
+        "sức cần -> should be sức cản",
+        "tim đáp -> should be tim đập",
+        "millimét -> should be milimét",
+        "không khi -> should be không khí (2 occurrences in 1.37)",
+        "bị phần xạ -> should be bị phản xạ",
+        "Missing page number 41 and mixed plain Unicode/LaTeX in 1.32–1.33"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.5,
+      "diacritic_errors": 150,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (41)"],
+      "key_errors": [
+        "B - TUY LUÂN -> should be B – TỰ LUẬN",
+        "Pervasive diacritic corruption (phurong trình, áp lúc càn thiet, dông màch, tàm thu và tàm trùng, nùc còthi, mòl trùng)",
+        "Missing page number 41"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.8,
+      "diacritic_errors": 0,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "Minor tone-placement variant 'thủy' instead of 'thuỷ' and extra spaces before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.0,
+      "diacritic_errors": 85,
+      "latex_errors": 10,
+      "missing_sections": ["Page number (41)"],
+      "key_errors": [
+        "21 CJK character hallucinations (戏, 齐, 方程, 载, 威, 导, 野生, 单位, 制, 围, 或)",
+        "Duplicated equation 1.34a, escaped \\$ math delimiters, and broken LaTeX",
+        "English/gibberish hallucinations (Choark, Sirm, Grom, included, T-II LUÀN) and missing page number 41"
+      ]
+    }
+  }
+}

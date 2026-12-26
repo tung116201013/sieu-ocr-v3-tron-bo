@@ -1,0 +1,59 @@
+{
+  "page": "0571",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 8.0,
+      "diacritic_errors": 11,
+      "latex_errors": 3,
+      "missing_sections": [],
+      "key_errors": [
+        "Word/diacritic slips: 'thời gian tối tấn' (for 'thời gian t tính'), 'chưa đụng' ('chứa đựng'), 'không khi', 'trọng trưởng', 'trùng', 'đạt khẩu pháo', 'Đô họa', 'BÀITẬP'",
+        "Uses inline \\(...\\) for display equation in 1.23 and plain text for standalone variables",
+        "Lost italicization on '*Lượng giác*' and citation"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": 140,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Page number 39"
+      ],
+      "key_errors": [
+        "Systematic Vietnamese diacritic and word corruption (~140 errors: 'tièn vàn hòc', 'lê tù nhìeu', 'Lurong giác', 'Cò hòc', 'Dìèn hòc', etc.)",
+        "Decimal separator typo '9.8' instead of '9,8' in 1.22",
+        "Missing page number 39"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.5,
+      "diacritic_errors": 1,
+      "latex_errors": 2,
+      "missing_sections": [
+        "Page number 39"
+      ],
+      "key_errors": [
+        "Single diacritic typo: 'điểm qua đạn' instead of 'điểm quả đạn' in 1.22a",
+        "Extra spaces before inline punctuation ($ ;, $ ., $ ,); lost italics on '*Lượng giác*'",
+        "Missing page number 39"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": 130,
+      "latex_errors": 7,
+      "missing_sections": [
+        "Page number 39"
+      ],
+      "key_errors": [
+        "26 CJK hallucinated characters (方, 程, 如, 漏, 刁, 我, 不, 足, 定, 批, 准, 阔, 孙, 什, 么, etc.)",
+        "Duplicated 1.21b equation and broken $$/\\$ nesting in 1.20d and 1.22",
+        "HTML table tags (</td></tr><tr><td>) injected into final paragraph of 'Em có biết?'",
+        "Missing page number 39"
+      ]
+    }
+  }
+}

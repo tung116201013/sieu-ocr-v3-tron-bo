@@ -1,0 +1,96 @@
+{
+  "page": "0539",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 6.0,
+      "diacritic_errors": [
+        "Ví dụ 1. -> Vi dụ 1.",
+        "để -> đề (có một số nguyên k đề)",
+        "tuỳ ý -> tủy ý"
+      ],
+      "latex_errors": [
+        "Uses \\( ... \\) with raw Unicode symbols (° , ∈ ℤ) inside math mode",
+        "Inline math variables (uOv, Ou, Ov, 60°) not wrapped in math delimiters"
+      ],
+      "missing_sections": [
+        "Hình 1.4 caption",
+        "Luyện tập 1 sub-label b)",
+        "Hình 1.5 caption",
+        "Robot callout (Hệ thức này tương tự công thức AB = OB - OA)",
+        "Page number 7"
+      ],
+      "key_errors": [
+        "Merged HĐ2 question b) directly with Hệ thức Chasles box",
+        "Missing Hình 1.4, Hình 1.5, Luyện tập 1 label b), robot callout formula, and page 7",
+        "Vi dụ, đề, tủy ý diacritic errors"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.0,
+      "diacritic_errors": [
+        "Pervasive diacritic errors: Ví dụ -> Vi dù, hình học -> hinh hòc, số đo -> sô dò, Giải -> Giài, đầu -> dãu, cuối -> cuoi, lượng -> luròng, Luyện tập -> Luyèn tàp, Hệ thức -> Hê thúc, HĐ2 -> Hò2, lượt -> lurqt, tính toán -> tinh tàn, sđ -> sd"
+      ],
+      "latex_errors": [
+        "sđ consistently rendered as sd"
+      ],
+      "missing_sections": [
+        "Hình 1.4 caption",
+        "Luyện tập 1 sub-labels a) and b)",
+        "Hình 1.5 caption",
+        "Robot callout (Hệ thức này tương tự công thức AB = OB - OA)",
+        "Page number 7"
+      ],
+      "key_errors": [
+        "Widespread Vietnamese diacritic corruption",
+        "sđ rendered as sd",
+        "Missing figure captions, Luyện tập 1 labels, robot callout, and page 7"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": [
+        "HĐ2. -> H02."
+      ],
+      "latex_errors": [
+        "\\overrightarrow{AB} = \\overrightarrow{OB} - \\overrightarrow{OA} instead of \\overline{AB} = \\overline{OB} - \\overline{OA} (wrong over-symbol)",
+        "Extra spaces before punctuation after inline math (e.g., '$(Ov, Ou)$ .')"
+      ],
+      "missing_sections": [
+        "Luyện tập 1 sub-labels a) and b)",
+        "Hình 1.5 caption in its proper place near HĐ2"
+      ],
+      "key_errors": [
+        "HĐ2. misread as H02.",
+        "Misattributed Hình 1.5 caption to Luyện tập 1 figures (omitting a) and b) labels)",
+        "Used \\overrightarrow instead of \\overline in robot callout"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe corruption and English/garbled words (York for góc, hinh hHC, tWO, cu,i, sso do)",
+        "31 CJK character hallucinations (定莎, 以为, 不合, 自, 如救, 谋, 返, 跟着, 设, 在那里, 曲, 门动, 展, 钱, 村)",
+        "-270° -> ̊270° (dropped minus sign)"
+      ],
+      "latex_errors": [
+        "sđ rendered variously as s_{\\vec{a}}, sd, s\\vec{d}",
+        "Raw HTML </td></tr></table> and colspan hallucinations",
+        "Broken LaTeX braces/escapes (Hệth}\\\\ cap {Chasles}, \\overline{AB} broken)"
+      ],
+      "missing_sections": [
+        "Luyện tập 1 sub-label a)",
+        "Most of Hệ thức Chasles theorem box (truncated)",
+        "Page number 7"
+      ],
+      "key_errors": [
+        "31 CJK hallucinations and nonsense word substitutions (York)",
+        "Truncated Hệ thức Chasles theorem box",
+        "Dropped minus sign on -270°",
+        "Broken HTML/LaTeX syntax"
+      ]
+    }
+  }
+}

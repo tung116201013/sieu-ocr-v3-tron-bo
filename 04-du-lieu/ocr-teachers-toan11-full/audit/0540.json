@@ -1,0 +1,97 @@
+{
+  "page": "0540",
+  "gold_verified": true,
+  "gold_fixes_applied": [],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 6.5,
+      "diacritic_errors": [
+        "ĐƠN VỊ ĐO -> ĐƠN VỊ DO",
+        "Để đo -> Đề đo",
+        "cồng kềnh -> công kềnh",
+        "rađian -> radian (5 occurrences)",
+        "sđ -> s\\bar{d}"
+      ],
+      "latex_errors": [
+        "1° = 60' -> 1° = 60° (wrong unit: degree instead of arcminute)",
+        "\\widehat{AOB} -> AOB (dropped angle hat)",
+        "s\\bar{d} instead of sđ",
+        "Uses \\( ... \\) instead of $ ... $"
+      ],
+      "missing_sections": [
+        "Page number 8"
+      ],
+      "key_errors": [
+        "1° = 60' misread as 1° = 60°",
+        "Dropped \\widehat{} on \\widehat{AOB}",
+        "rađian rendered as radian across all occurrences",
+        "sđ rendered as s\\bar{d}",
+        "Misplaced Hình 1.6 caption after 'Do đó ta viết:'"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 4.5,
+      "diacritic_errors": [
+        "Pervasive diacritic errors: Giải -> Giài, Số đo -> Sô dô, đầu -> dău, lượng -> lurong, ĐƠN VỊ ĐO -> ĐÒN VÌ ĐÒ, cồng kềnh -> công kênh, thường -> tùròng, được hiểu -> dùrcc hièu, rađian -> radian (5 occurrences)"
+      ],
+      "latex_errors": [
+        "sđ rendered as s\\partial",
+        "\\widehat{AOB} -> AOB (dropped angle hat)"
+      ],
+      "missing_sections": [
+        "Hình 1.6 caption",
+        "Page number 8"
+      ],
+      "key_errors": [
+        "Widespread diacritic corruption",
+        "sđ rendered as s\\partial",
+        "Dropped \\widehat{} on \\widehat{AOB}",
+        "rađian rendered as radian",
+        "Missing Hình 1.6 caption and page number 8"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 8.0,
+      "diacritic_errors": [
+        "rađian -> radian (5 occurrences)",
+        "sđ -> s\\hat{d} (3 occurrences)"
+      ],
+      "latex_errors": [
+        "s\\hat{d} used instead of sđ",
+        "Extra spaces before punctuation after inline math (e.g., '$Ou$ ,')"
+      ],
+      "missing_sections": [
+        "Page number 8"
+      ],
+      "key_errors": [
+        "sđ rendered as s\\hat{d}",
+        "rađian rendered as radian across all occurrences",
+        "Hình 1.6 placed at the bottom instead of next to Đơn vị rađian",
+        "Missing page number 8"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 1.5,
+      "diacritic_errors": [
+        "Severe corruption (Vhaty, Luyễn term 2, mDid goc, segment vire, no_hon, kīu teàt, rađian -> radian)",
+        "19 CJK character hallucinations (的钱, 平, 静, 貌, 的人生, etc.)"
+      ],
+      "latex_errors": [
+        "Catastrophic \\div repetition loop (~100 \\div tokens) on line 132",
+        "sđ rendered as s\\vec{d}",
+        "Broken HTML </td><td> and hallucinated n\\widehat{n} / s\\widehat{n}"
+      ],
+      "missing_sections": [
+        "Paragraph 'Đối với các góc lượng giác...' corrupted by \\div loop",
+        "Page number 8"
+      ],
+      "key_errors": [
+        "\\div repetition loop destroying an entire paragraph",
+        "19 CJK hallucinations and garbled words",
+        "sđ rendered as s\\vec{d}",
+        "Broken HTML/LaTeX syntax"
+      ]
+    }
+  }
+}

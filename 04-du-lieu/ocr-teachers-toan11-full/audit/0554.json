@@ -1,0 +1,59 @@
+{
+  "page": "0554.png",
+  "gold_verified": true,
+  "gold_fixes_applied": [
+    "Bullet 5 of KIẾN THỨC, KĨ NĂNG: fixed omitted word 'chất' ('tính chẵn, lẻ;' -> 'tính chất chẵn, lẻ;')"
+  ],
+  "best_model": "LightOnOCR-3-4B",
+  "models": {
+    "PaddleOCR-VL-1.8": {
+      "score_10": 7.5,
+      "diacritic_errors": 9,
+      "latex_errors": 0,
+      "missing_sections": [],
+      "key_errors": [
+        "KẢ NĂNG -> should be KĨ NĂNG",
+        "bằng giá trị / bằng sau -> should be bảng giá trị / bảng sau (2 occurrences)",
+        "lường khí -> should be luồng khí",
+        "hỗ hấp -> should be hô hấp (3 occurrences)",
+        "nhịp thờ -> should be nhịp thở (2 occurrences)",
+        "HỒI. -> misread HĐ1.",
+        "Flattened HĐ1 table into plain lines and dropped two '?' cells; garbled unit circle labels (BẾ A B C D H A B')"
+      ]
+    },
+    "Xiaomi-OCR-0": {
+      "score_10": 3.0,
+      "diacritic_errors": 170,
+      "latex_errors": 1,
+      "missing_sections": ["Bài 3 / HÀM SỐ LƯỢNG GIÁC banner", "Page number (22)"],
+      "key_errors": [
+        "Dropped 'Bài 3 / HÀM SỐ LƯỢNG GIÁC' title and page number 22",
+        "Pervasive diacritic corruption (THUÀT NGŨ, lurong giác, ĐÌNH NGHÍA, tàn x, dùrcòc, thói gian)",
+        "HÔ1. instead of HĐ1.",
+        "Changed Vietnamese decimal comma '0,85' to '0.85'"
+      ]
+    },
+    "LightOnOCR-3-4B": {
+      "score_10": 9.4,
+      "diacritic_errors": 1,
+      "latex_errors": 0,
+      "missing_sections": ["Page number (22)"],
+      "key_errors": [
+        "HỖ1. -> misread HĐ1.",
+        "Missing page number 22",
+        "Extra spaces before punctuation after inline math"
+      ]
+    },
+    "OXR-1.0": {
+      "score_10": 0.5,
+      "diacritic_errors": 105,
+      "latex_errors": 15,
+      "missing_sections": ["Page number (22)"],
+      "key_errors": [
+        "28 CJK character hallucinations (劳动, 去了, 以为, 展, 竞, 面积, 一同, 定)",
+        "Severe LaTeX repetition/corruption (\\hat{x} repeated >60 times, \\hat{\\text{tâp xác}}\\sinh, escaped \\$)",
+        "English hallucinations (though, beginning, Northich) and H01. for HĐ1."
+      ]
+    }
+  }
+}
