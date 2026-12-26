@@ -38,6 +38,11 @@
     "05-models/flash_v4.2_int8.onnx": "1y9N6LHLzFrgAgisNepY595Xz6oqoPuoD",
     "06-colab-training/flash_v4_2/__pycache__/doc_ocr_pipeline.cpython-312.pyc": "1jEdSqRZUtoEPA6DgDdhmq14aE3cqRY1-",
     "06-colab-training/flash_v4_2/__pycache__/model_v42.cpython-312.pyc": "1YvBpcoarxc3YIiJsbQNhmn2TwZAsCuyP",
-    "00-quan-ly-du-an/KE_HOACH_HUAN_LUYEN_FLASH_V4_3.md": "1vv7-H9oMQzDW84Rx29edBB3qauRI9oeH"
+    "00-quan-ly-du-an/KE_HOACH_HUAN_LUYEN_FLASH_V4_3.md": "1vv7-H9oMQzDW84Rx29edBB3qauRI9oeH",
+    "heavy:03-flash-models/flash_v4.3_best.pt": "1505QRLmrvCC-ImI6shN5jt3eivXAaWxz",
+    "heavy:03-flash-models/flash_v4.3_fp32.onnx": "1rbensWec-VatG0TK5eCkTOjjGegaI5gV",
+    "heavy:03-flash-models/flash_v4.3_int8.onnx": "1Oj2JL55Tig9WGqqjB9OdTHxMvlye5qrF",
+    "02-bao-cao/BAO_CAO_FLASH_V4_3.md": "1wP-CRbxBiahEKe2GF2eINRgVM1zKNx03",
+    "05-models/flash_v4.3_int8.onnx": "18-Ei5oon4yJnwitrCRnqEdNxdzCOV2en"
   }
 }
