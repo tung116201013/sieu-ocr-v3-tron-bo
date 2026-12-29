@@ -1,0 +1,23 @@
+{
+  "version": "4.5",
+  "arch": "FlashRepSVTRv45",
+  "input_height": 48,
+  "stride_w": 4,
+  "max_width": 1536,
+  "num_classes": 270,
+  "mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "onnx_file": "flash_v4.5_int8.onnx",
+  "vocab_file": "flash_v4.5_vocab.txt",
+  "sha256": "98586e8934fdb7fb125254894f16d5fbd1aff45ea1d4791f848af1466b8df504",
+  "size_bytes": 6875317,
+  "focus": "Diacritic & Vietnamese tone mastery (2x hard-diacritic oversampling + diacritic-safe aug)"
+}

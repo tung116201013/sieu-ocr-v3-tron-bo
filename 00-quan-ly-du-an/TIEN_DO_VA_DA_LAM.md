@@ -59,3 +59,8 @@
   - Warm-start 100% từ `flash_v4.3` best + augment mô phỏng vở ô ly, móc dòng kề và bóng râm điện thoại (`combined_cer` giảm **12.88% → 10.03%**).
   - Benchmark INT8 Greedy thuần trên CPU (31–43 ms/dòng): **Toán 11 CER 6.86%** (Dia 1.41%), **Synth 0.84%**, **Math 2.63%**, **VietHTR/UIT 11.58%**, **VNOnDB 19.24%** (giảm **-32.1%** so với v4.3).
 
+## 5. Mốc hoàn thành Flash OCR v4.5 — Tăng cường dấu thanh tiếng Việt (2026-12-29)
+- **Huấn luyện (`06-colab-training/flash_v4_5/train_v45.py`):** Warm-start từ `flash_v4.4` best, tăng trọng số 2× (+21.168 mẫu giàu dấu hỏi/ngã/nặng/mũ/móc/đ), giảm nhiễu xóa dấu (`aug 0.42 → 0.28`), **combined_cer phá mốc dưới 10% xuống 9.74%** (`dia_avg` giảm xuống **3.33%**).
+- **Benchmark INT8 Greedy thuần (`05-models/flash_v4.5_int8.onnx`, 6.56 MB, 24–37 ms/dòng):** **VNOnDB 18.47%** (Dia 4.12%), **VietHTR/UIT 11.14%** (Dia 4.56%), **Math 2.55%** (Dia 2.09%), **Toán 11 7.01%** (Dia 1.64%), **Synth 0.95%** (Dia 1.55%).
+
+
