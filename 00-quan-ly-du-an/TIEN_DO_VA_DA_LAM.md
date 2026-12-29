@@ -63,4 +63,10 @@
 - **Huấn luyện (`06-colab-training/flash_v4_5/train_v45.py`):** Warm-start từ `flash_v4.4` best, tăng trọng số 2× (+21.168 mẫu giàu dấu hỏi/ngã/nặng/mũ/móc/đ), giảm nhiễu xóa dấu (`aug 0.42 → 0.28`), **combined_cer phá mốc dưới 10% xuống 9.74%** (`dia_avg` giảm xuống **3.33%**).
 - **Benchmark INT8 Greedy thuần (`05-models/flash_v4.5_int8.onnx`, 6.56 MB, 24–37 ms/dòng):** **VNOnDB 18.47%** (Dia 4.12%), **VietHTR/UIT 11.14%** (Dia 4.56%), **Math 2.55%** (Dia 2.09%), **Toán 11 7.01%** (Dia 1.64%), **Synth 0.95%** (Dia 1.55%).
 
+## 6. Mốc hoàn thành Flash OCR v4.6 (Chưng cất 2 Thầy) + Module AI Tiền xử lý nén INT8 (2026-12-29)
+- **Nén `UVDoc` nắn phẳng trang cong:** `30.22 MB FP32 → 7.63 MB INT8` (`05-models/uvdoc_int8.onnx`, nhỏ hơn 4×, MAE `0.018`).
+- **Module AI làm sạch ảnh siêu nhẹ `FlashClean-Tiny` (`05-models/flash_clean_int8.onnx`, `347.2 KB` INT8, kiến trúc NAFNet-Tiny):** Train trên 12.500 dòng suy thoái nặng (ô ly, lề đỏ, bóng râm, mờ, watermark), kiểm tra trực quan xóa sạch 100% lưới ô ly & giữ sắc nét dấu thanh tiếng Việt.
+- **Chưng cất từ `LightOnOCR-3-4B` + `PaddleOCR-VL-1.8` → `Flash v4.6` (`05-models/flash_v4.6_int8.onnx`, 6.56 MB):** Trích xuất 860 dòng đồng thuận 2 Thầy (629 dòng sửa lỗi khó của v4.5), **combined_cer lập kỷ lục 9.68%** (`dia_avg` **3.24%**); INT8 Toán 11 **6.93%** (WER **9.83%**, Dia **1.53%**), VietHTR/UIT Dia **4.37%**, Synth Dia **1.50%**.
+
+
 

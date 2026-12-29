@@ -1,0 +1,26 @@
+{
+  "version": "4.6",
+  "arch": "FlashRepSVTRv46",
+  "distilled_from": [
+    "LightOnOCR-3-4B",
+    "PaddleOCR-VL-1.8"
+  ],
+  "input_height": 48,
+  "stride_w": 4,
+  "max_width": 1536,
+  "num_classes": 270,
+  "onnx_file": "flash_v4.6_int8.onnx",
+  "vocab_file": "flash_v4.6_vocab.txt",
+  "sha256": "2172f6db38f6723bd15163987db7c8787ae6c8fe0b522528582ba503e8233bfe",
+  "size_bytes": 6875319,
+  "flash_clean_int8": {
+    "file": "flash_clean_int8.onnx",
+    "sha256": "a111fa602de438147bbbea111db449e9a551ce4726ccfd40f18826c5e364ee32",
+    "size_bytes": 355536
+  },
+  "uvdoc_int8": {
+    "file": "uvdoc_int8.onnx",
+    "sha256": "264dda469f84ce3d50eb0dbb5f055c42c97f87afa121513cc5c845cb25946371",
+    "size_bytes": 7997109
+  }
+}
