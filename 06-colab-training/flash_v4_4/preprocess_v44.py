@@ -44,6 +44,19 @@ def preprocess_page_v44(rgb: np.ndarray, return_meta: bool = False):
         + rgb[::4, ::4, 2].astype(np.int32) * 29
     ) >> 8
     p50, p90 = np.percentile(gray_q, [50, 90])
+    if (p50 < 115) and (p90 < 200):
+        # Ảnh bảng xanh / bảng đen phấn trắng: đảo màu về nền sáng chữ tối rồi khử bóng 2D
+        work = 255 - rgb
+        bw, bh = max(14, round(w / 20)), max(14, round(h / 20))
+        sm = cv2.resize(work, (bw, bh), interpolation=cv2.INTER_AREA)
+        sm = cv2.dilate(sm, np.ones((3, 3), np.uint8))
+        bg = cv2.resize(sm, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+        norm = np.clip(work.astype(np.float32) * 252.0 / np.maximum(bg, 65.0), 0, 255)
+        lum = norm[:, :, 0] * 0.299 + norm[:, :, 1] * 0.587 + norm[:, :, 2] * 0.114
+        out_u8 = np.where(lum[:, :, None] >= 225.0, 255.0, np.clip((norm - 25.0) * (255.0 / 200.0), 0, 255)).astype(np.uint8)
+        meta = {"mode": "dark_board_inv", "p50": float(p50), "p90": float(p90)}
+        return (out_u8, meta) if return_meta else out_u8
+
     uneven = (p90 < 228) or (p90 - p50 > 22)
 
     if uneven:

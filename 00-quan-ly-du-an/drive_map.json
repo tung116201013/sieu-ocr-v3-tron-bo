@@ -105,6 +105,7 @@
     "05-models/flash_v4.6_config.json": "1UWbgJRNHA1GWBS4URNupPMDUyZoG_MOv",
     "05-models/flash_v4.6_int8.onnx": "1RYMWkrmsz27EmszyB2mIoea5cnI6KVbH",
     "05-models/flash_v4.6_vocab.txt": "156GgoblhLH0fLJQuf53JaMWOw-_6L97T",
-    "05-models/uvdoc_int8.onnx": "13R20QQHNeU4kI0f21TyFaW-_zo9J9w4c"
+    "05-models/uvdoc_int8.onnx": "13R20QQHNeU4kI0f21TyFaW-_zo9J9w4c",
+    "06-colab-training/flash_v4_4/preprocess_v44.py": "1yHlORYscFP2x0dwc-GdI0z2k1mGV-FRT"
   }
 }
