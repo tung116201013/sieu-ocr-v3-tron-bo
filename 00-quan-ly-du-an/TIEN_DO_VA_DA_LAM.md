@@ -68,5 +68,13 @@
 - **Module AI làm sạch ảnh siêu nhẹ `FlashClean-Tiny` (`05-models/flash_clean_int8.onnx`, `347.2 KB` INT8, kiến trúc NAFNet-Tiny):** Train trên 12.500 dòng suy thoái nặng (ô ly, lề đỏ, bóng râm, mờ, watermark), kiểm tra trực quan xóa sạch 100% lưới ô ly & giữ sắc nét dấu thanh tiếng Việt.
 - **Chưng cất từ `LightOnOCR-3-4B` + `PaddleOCR-VL-1.8` → `Flash v4.6` (`05-models/flash_v4.6_int8.onnx`, 6.56 MB):** Trích xuất 860 dòng đồng thuận 2 Thầy (629 dòng sửa lỗi khó của v4.5), **combined_cer lập kỷ lục 9.68%** (`dia_avg` **3.24%**); INT8 Toán 11 **6.93%** (WER **9.83%**, Dia **1.53%**), VietHTR/UIT Dia **4.37%**, Synth Dia **1.50%**.
 
+## 7. Mốc hoàn thành Bộ tiền xử lý, cắt dòng & Công thức 2D hoàn chỉnh (2026-12-29)
+- **Đóng gói 1 file duy nhất (`06-colab-training/flash_v4_6/sieu_ocr_preprocess.py`):**
+  - Tự xoay 0°/90°/180°/270° không biến dạng (`05-models/doc_ori.onnx`, `6.78 MB`).
+  - `CamScanner Pro v3` (khử nền 3 kênh độc lập hết ám xanh, xóa dòng kẻ mờ, đậm nét mực `black=42, white=226, gamma=2.35`) + tự động nhận diện bảng xanh HSV & `Top-Hat` (loại trừ màn hình TV slide).
+  - Nâng cấp cắt dòng lên `PP-OCRv5_det` (`05-models/ppocrv5_mobile_det.onnx` `4.83 MB` trên GitHub/web + `ppocrv5_server_det.onnx` `88 MB` trên Drive 5 TB) kèm cắt xoay `minAreaRect`, gọt khe trắng `Valley Trim`, tách cột tự động và lọc rìa đen.
+  - Hợp nhất nhận diện công thức Toán 2D → LaTeX (`05-models/pix2text_mfd_int8.onnx` `11.35 MB` + `pix2text_mfr_encoder_int8.onnx` `23.08 MB` + `pix2text_mfr_decoder_int8.onnx` `30.11 MB`), giữ nguyên khối phân số/căn thức không bị chặt vụn.
+
+
 
 

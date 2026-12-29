@@ -106,6 +106,16 @@
     "05-models/flash_v4.6_int8.onnx": "1RYMWkrmsz27EmszyB2mIoea5cnI6KVbH",
     "05-models/flash_v4.6_vocab.txt": "156GgoblhLH0fLJQuf53JaMWOw-_6L97T",
     "05-models/uvdoc_int8.onnx": "13R20QQHNeU4kI0f21TyFaW-_zo9J9w4c",
-    "06-colab-training/flash_v4_4/preprocess_v44.py": "1yHlORYscFP2x0dwc-GdI0z2k1mGV-FRT"
+    "06-colab-training/flash_v4_4/preprocess_v44.py": "1yHlORYscFP2x0dwc-GdI0z2k1mGV-FRT",
+    "06-colab-training/flash_v4_4/__pycache__/preprocess_v44.cpython-312.pyc": "1AzxcG2CnJ-mcQs2li4LB_jWOioqZEA1B",
+    "05-models/doc_ori.onnx": "1UHRzMNZTqRWX0_1mOkVkmi6Hn29C5CE8",
+    "05-models/pix2text_mfd_int8.onnx": "1UiD1SXniJlGgFb1MeH_yPL5OyFsXXanC",
+    "05-models/pix2text_mfr_decoder_int8.onnx": "16HuwhvPbn8qtwRSbvCYp8FJcyeWVzTqs",
+    "05-models/pix2text_mfr_encoder_int8.onnx": "1po6e_7RXOqIMoz6oFwuloAt18D1_eGCJ",
+    "05-models/pix2text_mfr_gen_config.json": "1hiFudD2pLtpofhyjWpNAHQHV6Zngw_qK",
+    "05-models/pix2text_mfr_tokenizer.json": "1qAdcdpVvZi1jSKvLXd6Xz7fHDiFo-yJT",
+    "05-models/ppocrv5_mobile_det.onnx": "1mia46TRTk_kXFBhUoURyjG5JC7GmCy6h",
+    "06-colab-training/flash_v4_6/oss_clean_color.py": "1mtyK_la-dIvwph06LlVXMKvNv9OfXDEj",
+    "06-colab-training/flash_v4_6/sieu_ocr_preprocess.py": "1yIyiMVFvMygcbteZHOePEZsjuue0SsZH"
   }
 }
