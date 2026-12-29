@@ -48,3 +48,14 @@
 1. **Tạo bộ dữ liệu cắt dòng (Line-Crop Dataset):** dùng `05-models/det_v3.onnx` cắt dòng từ 133 trang Toán 11 đã có Gold Standard, căn chỉnh nhãn sạch + trộn bộ mở tiếng Việt (`5CD-AI/VietHTR-Line`, `brianhuster/VietnameseOCRdataset`, dữ liệu tổng hợp từ `am_tiet_vi.txt`).
 2. **Xây dựng kiến trúc Flash v4.1 (`SVTRv2-Tiny` / `PP-LCNetV3` + `FRM` + `SGM` lúc train, đầu vào `48px`):** triển khai mã nguồn PyTorch trong repo.
 3. **Huấn luyện, lượng tử hóa & kiểm thử:** xuất `flash_v4.1_int8.onnx` (~4–5 MB), đo CER / WER / độ chính xác dấu tiếng Việt trên `04-du-lieu/samples/` so với `flash_ocr_int8.onnx` cũ, rồi đồng bộ kết quả lên cả GitHub và Drive 5 TB.
+
+---
+
+## 4. Mốc hoàn thành Flash OCR v4.4 (2026-12-29)
+- **Tiền xử lý ảnh v4.4 (`06-colab-training/flash_v4_4/preprocess_v44.py`, đồng bộ 1:1 với Web JS):**
+  - Ảnh chụp điện thoại: chia nền 2D (`1/20`), tự phát hiện & khử lưới ô ly / dòng kẻ theo từng kênh RGB (xóa cả đường lề đỏ), xóa chấm giao điểm 1px cô lập, tăng đậm nét bút bi bằng Gamma 2.4 + nối nét mềm 2×2 (45%).
+  - Ảnh PDF/scan sáng: xóa mềm watermark xám nhạt theo độ bão hòa (giữ nguyên chữ màu và dấu thanh mảnh).
+- **Huấn luyện & Xuất mô hình (`05-models/flash_v4.4_int8.onnx`, 6.56 MB Selective INT8):**
+  - Warm-start 100% từ `flash_v4.3` best + augment mô phỏng vở ô ly, móc dòng kề và bóng râm điện thoại (`combined_cer` giảm **12.88% → 10.03%**).
+  - Benchmark INT8 Greedy thuần trên CPU (31–43 ms/dòng): **Toán 11 CER 6.86%** (Dia 1.41%), **Synth 0.84%**, **Math 2.63%**, **VietHTR/UIT 11.58%**, **VNOnDB 19.24%** (giảm **-32.1%** so với v4.3).
+

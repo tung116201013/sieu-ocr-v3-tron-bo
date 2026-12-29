@@ -1,0 +1,23 @@
+{
+  "version": "4.4",
+  "arch": "FlashRepSVTRv44",
+  "input_height": 48,
+  "stride_w": 4,
+  "max_width": 1536,
+  "num_classes": 270,
+  "mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "onnx_file": "flash_v4.4_int8.onnx",
+  "vocab_file": "flash_v4.4_vocab.txt",
+  "sha256": "8b9f7591383d10e2f7d64c02c96fcd18e50a7124705023b920ea081dc6510242",
+  "size_bytes": 6875320,
+  "preprocessing": "v4.4 (2D bg-div + RGB notebook grid removal + 1px dot cleanup + gamma 2.4 + soft PDF watermark fade + INTER_AREA H=48)"
+}

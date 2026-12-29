@@ -92,6 +92,11 @@
     "05-models/flash_v4.3_config.json": "10Te7xvDlSsPjNANGfDOR6J_p25RKBmZz",
     "05-models/flash_v4.3_vocab.txt": "1YnB0RtefIR4uWN57u_QNMWS36fhG-AkS",
     "heavy:03-flash-models/flash_v4.3_web_bundle.zip": "12uEnJnSQnifmRnarazVgP48y8pWuAazT",
-    "01-ban-giao/flash_v4.3_web_bundle.zip": "1qqukKeINra5UlV8Ng3OnZwY51gIscPwD"
+    "01-ban-giao/flash_v4.3_web_bundle.zip": "1qqukKeINra5UlV8Ng3OnZwY51gIscPwD",
+    "06-colab-training/flash_v4/__pycache__/prepare_toan11_lines.cpython-312.pyc": "1OQDLnc3AL7xVIIX2GrUWWbbU-xIinSqQ",
+    "05-models/flash_v4.4_config.json": "1lT0X4Jbr15mOT6VzF6b1u6dbC9-5AHFo",
+    "05-models/flash_v4.4_int8.onnx": "17j4EWWFkij6LdH-GzUkYjnkIQ09RsgWd",
+    "05-models/flash_v4.4_vocab.txt": "1xkrGdJmevwWYhkPiRFK5bhcg_eUBOW_t",
+    "06-colab-training/flash_v4_3/__pycache__/train_v43.cpython-312.pyc": "10UOTkWmaHvUjUrdfp81G8RZTuNGKJk1V"
   }
 }
