@@ -113,3 +113,17 @@
   - **`val_synth` (200 dòng):** CER **`0.98% → 0.90%`**, lỗi dấu **`1.60% → 1.34%`**, WER **`4.95% → 4.65%`**.
   - Đánh đổi nhỏ trên `val_real12mon` (`0.91% → 1.09%`), `val_viethtr/uit` (`11.00% → 11.13%`), `val_vnondb` (`18.46% → 18.88%`); trung bình 6 tập giảm từ `9.29% → 9.24%`.
 - **Trạng thái `5CD-AI/VietHTR-Line`:** Metadata công khai xem được danh sách file, nhưng file `.parquet` vẫn báo `awaiting a review from the repo authors` (chờ tác giả duyệt).
+
+## 13. Mốc hoàn thành Flash OCR v5.1 INT8 — Thắng toàn diện 7/7 tập kiểm thử (2026-12-30)
+- **Dữ liệu mới bổ sung 100% đã qua Helium QA `>= 97.5%` (`v51_colab_train_bundle.zip`, `238.38 MB` trên Drive `02-tai-nguyen-huan-luyen/`):**
+  - **Batch 3 ảnh thật 12 môn (160 ảnh mới: 100 Vở viết tay + 60 Bảng xanh):** 8 agent Helium đọc song song + Helium QA độc lập **`39/40 = 97.50%`** (đã vá 2 lỗi & cap logo bìa vở) → **`+296` dòng** (`248 hard_fixes`).
+  - **`HenryBui/vietnamese_handwriting_line_ocr` (HF mở):** Loại 100% trùng `val_*` + lọc `sim >= 0.96` (Helium QA **`16/16 = 100%`**) → **`+2.819` dòng viết tay nguyên câu** (`2.138 hard_fixes`).
+  - **Mở rộng `VieDocOCR/meddies` (140 trang mới qua `OCeanpaRk-small-v1`, nhóm `100% QA`):** **`+405` dòng** (`337 AGREE + 68 DIA_FIX`).
+- **Huấn luyện trên Colab T4 GPU (`06-colab-training/flash_v5_1/Colab_Train_Flash_v5_1_GPU.ipynb`, 12 epochs, best Epoch 11, `11.104` mẫu/epoch):**
+  - **`05-models/flash_v5.1_int8.onnx` (`6.56 MB`, SHA256 `2a4d793c0ea479f276e74397471c60ae0b5858d38fcc35e6ba088232d9d56751`) — GIẢM LỖI ĐỒNG LOẠT 7/7 TẬP (`06-colab-training/flash_v5_1/BAO_CAO_FLASH_V5_1.md`):**
+  - **`val_v48_hard` (Vở viết tay + Bảng xanh):** **`14.99% → 13.91%`** (`-1.08%`, WER `43.65% → 41.58%`; giảm **`-50.4%`** so với v4.7!).
+  - **`val_real12mon` (12 môn):** **`1.09% → 0.73%`** (`-0.36%`, Dia `1.77% → 1.06%`, WER `4.77% → 3.23%` — kỷ lục mới!).
+  - **`val_toan11` (Toán 11):** **`8.44% → 8.37%`** (Dia `1.82% → 1.71%`, WER `11.65% → 11.37%`).
+  - **`val_viethtr` & `val_uit`:** **`11.13% → 10.80%`** (`-0.33%`, phá mốc dưới 11%!).
+  - **`val_vnondb`:** **`18.88% → 18.08%`** (`-0.80%`, Dia `4.20% → 4.11%`, WER `52.74% → 50.94%`).
+  - **`val_synth`:** **`0.90% → 0.82%`** (WER `4.65% → 4.00%`).

@@ -147,6 +147,12 @@
     "05-models/flash_v5.0_int8.onnx": "1rU5b6BCpG0PkXVN9lrTT1Y-aXamlcS-o",
     "05-models/flash_v5.0_vocab.txt": "18UCI5DuTjjQOwqaoRD7xkCToOGw38qK0",
     "06-colab-training/flash_v5_0/BAO_CAO_FLASH_V5_0.md": "1IuuV7ecFccTQ5NPMKeCID0hbpC_6mryd",
-    "06-colab-training/flash_v5_0/eval_v50_vs_v48.json": "1VLiIvMvCvS51iOAIMpQJWbkmvgn16oAq"
+    "06-colab-training/flash_v5_0/eval_v50_vs_v48.json": "1VLiIvMvCvS51iOAIMpQJWbkmvgn16oAq",
+    "heavy:02-tai-nguyen-huan-luyen/v51_colab_train_bundle.zip": "17IwtTQXxi4St8K3TAWiN4Q18nRK7ep8m",
+    "05-models/flash_v5.1_config.json": "1hTYTwC9N4rvWaMK_x-WQ96TSztHWOifg",
+    "05-models/flash_v5.1_int8.onnx": "1RSEiXBG57JWchJmwS-A1TjSW_gYj1I4s",
+    "05-models/flash_v5.1_vocab.txt": "1GZPerecwQJwis-Of6_y59q525448lHe5",
+    "06-colab-training/flash_v5_1/BAO_CAO_FLASH_V5_1.md": "1hz6ikgnB1ee9enDMv5b1Zroun1k9DcTS",
+    "06-colab-training/flash_v5_1/eval_v51_vs_v50.json": "17t558kbJ0tLGUDagCp7pCSkdlTISpIiF"
   }
 }
