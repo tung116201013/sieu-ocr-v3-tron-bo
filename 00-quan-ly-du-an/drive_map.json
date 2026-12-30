@@ -7,7 +7,8 @@
     "03-flash-models": "1ateuukco0Ehx4h1Pms92H5WQNrNEpCiY",
     "04-binaries-linux-x64": "1B6hkOAYNhraoKulfqq8sREEPUdoMtvj3",
     "05-ocr-teacher-models": "1XTfETVM97HoGjePgoeOm0MUKft9Ddt73",
-    "06-repo-sync": "1mg7dR7GIO5XLiqT52hq0uPITNELPlY1t"
+    "06-repo-sync": "1mg7dR7GIO5XLiqT52hq0uPITNELPlY1t",
+    "05-models": "1pgXVZbVb22NC4ULOvEhTxyrKbH2KBYBS"
   },
   "files": {
     "AGENTS.md": "1VLPpqJQDDC7rC6C_gcMWcXOP74C_vFKe",
@@ -116,6 +117,8 @@
     "05-models/pix2text_mfr_tokenizer.json": "1qAdcdpVvZi1jSKvLXd6Xz7fHDiFo-yJT",
     "05-models/ppocrv5_mobile_det.onnx": "1mia46TRTk_kXFBhUoURyjG5JC7GmCy6h",
     "06-colab-training/flash_v4_6/oss_clean_color.py": "1mtyK_la-dIvwph06LlVXMKvNv9OfXDEj",
-    "06-colab-training/flash_v4_6/sieu_ocr_preprocess.py": "1yIyiMVFvMygcbteZHOePEZsjuue0SsZH"
+    "06-colab-training/flash_v4_6/sieu_ocr_preprocess.py": "1yIyiMVFvMygcbteZHOePEZsjuue0SsZH",
+    "heavy:05-models/ppocrv5_server_det.onnx": "1Mir4j8Ph0lFgZ29GOil8Co9SHzC2HynX",
+    "06-colab-training/flash_v4_6/__pycache__/sieu_ocr_preprocess.cpython-312.pyc": "1c2I-5eH4OZ48c7OgPazq5t9NDxgEA4C6"
   }
 }

@@ -59,11 +59,16 @@ def detect_green_board_mask(bgr: np.ndarray) -> np.ndarray:
 def is_blackboard(bgr: np.ndarray) -> tuple[bool, np.ndarray]:
     board_mask = detect_green_board_mask(bgr)
     if float(np.mean(board_mask)) >= 0.12:
-        return True, board_mask
+        hsv_v = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)[:, :, 2]
+        med_v = float(np.median(hsv_v[board_mask]))
+        # True green chalkboard is dark (median V < 115); light-tinted paper & TV slides are brighter!
+        if med_v < 115.0:
+            return True, board_mask
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     p50 = float(np.percentile(gray, 50))
     p85 = float(np.percentile(gray, 85))
-    if p50 < 85.0 and p85 < 130.0:
+    p95 = float(np.percentile(gray, 95))
+    if p50 < 80.0 and p85 < 120.0 and p95 < 195.0:
         return True, np.ones(gray.shape, dtype=bool)
     return False, board_mask
 
