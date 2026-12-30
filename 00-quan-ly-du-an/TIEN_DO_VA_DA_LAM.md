@@ -90,3 +90,9 @@
   - `val_real12mon` (203 dòng ảnh thật 12 môn): **CER `0.97%`**, **WER giảm `4.65% → 4.52%`** (sửa đúng tuyệt đối 9 dòng v4.6 sai như `ĐỀ SỐ 05`, `thiết bị`, `Hiện tượng`, `C. Bò.`).
   - Giảm lỗi dấu trên **4/6 tập gốc**: `Toán 11` Dia **`1.88% → 1.83%`**, `VietHTR/UIT` CER **`11.20% → 11.17%`** (Dia **`4.37% → 4.30%`**), `VNOnDB` Dia **`4.29% → 4.19%`**, `Synth` CER **`0.95% → 0.93%`** (WER **`4.65% → 4.29%`**).
 
+## 10. Mốc hoàn thành Tạo dữ liệu KHÓ đợt 2 (`v4.8`: Viết tay + Bảng xanh + Đề khó — 9 Agent Helium song song, QA `97.33%`) (2026-12-30)
+- **Khai thác 200 ảnh khó mới (`151→350` trong 994 ảnh 12 môn, `06-colab-training/flash_v4_7/mine_hard_lines_v48.py`):** 90 Vở viết tay + 70 Bảng xanh + 40 Đề cương/Bài tập → cắt 3.413 dòng, áp chốt lọc Helium QA (`conf >= 0.62`, `tb_ink <= 0.08`) giữ **1.312 dòng khó sạch**.
+- **9 agent Helium (`helium_ocr_labeler`, `Model: "flash"`) đọc song song toàn bộ 1.312 dòng trong ~7 phút:** Thu **`872` dòng sạch** (loại 425 dòng lỗi/rác), gồm **`607` dòng `hard_fixes` sửa trực tiếp cho Flash v4.7 (`69.6%` — gấp 4× đợt 1)**: **210 Vở viết tay + 216 Bảng xanh + 181 Đề cương/Bài tập**.
+- **Kiểm duyệt chéo độc lập (`dataset_qa_inspector`, 75 dòng mẫu):** **`73 / 75 = 97.33% ĐẠT`** (**Vở viết tay `25/25 = 100%`**, Bảng `96%`, Đề `96%`; đã vá 2 lỗi nhỏ QA chỉ ra). Đóng gói `v48_helium_gold_872.zip` lên Drive 5 TB (`02-tai-nguyen-huan-luyen/`).
+- **Tổng kho ảnh thật sạch QA `>= 97.33%` hiện có:** **`2.205` dòng** (**`775` dòng `hard_fixes`**) sẵn sàng cho **Flash v4.8**.
+
