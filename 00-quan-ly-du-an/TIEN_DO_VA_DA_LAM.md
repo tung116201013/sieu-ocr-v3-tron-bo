@@ -96,3 +96,10 @@
 - **Kiểm duyệt chéo độc lập (`dataset_qa_inspector`, 75 dòng mẫu):** **`73 / 75 = 97.33% ĐẠT`** (**Vở viết tay `25/25 = 100%`**, Bảng `96%`, Đề `96%`; đã vá 2 lỗi nhỏ QA chỉ ra). Đóng gói `v48_helium_gold_872.zip` lên Drive 5 TB (`02-tai-nguyen-huan-luyen/`).
 - **Tổng kho ảnh thật sạch QA `>= 97.33%` hiện có:** **`2.205` dòng** (**`775` dòng `hard_fixes`**) sẵn sàng cho **Flash v4.8**.
 
+## 11. Mốc hoàn thành Flash OCR v4.8 INT8 — Đột phá Chữ viết tay & Bảng xanh (2026-12-30)
+- **Huấn luyện trên Colab T4 GPU (`Colab_Train_Flash_v4_8_GPU.ipynb`, 12 epochs, best Epoch 11):** Warm-start `Flash v4.7` + 740 dòng KHÓ mới (507 `hard_fixes` Vở viết tay & Bảng xanh, nhân trọng số 4×/2×) + 1.130 dòng đợt 1 + 4.000 dòng Replay chống quên, đóng băng BatchNorm + LR `3.5e-5` + EMA.
+- **Kết quả đối chiếu trực tiếp `05-models/flash_v4.8_int8.onnx` (`6.56 MB`) vs `flash_v4.7_int8.onnx` (`06-colab-training/flash_v4_7/BAO_CAO_FLASH_V4_8.md`):**
+  - **`val_v48_hard` (132 dòng Vở viết tay + Bảng xanh):** CER giảm mạnh **`28.05% → 15.84%`** (**`-12.21%`**, giảm **`-43.5%`** lỗi tương đối!), WER giảm **`69.30% → 44.69%`**, lỗi dấu giảm **`8.55% → 7.83%`** (tỷ lệ sửa đúng tuyệt đối/lệch: **14 thắng / 1 thua**).
+  - **Giảm lỗi đồng loạt trên 6/6 tập thực tế:** `val_real12mon` **`0.97% → 0.91%`** (WER `4.39%`), `val_toan11` **`8.67% → 8.54%`** (WER `12.22%`), `val_viethtr` & `val_uit` **`11.17% → 11.00%`** (WER `33.93%`), `val_vnondb` **`19.07% → 18.46%`** (Dia `4.03%`, WER `51.16%`).
+
+

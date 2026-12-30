@@ -1,0 +1,13 @@
+{
+  "version": "4.8",
+  "arch": "FlashRepSVTRv48",
+  "warm_start": "flash_v4.7",
+  "qa_verified_real_lines": 2205,
+  "hard_fixes_added": 607,
+  "input_height": 48,
+  "stride_w": 4,
+  "num_classes": 270,
+  "int8_size_mb": 6.56,
+  "int8_sha256": "fb2b89429e8479f59875b71adc2451e0554109466bfd5a2da64011f9d8325e22",
+  "best_epoch": 11
+}
