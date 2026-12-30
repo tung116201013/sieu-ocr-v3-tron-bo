@@ -112,4 +112,4 @@
   - **`val_toan11` (200 dòng):** CER **`8.54% → 8.44%`**, lỗi dấu giảm mạnh **`2.26% → 1.82%`** (`-0.44%`), WER **`12.22% → 11.65%`**.
   - **`val_synth` (200 dòng):** CER **`0.98% → 0.90%`**, lỗi dấu **`1.60% → 1.34%`**, WER **`4.95% → 4.65%`**.
   - Đánh đổi nhỏ trên `val_real12mon` (`0.91% → 1.09%`), `val_viethtr/uit` (`11.00% → 11.13%`), `val_vnondb` (`18.46% → 18.88%`); trung bình 6 tập giảm từ `9.29% → 9.24%`.
-- **Tin mới cho chặng v5.1:** Bộ **`5CD-AI/VietHTR-Line` (60.247 dòng viết tay tiếng Việt)** vừa được duyệt quyền truy cập trên Hugging Face!
+- **Trạng thái `5CD-AI/VietHTR-Line`:** Metadata công khai xem được danh sách file, nhưng file `.parquet` vẫn báo `awaiting a review from the repo authors` (chờ tác giả duyệt).
