@@ -133,6 +133,9 @@
     "06-colab-training/flash_v4_7/train_v47_local.py": "1iU_tMFBzFaZhCpAcLXlpNREa8OJ3O3bP",
     "06-colab-training/flash_v4_7/Colab_DualTeacher_LineOCR_v48.ipynb": "10a869F8Wl-xrbuTRrLyCRMj530GHTck-",
     "06-colab-training/flash_v4_7/mine_hard_lines_v48.py": "1HreXX2QIEmR5KkWXL8_wD7UXgUpVgTb_",
-    "heavy:02-tai-nguyen-huan-luyen/v48_hard_crops_for_2teachers.zip": "1sUUpNsScov7a9JUqm6p9Ygxx8e74yDuh"
+    "heavy:02-tai-nguyen-huan-luyen/v48_hard_crops_for_2teachers.zip": "1sUUpNsScov7a9JUqm6p9Ygxx8e74yDuh",
+    "heavy:02-tai-nguyen-huan-luyen/v48_helium_gold_872.zip": "1ZkOg43SMchJaiQrWn7u0jS9tThE6NJFN",
+    "heavy:02-tai-nguyen-huan-luyen/v48_colab_train_bundle.zip": "14767gVp__IO9fAAxCuqlv_dPimj26BNa",
+    "06-colab-training/flash_v4_7/Colab_Train_Flash_v4_8_GPU.ipynb": "1SKvnHKmEaCFQBuWMZ1aqMGNgkFI2HPjJ"
   }
 }
