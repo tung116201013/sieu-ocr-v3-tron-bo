@@ -23,6 +23,20 @@ Tổng hợp các repo GitHub, model pretrained trên Hugging Face và dataset m
 
 ## 3. Dataset mở để huấn luyện & fine-tune
 
-- **[5CD-AI/Viet-OCR-VQA-flash2](https://huggingface.co/datasets/5CD-AI/Viet-OCR-VQA-flash2)** — Hơn 137.000 ảnh có chứa văn bản tiếng Việt kèm mô tả & QA (hữu ích cho đánh giá & dữ liệu đa dạng).
+- **[5CD-AI/Viet-OCR-VQA-flash2](https://huggingface.co/datasets/5CD-AI/Viet-OCR-VQA-flash2)** — Hơn 137.000 ảnh có chứa văn bản tiếng Việt kèm mô tả & QA (`gated=manual`).
 - **[daominhwysi/vietnamese-ocr](https://huggingface.co/datasets/daominhwysi/vietnamese-ocr)** — Dataset OCR tiếng Việt trên Hugging Face.
 - **[qhnhynmm/ViOCRVQA](https://github.com/qhnhynmm/ViOCRVQA)** — Bộ benchmark & dataset Vietnamese OCR-VQA.
+
+## 4. Kho tài nguyên mới cập nhật (đã kiểm tra trực tiếp HuggingFace API — 2026-12-30)
+
+### A. Công khai 100% — Tải được NGAY (`gated=False`)
+- **[ANZ-Innovation/OCeanpaRk-small-v1](https://huggingface.co/ANZ-Innovation/OCeanpaRk-small-v1)** *(Model)* — Fine-tune từ `tieubaoca/pp-ocrv6-medium-rec-vietnamese` trên chính bộ 60.247 dòng chữ viết tay `5CD-AI/VietHTR-Line`. Có thể tải về chấm đối chiếu trực tiếp & chưng cất kiến thức viết tay sang Flash.
+- **[tieubaoca/pp-ocrv6-medium-rec-vietnamese](https://huggingface.co/tieubaoca/pp-ocrv6-medium-rec-vietnamese)** *(Model)* — Pretrained PP-OCRv6 tiếng Việt cỡ trung.
+- **[DataStudio/OCR_handwritting_HAT2023](https://huggingface.co/datasets/DataStudio/OCR_handwritting_HAT2023)** *(Dataset parquet)* — Dữ liệu chữ viết tay tiếng Việt mức dòng & từ, tải trực tiếp không cần xin quyền.
+- **[Leo1903/meddiesOCR](https://huggingface.co/datasets/Leo1903/meddiesOCR)** *(Dataset)* — Bộ văn bản tiếng Việt chữ in A4 & bảng biểu (`meddies-ocr`).
+- **[wanderkid/UniMER_Dataset](https://huggingface.co/datasets/wanderkid/UniMER_Dataset)** *(Dataset)* — 1.061.791 công thức Toán → LaTeX (gồm 74.502 công thức viết tay HME100K + 8.834 CROHME + 158K Pix2tex + 820K ArXiv).
+
+### B. Gated (Cần bấm xin quyền trên Hugging Face)
+- **[GreenNode/VieDocOCR-Benchmark](https://huggingface.co/datasets/GreenNode/VieDocOCR-Benchmark)** *(Dataset, `gated=auto` — duyệt tự động tức thì)* — 12.700 trang tài liệu tiếng Việt (ViDocParse EMNLP 2026, MDP-VI 160 trang ảnh chụp/digital SGK & đề thi, Meddies đã review 2 lượt, VNOnDB).
+- **[5CD-AI/VietHTR-Line](https://huggingface.co/datasets/5CD-AI/VietHTR-Line)** *(Dataset, `gated=manual`)* — 60.247 dòng chữ viết tay tiếng Việt thật (59.247 train / 1.000 test, 1.27 GB).
+

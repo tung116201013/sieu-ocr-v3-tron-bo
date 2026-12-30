@@ -140,6 +140,7 @@
     "05-models/flash_v4.8_config.json": "1h9tsAEd-9iyb1bxzAXWBJjaDpVuqNHJY",
     "05-models/flash_v4.8_int8.onnx": "15IGZaJ8xtwxNtwUwAKRSuy1LYtZO0ejC",
     "05-models/flash_v4.8_vocab.txt": "1aIgMS22SdxUp4Y2XwZWHT9gGuS5pa9gx",
-    "06-colab-training/flash_v4_7/BAO_CAO_FLASH_V4_8.md": "1YXmtojntl2xzRV-MyoMZK2Z-_C7yW2yQ"
+    "06-colab-training/flash_v4_7/BAO_CAO_FLASH_V4_8.md": "1YXmtojntl2xzRV-MyoMZK2Z-_C7yW2yQ",
+    "06-colab-training/THAM_KHAO_MODEL_VA_DATASET.md": "113Qf_MKC2XrYeKHaenfFQtngVABs9OhY"
   }
 }
