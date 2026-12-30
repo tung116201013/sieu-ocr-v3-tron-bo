@@ -102,4 +102,14 @@
   - **`val_v48_hard` (132 dòng Vở viết tay + Bảng xanh):** CER giảm mạnh **`28.05% → 15.84%`** (**`-12.21%`**, giảm **`-43.5%`** lỗi tương đối!), WER giảm **`69.30% → 44.69%`**, lỗi dấu giảm **`8.55% → 7.83%`** (tỷ lệ sửa đúng tuyệt đối/lệch: **14 thắng / 1 thua**).
   - **Giảm lỗi đồng loạt trên 6/6 tập thực tế:** `val_real12mon` **`0.97% → 0.91%`** (WER `4.39%`), `val_toan11` **`8.67% → 8.54%`** (WER `12.22%`), `val_viethtr` & `val_uit` **`11.17% → 11.00%`** (WER `33.93%`), `val_vnondb` **`19.07% → 18.46%`** (Dia `4.03%`, WER `51.16%`).
 
-
+## 12. Mốc hoàn thành Flash OCR v5.0 INT8 — Tích hợp HAT2023 + Chưng cất OCeanpaRk/VieDocOCR (2026-12-30)
+- **Tài nguyên mới thu thập & kiểm duyệt Helium QA (`06-colab-training/THAM_KHAO_MODEL_VA_DATASET.md`):**
+  - `DataStudio/OCR_handwritting_HAT2023` (103.000 từ viết tay) → ghép dòng + lọc siêu chặt (`sim >= 0.90` + từ điển âm tiết) → **282 dòng viết tay siêu sạch**.
+  - `GreenNode/VieDocOCR-Benchmark` (`meddies` + `mdpvi`) chưng cất qua thầy `OCeanpaRk-small-v1` (62 MB) + `Flash v4.8` → Helium QA **`100.00% ĐẠT`** nhóm `AGREE` (254) + `meddies|DIA_FIX` (34) → **288 dòng in/dấu sạch tuyệt đối**.
+- **Huấn luyện trên Colab T4 GPU (`06-colab-training/flash_v5_0/Colab_Train_Flash_v5_0_GPU.ipynb`, 15 epochs, best Epoch 14):**
+  - **`05-models/flash_v5.0_int8.onnx` (`6.56 MB`, SHA256 `b4667b6c5eafe84d29e1b65f93eda68b4f4ae91023cb51711de9489b07b5471c`):**
+  - **`val_v48_hard` (Vở viết tay + Bảng xanh, 132 dòng):** CER phá mốc dưới 15% (**`15.84% → 14.99%`**, **`-0.85%`**), WER giảm **`44.69% → 43.65%`**.
+  - **`val_toan11` (200 dòng):** CER **`8.54% → 8.44%`**, lỗi dấu giảm mạnh **`2.26% → 1.82%`** (`-0.44%`), WER **`12.22% → 11.65%`**.
+  - **`val_synth` (200 dòng):** CER **`0.98% → 0.90%`**, lỗi dấu **`1.60% → 1.34%`**, WER **`4.95% → 4.65%`**.
+  - Đánh đổi nhỏ trên `val_real12mon` (`0.91% → 1.09%`), `val_viethtr/uit` (`11.00% → 11.13%`), `val_vnondb` (`18.46% → 18.88%`); trung bình 6 tập giảm từ `9.29% → 9.24%`.
+- **Tin mới cho chặng v5.1:** Bộ **`5CD-AI/VietHTR-Line` (60.247 dòng viết tay tiếng Việt)** vừa được duyệt quyền truy cập trên Hugging Face!
