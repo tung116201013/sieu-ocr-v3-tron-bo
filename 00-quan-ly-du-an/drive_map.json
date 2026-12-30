@@ -121,6 +121,7 @@
     "heavy:05-models/ppocrv5_server_det.onnx": "1Mir4j8Ph0lFgZ29GOil8Co9SHzC2HynX",
     "06-colab-training/flash_v4_6/__pycache__/sieu_ocr_preprocess.cpython-312.pyc": "1c2I-5eH4OZ48c7OgPazq5t9NDxgEA4C6",
     "heavy:02-tai-nguyen-huan-luyen/v47_150_oriented_photos.zip": "1npc5UM9bYk3r7jBkJTZoApQ3-zFGgAVH",
-    "06-colab-training/flash_v4_7/distill_dual_teacher_v47.py": "1WH1VFyAMfF2UlHDfgEOmGQs4XVR1S_O-"
+    "06-colab-training/flash_v4_7/distill_dual_teacher_v47.py": "1WH1VFyAMfF2UlHDfgEOmGQs4XVR1S_O-",
+    "06-colab-training/flash_v4_7/Colab_DualTeacher_LightOn_PaddleVL_12Mon.ipynb": "1h4RuNSmLJZ6BrFvaEXVMv6KWliCX1vLz"
   }
 }
