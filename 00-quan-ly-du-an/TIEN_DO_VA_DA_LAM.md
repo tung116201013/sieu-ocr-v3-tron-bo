@@ -82,4 +82,11 @@
   - **545 dòng** từ 150 ảnh chụp thật 12 môn (2 Thầy lớn `LightOnOCR-3-4B` + `PaddleOCR-VL-1.8`) — Helium QA **`97.33% ĐẠT`** (`73/75`, `OK 30/30 = 100%`, `FIX 43/45 = 95.56%`).
   - **302 dòng** từ 80 trang SGK Toán 11 (2 Thầy lớn + `PP-OCRv5_server_det`) — Helium QA **`97.87%`** nhóm đồng thuận (đã vá nốt 3/3 lỗi nhỏ).
   - **486 dòng** bổ sung từ 120 ảnh thật 12 môn (`GOLD_AGREE` VietOCR + Flash v4.6 + Từ điển 8.875 âm tiết) — Helium QA **`97.10% ĐẠT`**.
-  - Gồm **168 dòng `hard_fixes` siêu giá trị** sửa trực tiếp lỗi dấu/ký tự/chữ viết tay của Flash v4.6. Sẵn sàng chờ xác nhận của người dùng để huấn luyện Flash v4.7.
+  - Gồm **168 dòng `hard_fixes` siêu giá trị** sửa trực tiếp lỗi dấu/ký tự/chữ viết tay của Flash v4.6.
+
+## 9. Mốc hoàn thành Huấn luyện & Xuất Flash OCR v4.7 INT8 (2026-12-30)
+- **Huấn luyện (`06-colab-training/flash_v4_7/train_v47_local.py`):** Warm-start từ `Flash v4.6` best, đóng băng BatchNorm + LR êm `3e-5` (warmup + cosine) + trộn cân bằng 50/50 (1.130 dòng thật QA `>= 97.33%` + Replay 6 tập gốc), 4 chặng có `--resume`, đạt kỷ lục FP32 tại Epoch 3 (`score` giảm **`7.22% → 7.04%`**, `val_real12mon` giảm **`1.26% → 0.88%`**).
+- **Xuất mô hình & Đối chiếu trực tiếp (`05-models/flash_v4.7_int8.onnx`, `6.56 MB`, `25–39 ms/dòng`, báo cáo tại `06-colab-training/flash_v4_7/BAO_CAO_FLASH_V4_7.md`):**
+  - `val_real12mon` (203 dòng ảnh thật 12 môn): **CER `0.97%`**, **WER giảm `4.65% → 4.52%`** (sửa đúng tuyệt đối 9 dòng v4.6 sai như `ĐỀ SỐ 05`, `thiết bị`, `Hiện tượng`, `C. Bò.`).
+  - Giảm lỗi dấu trên **4/6 tập gốc**: `Toán 11` Dia **`1.88% → 1.83%`**, `VietHTR/UIT` CER **`11.20% → 11.17%`** (Dia **`4.37% → 4.30%`**), `VNOnDB` Dia **`4.29% → 4.19%`**, `Synth` CER **`0.95% → 0.93%`** (WER **`4.65% → 4.29%`**).
+

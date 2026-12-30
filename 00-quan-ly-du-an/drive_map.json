@@ -125,6 +125,11 @@
     "06-colab-training/flash_v4_7/Colab_DualTeacher_LightOn_PaddleVL_12Mon.ipynb": "1h4RuNSmLJZ6BrFvaEXVMv6KWliCX1vLz",
     "heavy:02-tai-nguyen-huan-luyen/v47_qa_verified_real_crops.zip": "1u_lrk55-1aPpvVS5GAoGh4PcBEhVreh-",
     "06-colab-training/flash_v4_7/Colab_Train_Flash_v4_7_GPU.ipynb": "1yNXuf7z-sB__N_AAoyhVEM9SNeZ2wKac",
-    "heavy:02-tai-nguyen-huan-luyen/v47_colab_train_bundle.zip": "1W-U2DcEaHqxXDXJC2-unT4c_rAT32T0g"
+    "heavy:02-tai-nguyen-huan-luyen/v47_colab_train_bundle.zip": "1W-U2DcEaHqxXDXJC2-unT4c_rAT32T0g",
+    "05-models/flash_v4.7_config.json": "1n0poxPLL6NDs9gzddHdA6WoXMKgK5FIb",
+    "05-models/flash_v4.7_int8.onnx": "14sv1AFms3zWYAR8KP6U6TBthVHCA9Vld",
+    "05-models/flash_v4.7_vocab.txt": "1YcWaU2KBeQdj5ND8Et9AJFt-hnIORQ48",
+    "06-colab-training/flash_v4_7/BAO_CAO_FLASH_V4_7.md": "1JtL5p01R8c2YYFHPsWCy44yuGAAxnm_E",
+    "06-colab-training/flash_v4_7/train_v47_local.py": "1iU_tMFBzFaZhCpAcLXlpNREa8OJ3O3bP"
   }
 }

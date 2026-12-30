@@ -1,0 +1,16 @@
+{
+  "version": "4.7",
+  "arch": "FlashRepSVTRv47",
+  "warm_start": "flash_v4.6",
+  "distilled_from": [
+    "LightOnOCR-3-4B",
+    "PaddleOCR-VL-1.8"
+  ],
+  "qa_verified_real_lines": 1333,
+  "input_height": 48,
+  "stride_w": 4,
+  "num_classes": 270,
+  "int8_size_mb": 6.56,
+  "int8_sha256": "777345f719ef39e28eed1154d02d98a54b47d90118a5f96196db83315f4d9de3",
+  "best_epoch": 3
+}
