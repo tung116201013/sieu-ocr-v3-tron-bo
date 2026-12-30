@@ -130,6 +130,8 @@
     "05-models/flash_v4.7_int8.onnx": "14sv1AFms3zWYAR8KP6U6TBthVHCA9Vld",
     "05-models/flash_v4.7_vocab.txt": "1YcWaU2KBeQdj5ND8Et9AJFt-hnIORQ48",
     "06-colab-training/flash_v4_7/BAO_CAO_FLASH_V4_7.md": "1JtL5p01R8c2YYFHPsWCy44yuGAAxnm_E",
-    "06-colab-training/flash_v4_7/train_v47_local.py": "1iU_tMFBzFaZhCpAcLXlpNREa8OJ3O3bP"
+    "06-colab-training/flash_v4_7/train_v47_local.py": "1iU_tMFBzFaZhCpAcLXlpNREa8OJ3O3bP",
+    "06-colab-training/flash_v4_7/Colab_DualTeacher_LineOCR_v48.ipynb": "10a869F8Wl-xrbuTRrLyCRMj530GHTck-",
+    "06-colab-training/flash_v4_7/mine_hard_lines_v48.py": "1HreXX2QIEmR5KkWXL8_wD7UXgUpVgTb_"
   }
 }
