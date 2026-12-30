@@ -125,6 +125,9 @@ def main():
     ap.add_argument("--lighton-jsonl", default="")
     ap.add_argument("--paddle-jsonl", default="")
     ap.add_argument("--out-dir", default="")
+    ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--end", type=int, default=0)
+    ap.add_argument("--append", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
@@ -176,6 +179,10 @@ def main():
     vocab_set = set(vocab.tokens)
 
     all_pages = sorted(set(lo_map.keys()) | set(pv_map.keys()))
+    if args.end > 0:
+        all_pages = all_pages[args.start : args.end]
+    elif args.start > 0:
+        all_pages = all_pages[args.start :]
     if args.limit > 0:
         all_pages = all_pages[: args.limit]
 
@@ -297,10 +304,10 @@ def main():
             print(f"[{args.mode}] {pi:03d}/{len(all_pages)} pages | lines={len(rows)} (consensus={n_consensus}, lo={n_lo_only}, pv={n_pv_only}, fixes={n_hard_fix}) | {time.time()-t0:.0f}s", flush=True)
 
     out_m = out_dir / f"train_{args.mode}_dual_teacher.jsonl"
-    with out_m.open("w", encoding="utf-8") as f:
+    with out_m.open("a" if args.append else "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    print(f"DONE [{args.mode}] -> {out_m} | total={len(rows)} | consensus={n_consensus} | hard_fixes={n_hard_fix}", flush=True)
+    print(f"DONE [{args.mode}] -> {out_m} | chunk_total={len(rows)} | consensus={n_consensus} | hard_fixes={n_hard_fix}", flush=True)
 
 
 if __name__ == "__main__":

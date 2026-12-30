@@ -75,6 +75,11 @@
   - Nâng cấp cắt dòng lên `PP-OCRv5_det` (`05-models/ppocrv5_mobile_det.onnx` `4.83 MB` trên GitHub/web + `ppocrv5_server_det.onnx` `88 MB` trên Drive 5 TB) kèm cắt xoay `minAreaRect`, gọt khe trắng `Valley Trim`, tách cột tự động và lọc rìa đen.
   - Hợp nhất nhận diện công thức Toán 2D → LaTeX (`05-models/pix2text_mfd_int8.onnx` `11.35 MB` + `pix2text_mfr_encoder_int8.onnx` `23.08 MB` + `pix2text_mfr_decoder_int8.onnx` `30.11 MB`), giữ nguyên khối phân số/căn thức không bị chặt vụn.
 
-
-
-
+## 8. Mốc hoàn thành Chuẩn bị dữ liệu thật Flash v4.7 — Chưng cất 2 Thầy lớn & Kiểm duyệt Helium QA >= 97% (2026-12-30)
+- **Notebook Colab GPU 1-click (`06-colab-training/flash_v4_7/Colab_DualTeacher_LightOn_PaddleVL_12Mon.ipynb`):** Tự tải `llama-server` CUDA `b13810` (~10 giây), chạy 2 Thầy lớn GGUF trực tiếp từ Drive 5 TB (`LightOnOCR-3-4B-Q8_0` 150/150 ảnh, 0 lỗi, 0 CJK + `PaddleOCR-VL-1.8-BF16` 150/150 ảnh, 0 lỗi) với Auto-Resume lưu tức thì từng ảnh lên `antigravity/02-tai-nguyen-huan-luyen/v47_teacher_outputs/`.
+- **Bộ lọc chưng cất sắt (`06-colab-training/flash_v4_7/distill_dual_teacher_v47.py`):** Cắt dòng 1:1 theo `PP-OCRv5_server_det.onnx` + `CamScanner Pro v3 / Top-Hat` + tách công thức 2D `Pix2Text MFD`, áp bộ chốt chống lệch dòng/mất chữ `Đ/đ`/LaTeX thô.
+- **Tổng hợp 1.333 dòng ảnh thật sạch tuyệt đối (`v47_qa_verified_real_crops.zip`, 8.85 MB trên Drive 5 TB `02-tai-nguyen-huan-luyen/`), đã qua subagent Helium QA (`dataset_qa_inspector`) kiểm duyệt trực quan đạt >= 97%:**
+  - **545 dòng** từ 150 ảnh chụp thật 12 môn (2 Thầy lớn `LightOnOCR-3-4B` + `PaddleOCR-VL-1.8`) — Helium QA **`97.33% ĐẠT`** (`73/75`, `OK 30/30 = 100%`, `FIX 43/45 = 95.56%`).
+  - **302 dòng** từ 80 trang SGK Toán 11 (2 Thầy lớn + `PP-OCRv5_server_det`) — Helium QA **`97.87%`** nhóm đồng thuận (đã vá nốt 3/3 lỗi nhỏ).
+  - **486 dòng** bổ sung từ 120 ảnh thật 12 môn (`GOLD_AGREE` VietOCR + Flash v4.6 + Từ điển 8.875 âm tiết) — Helium QA **`97.10% ĐẠT`**.
+  - Gồm **168 dòng `hard_fixes` siêu giá trị** sửa trực tiếp lỗi dấu/ký tự/chữ viết tay của Flash v4.6. Sẵn sàng chờ xác nhận của người dùng để huấn luyện Flash v4.7.
