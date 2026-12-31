@@ -8,7 +8,8 @@
     "04-binaries-linux-x64": "1B6hkOAYNhraoKulfqq8sREEPUdoMtvj3",
     "05-ocr-teacher-models": "1XTfETVM97HoGjePgoeOm0MUKft9Ddt73",
     "06-repo-sync": "1mg7dR7GIO5XLiqT52hq0uPITNELPlY1t",
-    "05-models": "1pgXVZbVb22NC4ULOvEhTxyrKbH2KBYBS"
+    "05-models": "1pgXVZbVb22NC4ULOvEhTxyrKbH2KBYBS",
+    "04-nghien-cuu-khoa-hoc": "11VtOPkHHK1kbVLz54ArOiesNShy2fHyC"
   },
   "files": {
     "AGENTS.md": "1VLPpqJQDDC7rC6C_gcMWcXOP74C_vFKe",
@@ -167,6 +168,7 @@
     "05-models/vitonefix_tiny_int8.onnx": "1LVZ3mPpYmoJ85ONlDF5bFttfs19Ym4SB",
     "06-colab-training/flash_v6_0/BAO_CAO_FLASH_V6_0.md": "1P4olNf3J6P1HvoDQ_-8o8ne8yiXeEtgD",
     "06-colab-training/flash_v6_0/eval_v60_vs_v52.json": "1f1VKgtDForinZosVLUj1Rr58gUsReKyS",
-    "06-colab-training/flash_v6_0/train_v60_history.jsonl": "1xR75hqM-PwaUQHctKyqhz5rw98hijpq8"
+    "06-colab-training/flash_v6_0/train_v60_history.jsonl": "1xR75hqM-PwaUQHctKyqhz5rw98hijpq8",
+    "heavy:04-nghien-cuu-khoa-hoc/kho_60_bai_bao_giam_loi_dau_pdf.zip": "1Up_R4Yl6tvuR-2v2YQUcU26yecpdOR8q"
   }
 }

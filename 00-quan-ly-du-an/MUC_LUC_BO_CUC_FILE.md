@@ -71,3 +71,4 @@ sieu-ocr-v3-tron-bo/
 | **`03-flash-models/`** | `1ateuukco0Ehx4h1Pms92H5WQNrNEpCiY` | `flash_crnn.pt`, `flash_ocr_*.onnx`, `flash_v4.{1,2}_{int8,fp32,best}.*`, **`flash_v4.3_int8.onnx` (6.56 MB)**, **`flash_v4.3_fp32.onnx` (17.74 MB)**, **`flash_v4.3_best.pt` (74 MB)** | ~302 MB |
 | **`04-binaries-linux-x64/`** | `1B6hkOAYNhraoKulfqq8sREEPUdoMtvj3` | `llama_cpp_bin_linux_x64.tar.gz`, `crispembed_patched_linux_x64.tar.gz` | ~18.3 MB |
 | **`05-ocr-teacher-models/`** | `1XTfETVM97HoGjePgoeOm0MUKft9Ddt73` | 4 thư mục model GGUF: `paddleocr-vl-1.8/` (1.73 GB), `xiaomi-ocr-0/` (1.70 GB), `lightonocr-3-4b/` (4.85 GB), `oxr-1.0/` (4.28 GB) | ~12.56 GB |
+| **`04-nghien-cuu-khoa-hoc/`** | *(trong `antigravity/`)* | `kho_60_bai_bao_giam_loi_dau_pdf.zip` (trọn bộ 60 file PDF gốc arXiv về giảm lỗi dấu thanh OCR tiếng Việt) | 153.7 MB |
