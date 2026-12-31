@@ -127,3 +127,12 @@
   - **`val_viethtr` & `val_uit`:** **`11.13% → 10.80%`** (`-0.33%`, phá mốc dưới 11%!).
   - **`val_vnondb`:** **`18.88% → 18.08%`** (`-0.80%`, Dia `4.20% → 4.11%`, WER `52.74% → 50.94%`).
   - **`val_synth`:** **`0.90% → 0.82%`** (WER `4.65% → 4.00%`).
+
+## 14. Mốc hoàn thành Flash OCR v5.2 INT8 — Chuyên trị Giảm Lỗi Dấu Thanh Tiếng Việt (2026-12-31)
+- **Kỹ thuật huấn luyện mới (`06-colab-training/flash_v5_2/Colab_Train_Flash_v5_2_GPU.ipynb`, giữ nguyên `6.56 MB INT8` trên Web):**
+  - Gắn đầu phụ **`Auxiliary Tone-Head` (8 lớp thanh điệu: sắc/huyền/hỏi/ngã/nặng/mũ-móc-đ/trơn)** chỉ chạy lúc train (`0.28× CTCLoss`, bỏ khi export ONNX) + **`Tone-Weighted CTC` (`1.35×` cho dòng giàu dấu khó)** + chọn Best Epoch ưu tiên mạnh lỗi dấu (`0.45 CER + 0.55 Dia`).
+  - Bổ sung **`+4.998` dòng chuyên trị dấu thanh (`06-colab-training/flash_v5_2/build_tone_dataset_v52.py`, Helium QA `30/30 = 100% ĐẠT`)**: 45% chữ IN HOA dấu kép + 35% cặp tối thiểu 6 thanh + 20% dòng chữ nhỏ 17–25px nền màu SGK (`v52_colab_train_bundle.zip`, `300.31 MB` trên Drive 5 TB).
+- **Kết quả đối chiếu `05-models/flash_v5.2_int8.onnx` (`6.56 MB`, Best Epoch 6/12, `06-colab-training/flash_v5_2/BAO_CAO_FLASH_V5_2.md`):**
+  - **Giảm lỗi dấu thanh trên 5/7 tập kiểm thử:** `val_v48_hard` (Vở + Bảng xanh) lỗi dấu **`8.57% → 7.50%`** (`-1.07%`!), CER **`13.91% → 13.43%`** (`-0.48%`, WER `40.28%`, **2 thắng / 0 thua**); `val_toan11` lỗi dấu **`1.71% → 1.55%`**; `val_viethtr/uit` lỗi dấu **`4.75% → 4.44%`**; `val_synth` CER **`0.82% → 0.66%`** (Dia **`1.34% → 1.13%`**).
+  - **Kiểm thử thực tế trên PDF Toán 11 (Trang 2 chữ HOA dấu kép):** tự sửa đúng ngay từ lõi Greedy `THẲNG → THẮNG`, `LỆ VĂN CƯỜNG → LÊ VĂN CƯỜNG`, `LỆ VĂN HIỆN → LÊ VĂN HIỆN`, `NGUYỂN → NGUYỄN`, `ChỦ → Chủ`.
+- **Nâng cấp giao diện Web `Siêu OCR Studio` (`index.html` trên Drive):** Xem trước Markdown + KaTeX, xuất `.txt`/`.md`/`.docx`, xem trực quan ảnh xử lý (`Gốc / Tiền xử lý / Khung cắt`), điều hướng PDF nhiều trang không tràn ngang trên mobile, chống CamScanner xử lý quá đà trên PDF/SGK (10/10 trang giữ nguyên màu).
