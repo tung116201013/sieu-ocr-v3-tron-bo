@@ -1,0 +1,308 @@
+{
+  "v6.0 raw": {
+    "val_v48_hard": {
+      "cer": 12.76,
+      "wer": 38.21,
+      "dia_err": 7.46,
+      "exact": 35.61,
+      "n": 132
+    },
+    "val_real12mon": {
+      "cer": 0.68,
+      "wer": 2.84,
+      "dia_err": 0.98,
+      "exact": 92.61,
+      "n": 203
+    },
+    "val_toan11": {
+      "cer": 8.46,
+      "wer": 11.79,
+      "dia_err": 1.49,
+      "exact": 61.5,
+      "n": 200
+    },
+    "val_viethtr": {
+      "cer": 10.62,
+      "wer": 32.58,
+      "dia_err": 3.97,
+      "exact": 7.5,
+      "n": 200
+    },
+    "val_uit": {
+      "cer": 10.62,
+      "wer": 32.58,
+      "dia_err": 3.97,
+      "exact": 7.5,
+      "n": 200
+    },
+    "val_vnondb": {
+      "cer": 18.58,
+      "wer": 51.57,
+      "dia_err": 3.89,
+      "exact": 4.0,
+      "n": 200
+    },
+    "val_synth": {
+      "cer": 0.73,
+      "wer": 3.13,
+      "dia_err": 1.03,
+      "exact": 87.5,
+      "n": 200
+    }
+  },
+  "v7.0 raw": {
+    "val_v48_hard": {
+      "cer": 12.36,
+      "wer": 37.05,
+      "dia_err": 6.72,
+      "exact": 35.61,
+      "n": 132
+    },
+    "val_real12mon": {
+      "cer": 0.79,
+      "wer": 3.61,
+      "dia_err": 1.06,
+      "exact": 90.15,
+      "n": 203
+    },
+    "val_toan11": {
+      "cer": 8.56,
+      "wer": 12.01,
+      "dia_err": 1.87,
+      "exact": 59.5,
+      "n": 200
+    },
+    "val_viethtr": {
+      "cer": 11.05,
+      "wer": 33.76,
+      "dia_err": 3.79,
+      "exact": 8.0,
+      "n": 200
+    },
+    "val_uit": {
+      "cer": 11.05,
+      "wer": 33.76,
+      "dia_err": 3.79,
+      "exact": 8.0,
+      "n": 200
+    },
+    "val_vnondb": {
+      "cer": 19.14,
+      "wer": 52.3,
+      "dia_err": 4.01,
+      "exact": 2.5,
+      "n": 200
+    },
+    "val_synth": {
+      "cer": 0.68,
+      "wer": 3.27,
+      "dia_err": 0.46,
+      "exact": 86.0,
+      "n": 200
+    }
+  },
+  "v7.0 + TF2 (OOD=0.78 only)": {
+    "val_v48_hard": {
+      "cer": 12.28,
+      "wer": 36.79,
+      "dia_err": 6.42,
+      "exact": 35.61,
+      "n": 132
+    },
+    "val_real12mon": {
+      "cer": 0.73,
+      "wer": 3.35,
+      "dia_err": 1.06,
+      "exact": 90.15,
+      "n": 203
+    },
+    "val_toan11": {
+      "cer": 8.52,
+      "wer": 11.86,
+      "dia_err": 1.76,
+      "exact": 60.5,
+      "n": 200
+    },
+    "val_viethtr": {
+      "cer": 10.99,
+      "wer": 33.26,
+      "dia_err": 3.7,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_uit": {
+      "cer": 10.99,
+      "wer": 33.26,
+      "dia_err": 3.7,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_vnondb": {
+      "cer": 19.14,
+      "wer": 51.89,
+      "dia_err": 3.94,
+      "exact": 2.5,
+      "n": 200
+    },
+    "val_synth": {
+      "cer": 0.66,
+      "wer": 3.27,
+      "dia_err": 0.41,
+      "exact": 86.0,
+      "n": 200
+    }
+  },
+  "v7.0 + TF2 (OOD=0.78, MG<0.22, RW>=0.88)": {
+    "val_v48_hard": {
+      "cer": 12.28,
+      "wer": 36.79,
+      "dia_err": 6.42,
+      "exact": 35.61,
+      "n": 132
+    },
+    "val_real12mon": {
+      "cer": 0.73,
+      "wer": 3.35,
+      "dia_err": 1.06,
+      "exact": 90.15,
+      "n": 203
+    },
+    "val_toan11": {
+      "cer": 8.52,
+      "wer": 11.86,
+      "dia_err": 1.76,
+      "exact": 60.5,
+      "n": 200
+    },
+    "val_viethtr": {
+      "cer": 10.99,
+      "wer": 33.26,
+      "dia_err": 3.7,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_uit": {
+      "cer": 10.99,
+      "wer": 33.26,
+      "dia_err": 3.7,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_vnondb": {
+      "cer": 19.11,
+      "wer": 51.79,
+      "dia_err": 3.9,
+      "exact": 2.5,
+      "n": 200
+    },
+    "val_synth": {
+      "cer": 0.66,
+      "wer": 3.27,
+      "dia_err": 0.41,
+      "exact": 86.0,
+      "n": 200
+    }
+  },
+  "v7.0 + TF2 (OOD=0.78, MG<0.28, RW>=0.85)": {
+    "val_v48_hard": {
+      "cer": 12.28,
+      "wer": 36.79,
+      "dia_err": 6.42,
+      "exact": 35.61,
+      "n": 132
+    },
+    "val_real12mon": {
+      "cer": 0.73,
+      "wer": 3.35,
+      "dia_err": 1.06,
+      "exact": 90.15,
+      "n": 203
+    },
+    "val_toan11": {
+      "cer": 8.52,
+      "wer": 11.86,
+      "dia_err": 1.76,
+      "exact": 60.5,
+      "n": 200
+    },
+    "val_viethtr": {
+      "cer": 10.97,
+      "wer": 33.19,
+      "dia_err": 3.68,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_uit": {
+      "cer": 10.97,
+      "wer": 33.19,
+      "dia_err": 3.68,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_vnondb": {
+      "cer": 19.08,
+      "wer": 51.67,
+      "dia_err": 3.85,
+      "exact": 2.5,
+      "n": 200
+    },
+    "val_synth": {
+      "cer": 0.66,
+      "wer": 3.27,
+      "dia_err": 0.41,
+      "exact": 86.0,
+      "n": 200
+    }
+  },
+  "v7.0 + TF2 (OOD=0.75, MG<0.30, RW>=0.82)": {
+    "val_v48_hard": {
+      "cer": 12.28,
+      "wer": 36.79,
+      "dia_err": 6.42,
+      "exact": 35.61,
+      "n": 132
+    },
+    "val_real12mon": {
+      "cer": 0.76,
+      "wer": 3.48,
+      "dia_err": 1.15,
+      "exact": 89.66,
+      "n": 203
+    },
+    "val_toan11": {
+      "cer": 8.52,
+      "wer": 11.86,
+      "dia_err": 1.76,
+      "exact": 60.5,
+      "n": 200
+    },
+    "val_viethtr": {
+      "cer": 10.98,
+      "wer": 33.19,
+      "dia_err": 3.7,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_uit": {
+      "cer": 10.98,
+      "wer": 33.19,
+      "dia_err": 3.7,
+      "exact": 8.5,
+      "n": 200
+    },
+    "val_vnondb": {
+      "cer": 19.08,
+      "wer": 51.64,
+      "dia_err": 3.85,
+      "exact": 2.5,
+      "n": 200
+    },
+    "val_synth": {
+      "cer": 0.66,
+      "wer": 3.27,
+      "dia_err": 0.41,
+      "exact": 86.0,
+      "n": 200
+    }
+  }
+}

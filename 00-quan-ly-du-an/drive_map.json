@@ -172,6 +172,9 @@
     "heavy:04-nghien-cuu-khoa-hoc/kho_60_bai_bao_giam_loi_dau_pdf.zip": "1Up_R4Yl6tvuR-2v2YQUcU26yecpdOR8q",
     "06-colab-training/flash_v7_0/Colab_Train_Flash_v7_0_GPU.ipynb": "1q_ieLXDD1T0kaUA3cJI_V9K-BhPc4KcV",
     "06-colab-training/flash_v7_0/model_v70.py": "1tC6tsKYMKKG8MpL536EA73BLxSkDcDzh",
-    "06-colab-training/flash_v7_0/vitonefix_v2.py": "1N-PFdV9RwiVV-_Q3HoWQgkSEV24sFRWi"
+    "06-colab-training/flash_v7_0/vitonefix_v2.py": "1N-PFdV9RwiVV-_Q3HoWQgkSEV24sFRWi",
+    "05-models/flash_v7.0_int8.onnx": "1Tqqn8cIgaJs7jeIXxbZYfoYry80xrFos",
+    "05-models/vitonefix_v2_int8.onnx": "1-eshU_WkBhwDDuBPDTv90hrOJcnr0aGy",
+    "06-colab-training/flash_v7_0/eval_v70_sweep.json": "1390se26NYBDGsmGOhX47-MynUw4FPLFm"
   }
 }
