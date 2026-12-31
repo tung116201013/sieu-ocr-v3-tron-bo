@@ -136,3 +136,17 @@
   - **Giảm lỗi dấu thanh trên 5/7 tập kiểm thử:** `val_v48_hard` (Vở + Bảng xanh) lỗi dấu **`8.57% → 7.50%`** (`-1.07%`!), CER **`13.91% → 13.43%`** (`-0.48%`, WER `40.28%`, **2 thắng / 0 thua**); `val_toan11` lỗi dấu **`1.71% → 1.55%`**; `val_viethtr/uit` lỗi dấu **`4.75% → 4.44%`**; `val_synth` CER **`0.82% → 0.66%`** (Dia **`1.34% → 1.13%`**).
   - **Kiểm thử thực tế trên PDF Toán 11 (Trang 2 chữ HOA dấu kép):** tự sửa đúng ngay từ lõi Greedy `THẲNG → THẮNG`, `LỆ VĂN CƯỜNG → LÊ VĂN CƯỜNG`, `LỆ VĂN HIỆN → LÊ VĂN HIỆN`, `NGUYỂN → NGUYỄN`, `ChỦ → Chủ`.
 - **Nâng cấp giao diện Web `Siêu OCR Studio` (`index.html` trên Drive):** Xem trước Markdown + KaTeX, xuất `.txt`/`.md`/`.docx`, xem trực quan ảnh xử lý (`Gốc / Tiền xử lý / Khung cắt`), điều hướng PDF nhiều trang không tràn ngang trên mobile, chống CamScanner xử lý quá đà trên PDF/SGK (10/10 trang giữ nguyên màu).
+
+## 15. Mốc hoàn thành Flash OCR v6.0 INT8 + ViToneFix-Tiny INT8 — Kiến trúc mới trị tận gốc lỗi dấu (7/7 Thắng Tuyệt Đối, 2026-12-31)
+- **Kiến trúc mới (`06-colab-training/flash_v6_0/model_v60.py`, `FlashRepSVTRv6`, `9.08 MB INT8`):**
+  - **`ZoneAwareHeightPool` (3 tầng dọc, ACCV 2026):** Tách riêng 3 dải Trên (dấu thanh/mũ) – Giữa (thân chữ) – Dưới (dấu nặng) thay cho `mean(dim=2)` mù quáng, khởi tạo Zero-Conv chuẩn ControlNet giữ 100% trọng số warm-start từ `v5.2`.
+  - **`LocalDiacriticConv` (`DWConv 1×7`, PP-OCRv6 2026)** + Training-only **`SGM`** (SVTRv2) + **`Auxiliary Tone-Head`** (8 lớp thanh điệu, bỏ hoàn toàn khi export ONNX).
+- **Mô hình sửa dấu ngữ cảnh siêu nhẹ (`06-colab-training/flash_v6_0/vitonefix_tiny.py`, `05-models/vitonefix_tiny_int8.onnx`, `1.03 MB INT8`, `+1–3 ms/dòng`):**
+  - Conv-Transformer 3 tầng (`DynamicSelfAttention` chuẩn ONNX), khóa an toàn OOD-only (`old_w not in am_tiet_vi`, `new_w in am_tiet_vi`, cùng chữ gốc không dấu, `conf >= 0.80`) → 0% sửa lố trên trang sạch.
+- **Kết quả 3 chiều (`v5.2` → `v6.0` → `v6.0 + ViToneFix-Tiny OOD>=0.80`, `06-colab-training/flash_v6_0/BAO_CAO_FLASH_V6_0.md`):**
+  - **7/7 tập kiểm thử ĐỀU giảm lỗi dấu mạnh mẽ:**
+    - `val_v48_hard` (Vở + Bảng xanh): CER **`13.43% → 12.76% → 12.47%`**, Lỗi dấu **`7.50% → 7.46% → 6.29%`** (`-1.21%`!).
+    - `val_real12mon` (12 môn thật): CER **`0.88% → 0.68% → 0.65%`** (kỷ lục mới!), Lỗi dấu **`1.42% → 0.98% → 0.98%`** (dưới 1%!).
+    - `val_toan11` (SGK Toán 11): CER **`8.51% → 8.46% → 8.37%`**, Lỗi dấu **`1.55% → 1.49% → 1.27%`**.
+    - `val_viethtr` & `val_uit`: CER **`11.03% → 10.62% → 10.48%`**, Lỗi dấu **`4.44% → 3.97% → 3.64%`**.
+    - `val_vnondb`: Lỗi dấu **`4.35% → 3.89% → 3.75%`**; `val_synth`: Lỗi dấu **`1.13% → 1.03% → 0.93%`**.

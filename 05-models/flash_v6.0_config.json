@@ -1,0 +1,13 @@
+{
+  "version": "6.0",
+  "arch": "FlashRepSVTRv6 (ZoneAware3Strip + DWConv1x7 + SGM + ToneHead)",
+  "warm_start": "flash_v5.2",
+  "input_height": 48,
+  "stride_w": 4,
+  "num_classes": 270,
+  "int8_size_mb": 9.08,
+  "int8_sha256": "c6516b5b311129d22cd8445cca18f53f73ec9a1dcdddb3e1afd87c6159e45ad5",
+  "vitonefix_int8_size_mb": 1.03,
+  "vitonefix_int8_sha256": "165c94cf24e0a0a9c50be8cd44032d320e3ae95f06089e26a6d25edb6fbfc15d",
+  "best_epoch": 6
+}
