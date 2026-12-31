@@ -169,6 +169,9 @@
     "06-colab-training/flash_v6_0/BAO_CAO_FLASH_V6_0.md": "1P4olNf3J6P1HvoDQ_-8o8ne8yiXeEtgD",
     "06-colab-training/flash_v6_0/eval_v60_vs_v52.json": "1f1VKgtDForinZosVLUj1Rr58gUsReKyS",
     "06-colab-training/flash_v6_0/train_v60_history.jsonl": "1xR75hqM-PwaUQHctKyqhz5rw98hijpq8",
-    "heavy:04-nghien-cuu-khoa-hoc/kho_60_bai_bao_giam_loi_dau_pdf.zip": "1Up_R4Yl6tvuR-2v2YQUcU26yecpdOR8q"
+    "heavy:04-nghien-cuu-khoa-hoc/kho_60_bai_bao_giam_loi_dau_pdf.zip": "1Up_R4Yl6tvuR-2v2YQUcU26yecpdOR8q",
+    "06-colab-training/flash_v7_0/Colab_Train_Flash_v7_0_GPU.ipynb": "1q_ieLXDD1T0kaUA3cJI_V9K-BhPc4KcV",
+    "06-colab-training/flash_v7_0/model_v70.py": "1tC6tsKYMKKG8MpL536EA73BLxSkDcDzh",
+    "06-colab-training/flash_v7_0/vitonefix_v2.py": "1N-PFdV9RwiVV-_Q3HoWQgkSEV24sFRWi"
   }
 }
