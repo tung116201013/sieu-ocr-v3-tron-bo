@@ -159,6 +159,7 @@
     "05-models/flash_v5.2_int8.onnx": "1UidqiUQxM9EZgEDMKf1oUq-hvswaQW2O",
     "05-models/flash_v5.2_vocab.txt": "19mDjZLqLi6hfDPCbnb8WjRzzMyI41rHc",
     "06-colab-training/flash_v5_2/BAO_CAO_FLASH_V5_2.md": "1_r4cfzKQPporvfLSW3FxnVKABVV5kOAs",
-    "06-colab-training/flash_v5_2/eval_v52_vs_v51.json": "1qrtmdSzU5e3DH0tbZynmPKJgOcUFoUvW"
+    "06-colab-training/flash_v5_2/eval_v52_vs_v51.json": "1qrtmdSzU5e3DH0tbZynmPKJgOcUFoUvW",
+    "heavy:02-tai-nguyen-huan-luyen/v60_colab_train_bundle.zip": "1rPcREwwTYuc9-lefqMip2FawOu7Qcgkt"
   }
 }
