@@ -183,6 +183,8 @@
     "06-colab-training/flash_v7_0/eval_v70_final.json": "1NHmMWDDwODa-uSQK6tg_XIA1lYNxllBy",
     "06-colab-training/flash_v7_0/train_v70_cooldown_history.jsonl": "1NhGR3WTWhcdkkBC_kzXwB7-I6XMIwD6N",
     "07-nghien-cuu-khoa-hoc/NGHIEN_CUU_TOAN_DIEN_V8_BO_CUC_CONG_THUC_SLM.md": "1juS1RRR-B3b9U1HPfg1pgSxzisPRmtNx",
-    "05-models/pp_doclayout_s.onnx": "1xOIJOmply-lbOfOeCMERMvAuLI2yW5fe"
+    "05-models/pp_doclayout_s.onnx": "1xOIJOmply-lbOfOeCMERMvAuLI2yW5fe",
+    "06-colab-training/vicorrect_nano/Colab_Distill_ViCorrect_Nano_SLM.ipynb": "1eM0cmjpKEVLo093mOQ3Pm-Lqe7ABMhcb",
+    "06-colab-training/vicorrect_nano/vicorrect_nano.py": "1RqqESOFm24uXq2uBtS7JViE4UtqVQ8dn"
   }
 }
