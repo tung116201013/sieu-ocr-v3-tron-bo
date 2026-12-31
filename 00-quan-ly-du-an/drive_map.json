@@ -175,6 +175,7 @@
     "06-colab-training/flash_v7_0/vitonefix_v2.py": "1N-PFdV9RwiVV-_Q3HoWQgkSEV24sFRWi",
     "05-models/flash_v7.0_int8.onnx": "1Tqqn8cIgaJs7jeIXxbZYfoYry80xrFos",
     "05-models/vitonefix_v2_int8.onnx": "1-eshU_WkBhwDDuBPDTv90hrOJcnr0aGy",
-    "06-colab-training/flash_v7_0/eval_v70_sweep.json": "1390se26NYBDGsmGOhX47-MynUw4FPLFm"
+    "06-colab-training/flash_v7_0/eval_v70_sweep.json": "1390se26NYBDGsmGOhX47-MynUw4FPLFm",
+    "06-colab-training/flash_v7_0/Colab_Resume_Flash_v7_0_Cooldown.ipynb": "1bCbSees8hj83y7o1LAGUC9Nwq9fhVb7q"
   }
 }
