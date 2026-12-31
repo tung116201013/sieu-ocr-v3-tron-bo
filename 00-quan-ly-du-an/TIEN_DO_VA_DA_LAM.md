@@ -150,3 +150,12 @@
     - `val_toan11` (SGK Toán 11): CER **`8.51% → 8.46% → 8.37%`**, Lỗi dấu **`1.55% → 1.49% → 1.27%`**.
     - `val_viethtr` & `val_uit`: CER **`11.03% → 10.62% → 10.48%`**, Lỗi dấu **`4.44% → 3.97% → 3.64%`**.
     - `val_vnondb`: Lỗi dấu **`4.35% → 3.89% → 3.75%`**; `val_synth`: Lỗi dấu **`1.13% → 1.03% → 0.93%`**.
+
+## 16. Mốc hoàn thành Flash OCR v7.0 Final (Ep9) + ViToneFix v2 INT8 — Kỷ lục lịch sử từ 60 bài báo khoa học (2026-12-31)
+- **Nghiên cứu 60 bài báo khoa học (`07-nghien-cuu-khoa-hoc/TONG_HOP_60_BAI_BAO_GIAM_LOI_DAU.md`, 60 PDF `153.7 MB` trên Drive 5 TB):**
+  - **`FlashRepSVTRv7` (`05-models/flash_v7.0_int8.onnx`, `9.66 MB`, Best Epoch 9 sau hạ nhiệt Cosine):** `HighFreqStemBoost` + `HorizontalFRM3Strip` + `DCTC` + `GTC-NRTR` + `KD-LTR` + `+2.400` dòng *Counterfactual Diacritic Twins*.
+  - **`ViToneFix v2` (`05-models/vitonefix_v2_int8.onnx`, `1.00 MB`, `92.76%` dev accuracy):** `DynamicClozeAttention` (ABINet mask đường chéo) + `Dilated TCN (1,2,4)` + `Factored Tone/Mod Heads` (`6×3`) + 150 cặp *Round-Trip Error Mining* + **Visual Margin Gate ($\Delta p < 0.28$, `RW >= 0.85`)** phá bẫy *Real-Word Error*.
+- **Kết quả đối chiếu (`06-colab-training/flash_v7_0/BAO_CAO_FLASH_V7_0_FINAL.md`):**
+  - **`val_v48_hard` (Vở viết tay + Bảng xanh):** CER **`12.76% → 12.39%`**, Lỗi dấu **`7.46% → 5.85% (v7.0) → 5.41% (v7.0+TF2)`** (`-2.05%` vs v6.0 raw — phá mốc dưới 5.5%!).
+  - **`val_real12mon` (12 môn thật):** CER **`0.68% → 0.59%`**, Lỗi dấu **`0.98% → 0.71%`** (kỷ lục lịch sử dưới 0.60% CER / 0.72% lỗi dấu!).
+  - **`val_viethtr/uit`:** Lỗi dấu **`3.97% → 3.83%`**; **`val_vnondb`:** Lỗi dấu **`3.89% → 3.53%`**; **`val_synth`:** CER **`0.73% → 0.63%`**, Lỗi dấu **`1.03% → 0.52%`**.

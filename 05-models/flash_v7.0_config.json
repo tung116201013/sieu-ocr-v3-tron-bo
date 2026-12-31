@@ -1,0 +1,7 @@
+{
+  "version": "7.0-final",
+  "arch": "FlashRepSVTRv7 + ViToneFix v2 (Visual Margin Gate)",
+  "best_epoch": 9,
+  "int8_size_mb": 9.66,
+  "int8_sha256": "ad03d3d1d0860ad056822b8345255a4c92ae64d2fe44443dd387aee3acee8434"
+}
