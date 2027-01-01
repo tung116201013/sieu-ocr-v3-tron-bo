@@ -187,6 +187,10 @@
     "06-colab-training/vicorrect_nano/Colab_Distill_ViCorrect_Nano_SLM.ipynb": "1eM0cmjpKEVLo093mOQ3Pm-Lqe7ABMhcb",
     "06-colab-training/vicorrect_nano/vicorrect_nano.py": "1RqqESOFm24uXq2uBtS7JViE4UtqVQ8dn",
     "05-models/vicorrect_nano_int8.onnx": "17RwmRQoXy-FGReE0u_I3oVFUvo-bCpxy",
-    "05-models/vicorrect_nano_vocab.json": "1rQwsAmoKjdj3kW1FfaqIbNVocvCaSONw"
+    "05-models/vicorrect_nano_vocab.json": "1rQwsAmoKjdj3kW1FfaqIbNVocvCaSONw",
+    "05-models/slanet_plus.onnx": "1XcuoLADZ2kq25tXRJYtMIDlv5LrkbLIi",
+    "05-models/slanet_plus_meta.yml": "1kmSSiUGREg_z9gzAXmI4stj07Egt_Dpp",
+    "06-colab-training/v8_specialists/Colab_Train_V8_Phase3_Specialists.ipynb": "1PINHLOa7cCkQ4zUATTpm3__u2J5cE7ZY",
+    "06-colab-training/v8_specialists/train_v8_specialists.py": "1QDdsrXY4c7OsK1B9xcHfhopmVM8LCcqB"
   }
 }
