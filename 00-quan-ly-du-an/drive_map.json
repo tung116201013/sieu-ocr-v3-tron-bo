@@ -192,6 +192,8 @@
     "05-models/slanet_plus_meta.yml": "1kmSSiUGREg_z9gzAXmI4stj07Egt_Dpp",
     "06-colab-training/v8_specialists/Colab_Train_V8_Phase3_Specialists.ipynb": "1PINHLOa7cCkQ4zUATTpm3__u2J5cE7ZY",
     "06-colab-training/v8_specialists/train_v8_specialists.py": "1QDdsrXY4c7OsK1B9xcHfhopmVM8LCcqB",
-    "05-models/style_router_nano_int8.onnx": "1suV6lFgmkYpl1ESWxIqVnsEYcKR3qP6A"
+    "05-models/style_router_nano_int8.onnx": "1suV6lFgmkYpl1ESWxIqVnsEYcKR3qP6A",
+    "05-models/flash_v8_htr_int8.onnx": "1IPMSTqPz0IuKSlGK1VM3tkDrRxAqVdAY",
+    "05-models/flash_v8_printed_int8.onnx": "13Y88HMPRz6nLw5-wLJYOeHHIrgbkJ7Dk"
   }
 }
