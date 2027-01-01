@@ -14,3 +14,8 @@ description: Luật dự án Siêu OCR (gọn tối đa cho Prompt Caching).
 3. **Subagent & Vận hành:**
    - Subagent thấp nhất: **Gemini Helium (`Model: "flash"`)**. **Cấm:** `Gemini Hydrogen` (`flash_lite`) và `Claude Sonnet 5.5`. Chỉ dùng `Claude Opus 5.5` / `Gemini Carbon` khi thật sự kẹt.
    - Không dùng `nohup`; sửa lỗi ngay khi gặp; giữ thông báo trung gian ngắn gọn để tiết kiệm hạn mức.
+4. **Chống ghi đè khi chạy 2 phiên song song (OCR vs Web API/AI Chat/Bảo mật):**
+   - **Phân vùng thư mục:** Phiên OCR sở hữu `04-du-lieu/`, `05-models/`, `06-colab-training/`, `07-nghien-cuu-khoa-hoc/` và `00-quan-ly-du-an/TIEN_DO_VA_DA_LAM.md`. Phiên Web API/AI Chat/Bảo mật sở hữu riêng **`08-web-api-chat-baomat/`** (ghi tiến độ vào `08-web-api-chat-baomat/TIEN_DO_WEB_API_BAOMAT.md`), **cấm chạm** vào các thư mục OCR.
+   - **Git:** Trước khi commit/chạy `sync_all.py`, luôn chạy `git pull --rebase origin main`.
+   - **File `index.html` chung trên Drive (`1PiNX-IcRa47cvJ8-ICDmvZsrzvaRM6_Y` — CẤM đưa lên GitHub):** Trước khi sửa **BẮT BUỘC tải bản mới nhất từ Drive** (`gdrive readonly download 1PiNX-IcRa47cvJ8-ICDmvZsrzvaRM6_Y`), chỉ vá đúng vùng mình phụ trách (Phiên OCR chỉ sửa `<script id="ocr-eng">` & `<script id="ocr-post">`; Phiên API/Chat/Bảo mật **cấm sửa 2 thẻ script OCR đó**), kiểm tra `node --check` rồi mới `gdrive mutate update`.
+
