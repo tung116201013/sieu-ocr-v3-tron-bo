@@ -199,6 +199,9 @@
     "06-colab-training/v9_step1_preproc/Colab_V9_Step1_Preproc_Distill.ipynb": "1dcpbP8m5O3lJdVYkjW1ls6TReZhCwZOH",
     "06-colab-training/v9_step1_preproc/distill_det_diacritic_v9.py": "1CaYcIn_-FgHMxtElqg1LByRiXu_Sjum7",
     "06-colab-training/v9_step1_preproc/train_flashclean_v2.py": "1k-IcfiLsXfysbaMF26SEdBqP_HuVoidv",
-    "05-models/flash_clean_v2_int8.onnx": "1YOaLRyukCiOJiIp38ba8KMmaKxxvW_sD"
+    "05-models/flash_clean_v2_int8.onnx": "1YOaLRyukCiOJiIp38ba8KMmaKxxvW_sD",
+    "06-colab-training/v9_step2_teachers/Colab_V9_Step2_3Teachers_And_RouterV2.ipynb": "1jCV3MN0fQ5tHHRh881uUdKbfPOMH0DCj",
+    "06-colab-training/v9_step2_teachers/run_3teachers_consensus.py": "1nR3zFHwN0jOdhJ57OZWf24ULiXHdIQ3h",
+    "06-colab-training/v9_step2_teachers/train_style_router_v2.py": "14tM96NqC-iXTBFhjVA6Y864Dl48rxdFv"
   }
 }
