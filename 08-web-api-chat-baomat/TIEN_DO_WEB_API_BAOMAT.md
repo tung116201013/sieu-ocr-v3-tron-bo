@@ -31,3 +31,12 @@
   - Thêm `EXP.ct`, `EXK.ct`, `exThinkKw` (`reasoning_effort`), màu khóa và 17 regex tiền tố `ct:` vào `index.html` (giữ nguyên tuyệt đối `<script id="ocr-eng">` và `<script id="ocr-post">`), cùng route dự phòng `/px/ct` vào `api-worker.js`.
   - Đã kiểm tra `node --check` đạt 100% (66/66 khối `<script>` JS + `api-worker.js`) và test thực tế `GET /v1/models` (13 model, 1M context) + `POST /v1/chat/completions` (streaming, CORS `*`, `reasoning_effort`).
   - Đã upload `index.html` và `api-worker.js` bản sửa vào thư mục `Dobai/Web_API_Chat_BaoMat_BanSua/` (`1xswJbAMm_SGPFqjI28oYnppNWcdGRcI9`) để tải về deploy Cloudflare.
+- **01/01/2027 — Triển khai Bảo mật Toàn diện & Hệ thống API Gateway v2 (LIVE trên Cloudflare):**
+  - **Backend (`tung116201013/dobai-api` → tự deploy lên `dobai-api.bh13.workers.dev`):**
+    - Thêm `gw-profiles.js` (hồ sơ chuẩn hóa 26 nhà cung cấp API theo tài liệu Drive: múi giờ reset `PT`/`UTC`/`VN23`/`MONTHLY`, model sống Groq/CF/Pollinations/Netlify 1, bảo vệ CodexToken sàn `300.000` token + cấm auto-probe + `GET /gw/ct/usage` 0 token, Exa `type: "lite"`, Jina cache 6h, Pixabay cache 24h, Unsplash `trackDl` server-side, Cloudmersive chặn `>3.5 MB`).
+    - Thêm `gw-engine.js` (Key Vault mã hóa **AES-256-GCM** bằng secret `VAULT_MASTER_KEY`, Smart Scheduler v2 chấm điểm đa tiêu chí + Circuit Breaker 4 cấp + Server-Side Failover, Zero-Latency SSE/JSON Telemetry ghi 5 bảng D1 mới `api_keys_vault`, `api_key_state`, `api_req_log`, `api_stats_hourly`, `api_user_quota`).
+    - Siết Strict CORS theo `SITE_ORIGIN` (chặn `403` origin lạ, bỏ `withStar()` trên `/px/`), bắt buộc đăng nhập cho `/gw/*` & `POST /api/shared/*`, sửa lỗi chèn trùng `sobs`, thêm binding `AI` vào `wrangler.jsonc`.
+    - Đã nạp `VAULT_MASTER_KEY` (Worker `secret_text`) và mã hóa AES-256-GCM toàn bộ **38/38 khóa API** vào D1 `dobai-db`.
+  - **Frontend Zero-Secret (`Dobai/Web_API_Chat_BaoMat_BanSua/index.html`, ID `1wNbUVMdu3Kj8-Y5TMdQM11gktRLJZcpw`):**
+    - Cắt sạch **37/37 khóa API** ngoài vùng OCR (giữ nguyên 100% SHA-256 của `<script id="ocr-eng">` và `<script id="ocr-post">`; riêng `LY.key` nằm trong `ocr-eng` để phiên OCR xử lý theo luật phân vùng).
+    - Trỏ toàn bộ API về `/gw/*`, gắn **Trung tâm API & Key Vault v2** (`window.DOBAI_GW_V2.open()`), pass `node --check` 67/67 khối JS.
