@@ -16,6 +16,8 @@
 | **Nâng cấp & huấn luyện Flash v4.1 (`FlashRepSVTR`, H=48px)** | ✅ Hoàn tất | Warm-start 352/352 key OpenOCR `RepSVTR` (4.62M), train 920 steps CPU; **Toán 11 CER `101.13% → 7.02%`** (sai dấu `1.21%`), **Synth CER `0.63%`**, **VietHTR CER `39.50%`**; xuất `05-models/flash_v4.1_int8.onnx` (`6.52 MB` Selective INT8) & báo cáo `02-bao-cao/BAO_CAO_HUAN_LUYEN_FLASH_V4_1.md` |
 | **Nâng cấp Flash v4.2 Document Engine (SGM + 10-Module ONNX)** | ✅ Hoàn tất | Train 706 steps trên **40,165 dòng đa miền** (270 vocab + 40 ký hiệu Toán/Lý/Hóa + SGM); tích hợp đủ 10 module ONNX xuất `.md` & `.txt` sạch tại `02-bao-cao/demo_flash_v4_2_doc_ocr/` |
 | **Đột phá Flash v4.3 (`T=W/4` + Stroke Enhancement)** | ✅ Hoàn tất | Bỏ pool ngang (`T=W/4`, vẫn **6.56 MB** INT8), train liên tục ~750 steps; **`hw_0` CER `20.0% → 2.67%`** (sai dấu `0%`), **`hw_1` `19.7% → 7.58%`**, **VietHTR/UIT `37.95% → 13.43%` (-65%)**, **VNOnDB `75.5% → 28.34%` (-62%)**, **Toán/Lý/Hóa `2.77%`**; xuất `05-models/flash_v4.3_int8.onnx` & `02-bao-cao/BAO_CAO_FLASH_V4_3.md` |
+| **Siêu OCR v9.0 — Đợt 1 (9 bản vá Web + E2E Harness) & Đợt 2 (2 Giáo sư Độc lập Full-Page + Khóa Eval)** | ✅ Hoàn tất code & kiểm định | Vá 9 lỗi nghiêm trọng Web `<script id="ocr-eng">` (`CACHE_NAME=v9`, Unicode `\p{L}\p{N}`, `1600px` + `+42%/+20%` unclip + ink valley, mask hình vẽ bảng phấn, tách LEFT/RIGHT công thức, sửa SLANet_plus); dựng `03-ma-nguon-ocr3/eval_e2e_v9_harness.py` & pipeline Colab T4 `06-colab-training/v9_batch2_fullpage_teachers/` (Qwen3-VL-8B + PaddleOCR-VL-1.8, ROVER NFC giữ dấu, khóa `test_locked` 0% page leakage) |
+
 
 ---
 
