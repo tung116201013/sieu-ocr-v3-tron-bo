@@ -231,16 +231,49 @@ def export_specialist_int8(model: nn.Module, out_path: Path):
     print(f"[Specialist Export] {out_path.name}: {out_path.stat().st_size/1048576:.2f} MB | out={o[0].shape}", flush=True)
 
 
+def ctc_greedy_decode(logits_tbc: np.ndarray, vocab: List[str]) -> List[str]:
+    # logits_tbc: [T, B, C]
+    preds = logits_tbc.argmax(axis=-1)  # [T, B]
+    T, B = preds.shape
+    outs = []
+    for b in range(B):
+        chars, prev = [], 0
+        for t in range(T):
+            idx = int(preds[t, b])
+            if idx != 0 and idx != prev and idx < len(vocab):
+                chars.append(vocab[idx])
+            prev = idx
+        outs.append("".join(chars))
+    return outs
+
+
+def char_error_rate(pred: str, gold: str) -> Tuple[int, int]:
+    a, b = pred, gold
+    la, lb = len(a), len(b)
+    if lb == 0:
+        return la, 1
+    dp = list(range(lb + 1))
+    for i in range(1, la + 1):
+        prev, dp[0] = dp[0], i
+        for j in range(1, lb + 1):
+            cur = dp[j]
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            dp[j] = min(dp[j] + 1, dp[j - 1] + 1, prev + cost)
+            prev = cur
+    return dp[lb], lb
+
+
 def train_specialist(
     name: str,
     rows: List[Tuple[str, str]],
+    val_rows: List[Tuple[str, str]],
     vocab: List[str],
     base_ckpt: Path,
     out_dir: Path,
     device: str,
-    epochs: int = 5,
-    batch_size: int = 32,
-    lr: float = 1.5e-4,
+    epochs: int = 6,
+    batch_size: int = 24,
+    lr: float = 1.2e-4,
     htr_aug: bool = False,
     dry_run: bool = False,
 ):
@@ -249,43 +282,78 @@ def train_specialist(
     char2idx = {c: i for i, c in enumerate(vocab) if c}
     model = FlashRepSVTRv7(num_classes=len(vocab), use_sgm=False, use_gtc=False).to(device)
     if base_ckpt.exists() and not dry_run:
-        sd = torch.load(base_ckpt, map_location="cpu", weights_only=False)
-        if isinstance(sd, dict) and "model" in sd:
-            sd = sd["model"]
-        missing, unexpected = model.load_state_dict(sd, strict=False)
-        print(f"[{name}] Warm-start from {base_ckpt.name} (missing={len(missing)}, unexpected={len(unexpected)})", flush=True)
+        # Dùng đúng hàm load_from_v6_checkpoint(use_ema=True) để nạp trọn 100% trọng số warm-start!
+        model.load_from_v6_checkpoint(base_ckpt, use_ema=True, verbose=True)
+        model.to(device)
+        print(f"[{name}] Warm-start EMA OK from {base_ckpt.name}!", flush=True)
 
     ds = LineOcrDataset(rows, char2idx, htr_aug=htr_aug)
     loader = DataLoader(ds, batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=False, collate_fn=collate_lines)
+    val_ds = LineOcrDataset(val_rows[:400], char2idx, htr_aug=False)
+    val_loader = DataLoader(val_ds, batch_size=32, shuffle=False, num_workers=0, pin_memory=False, collate_fn=collate_lines)
+
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
     ep_n = 1 if dry_run else epochs
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, ep_n * len(loader)))
+    use_amp = (device == "cuda")
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+
+    best_cer = 999.0
+    best_pt = out_dir / f"{name}_best.pt"
 
     for ep in range(1, ep_n + 1):
         model.train()
         tot = 0.0
         for step, (xs, tgts, t_lens) in enumerate(loader):
             xs, tgts, t_lens = xs.to(device), tgts.to(device), t_lens.to(device)
-            out = model(xs)
-            logits = out[0] if isinstance(out, (tuple, list)) else out
-            log_p = F.log_softmax(logits, dim=-1)  # FlashRepSVTRv7 returns [T, B, C]
-            in_lens = torch.full((xs.size(0),), log_p.size(0), dtype=torch.long, device=device)
-            loss = ctc(log_p, tgts, in_lens, t_lens)
             opt.zero_grad(set_to_none=True)
-            loss.backward()
+            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                out = model(xs)
+                logits = out[0] if isinstance(out, (tuple, list)) else out
+                log_p = F.log_softmax(logits.float(), dim=-1)  # [T, B, C]
+                in_lens = torch.full((xs.size(0),), log_p.size(0), dtype=torch.long, device=device)
+                loss = ctc(log_p, tgts, in_lens, t_lens)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
-            opt.step()
+            scaler.step(opt)
+            scaler.update()
             sched.step()
             tot += loss.item()
             if dry_run and step >= 1:
                 break
-        print(f"[{name} Epoch {ep}/{ep_n}] ctc_loss={tot / max(1, step + 1):.4f}", flush=True)
-        torch.save({"model": model.state_dict()}, out_dir / f"{name}_best.pt")
+
+        # Validation CER
+        model.eval()
+        tot_ed, tot_ch, vi = 0, 0, 0
+        with torch.no_grad():
+            for xs, _, _ in val_loader:
+                xs = xs.to(device)
+                with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                    out = model(xs)
+                    logits = out[0] if isinstance(out, (tuple, list)) else out
+                preds = ctc_greedy_decode(logits.float().cpu().numpy(), vocab)
+                for p in preds:
+                    if vi < len(val_rows):
+                        ed, ch = char_error_rate(p, val_rows[vi][1])
+                        tot_ed += ed
+                        tot_ch += ch
+                    vi += 1
+                if dry_run:
+                    break
+        val_cer = tot_ed * 100.0 / max(1, tot_ch)
+        print(f"[{name} Epoch {ep}/{ep_n}] ctc_loss={tot / max(1, step + 1):.4f} | val_CER={val_cer:.2f}%", flush=True)
+        if val_cer <= best_cer:
+            best_cer = val_cer
+            torch.save({"model": model.state_dict(), "val_cer": best_cer}, best_pt)
         gc.collect()
         if device == "cuda":
             torch.cuda.empty_cache()
 
+    ckpt = torch.load(best_pt, map_location="cpu", weights_only=True)
+    model.load_state_dict(ckpt["model"])
+    print(f"[{name}] Exporting BEST checkpoint (val_CER={best_cer:.2f}%) -> INT8 ONNX...", flush=True)
     export_specialist_int8(model, out_dir / f"{name}_int8.onnx")
 
 
@@ -295,8 +363,8 @@ def main():
     ap.add_argument("--out-dir", type=str, default="/content/drive/MyDrive/SieuOCR_V8_Specialists")
     ap.add_argument("--vocab", type=str, default="05-models/flash_v7.0_vocab.txt")
     ap.add_argument("--epochs-router", type=int, default=6)
-    ap.add_argument("--epochs-spec", type=int, default=5)
-    ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--epochs-spec", type=int, default=6)
+    ap.add_argument("--batch-size", type=int, default=24)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -309,6 +377,8 @@ def main():
     if args.dry_run:
         printed_rows = [("dummy_p.jpg", "Hướng dẫn sử dụng sách giáo khoa")] * 16
         htr_rows = [("dummy_h.jpg", "Phương trình lượng giác cơ bản")] * 16
+        val_printed = printed_rows[:8]
+        val_htr = htr_rows[:8]
     else:
         printed_rows = load_manifest_rows(data_dir, [
             "train_viedoc_clean.jsonl", "train_v70_twins.jsonl", "train_tone_caps_v52.jsonl",
@@ -317,9 +387,11 @@ def main():
         htr_rows = load_manifest_rows(data_dir, [
             "train_hat2023_strict.jsonl", "train_v48_hard.jsonl", "train_real_v47.jsonl", "train_replay.jsonl"
         ])
-    print(f"[Data] Printed={len(printed_rows):,} | Handwritten/Hard={len(htr_rows):,} | device={device}", flush=True)
+        val_printed = load_manifest_rows(data_dir, ["val_real12mon.jsonl", "val_toan11.jsonl"]) or printed_rows[:200]
+        val_htr = load_manifest_rows(data_dir, ["val_v48_hard.jsonl", "val_viethtr.jsonl", "val_vnondb.jsonl"]) or htr_rows[:200]
+    print(f"[Data] Printed={len(printed_rows):,} (val={len(val_printed)}) | HTR={len(htr_rows):,} (val={len(val_htr)}) | device={device}", flush=True)
 
-    # 1. Train & Export StyleRouter-Nano (~0.15 MB INT8)
+    # 1. Train & Export StyleRouter-Nano (Best Epoch!)
     n_bal = min(len(printed_rows), len(htr_rows), 15000 if not args.dry_run else 16)
     router_items = [(p, 0) for p, _ in random.sample(printed_rows, n_bal)] + [(p, 1) for p, _ in random.sample(htr_rows, n_bal)]
     random.shuffle(router_items)
@@ -328,8 +400,10 @@ def main():
     r_val = DataLoader(RouterDataset(router_items[split:], augment=False), batch_size=64, shuffle=False, num_workers=0)
 
     router = StyleRouterNano(2).to(device)
-    r_opt = torch.optim.AdamW(router.parameters(), lr=1.5e-3, weight_decay=1e-4)
+    r_opt = torch.optim.AdamW(router.parameters(), lr=1.2e-3, weight_decay=1e-4)
     ep_r = 1 if args.dry_run else args.epochs_router
+    best_r_acc = -1.0
+    best_r_pt = out_dir / "style_router_nano_best.pt"
     for ep in range(1, ep_r + 1):
         router.train()
         for step, (x, y) in enumerate(r_train):
@@ -347,18 +421,23 @@ def main():
                 p = router(x.to(device)).argmax(-1).cpu()
                 ok += (p == y).sum().item()
                 tot += len(y)
-        print(f"[StyleRouter Epoch {ep}/{ep_r}] val_acc={ok*100/max(1,tot):.2f}%", flush=True)
-    torch.save({"model": router.state_dict()}, out_dir / "style_router_nano_best.pt")
+        acc = ok * 100.0 / max(1, tot)
+        print(f"[StyleRouter Epoch {ep}/{ep_r}] val_acc={acc:.2f}%", flush=True)
+        if acc >= best_r_acc:
+            best_r_acc = acc
+            torch.save({"model": router.state_dict(), "val_acc": best_r_acc}, best_r_pt)
+    router.load_state_dict(torch.load(best_r_pt, map_location="cpu", weights_only=True)["model"])
+    print(f"[StyleRouter] Exporting BEST epoch (val_acc={best_r_acc:.2f}%)", flush=True)
     export_router_int8(router, out_dir)
     del router; gc.collect()
 
     base_ckpt = data_dir / "checkpoint_v60_best.pt"
-    # 2. Train & Export Flash-Printed v8 (~9.6 MB INT8)
-    train_specialist("flash_v8_printed", printed_rows, vocab, base_ckpt, out_dir, device,
-                     epochs=args.epochs_spec, batch_size=args.batch_size, lr=1.2e-4, htr_aug=False, dry_run=args.dry_run)
-    # 3. Train & Export HTR-Specialist v8 (~9.6 MB INT8)
-    train_specialist("flash_v8_htr", htr_rows, vocab, base_ckpt, out_dir, device,
-                     epochs=args.epochs_spec, batch_size=args.batch_size, lr=1.8e-4, htr_aug=True, dry_run=args.dry_run)
+    # 2. Train & Export Flash-Printed v8 (Warm-start EMA + FP16 AMP + Best Val CER)
+    train_specialist("flash_v8_printed", printed_rows, val_printed, vocab, base_ckpt, out_dir, device,
+                     epochs=args.epochs_spec, batch_size=args.batch_size, lr=1.0e-4, htr_aug=False, dry_run=args.dry_run)
+    # 3. Train & Export HTR-Specialist v8 (Warm-start EMA + FP16 AMP + Best Val CER)
+    train_specialist("flash_v8_htr", htr_rows, val_htr, vocab, base_ckpt, out_dir, device,
+                     epochs=args.epochs_spec, batch_size=args.batch_size, lr=1.5e-4, htr_aug=True, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
