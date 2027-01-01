@@ -195,6 +195,9 @@
     "05-models/style_router_nano_int8.onnx": "1suV6lFgmkYpl1ESWxIqVnsEYcKR3qP6A",
     "05-models/flash_v8_htr_int8.onnx": "1IPMSTqPz0IuKSlGK1VM3tkDrRxAqVdAY",
     "05-models/flash_v8_printed_int8.onnx": "13Y88HMPRz6nLw5-wLJYOeHHIrgbkJ7Dk",
-    "07-nghien-cuu-khoa-hoc/BO_THAY_LON_0.3B_8B_TAI_HUAN_LUYEN_V9.md": "1uQ26BeaDF1bR4dMhVP1E_BPISTR86ZNK"
+    "07-nghien-cuu-khoa-hoc/BO_THAY_LON_0.3B_8B_TAI_HUAN_LUYEN_V9.md": "1uQ26BeaDF1bR4dMhVP1E_BPISTR86ZNK",
+    "06-colab-training/v9_step1_preproc/Colab_V9_Step1_Preproc_Distill.ipynb": "1dcpbP8m5O3lJdVYkjW1ls6TReZhCwZOH",
+    "06-colab-training/v9_step1_preproc/distill_det_diacritic_v9.py": "1CaYcIn_-FgHMxtElqg1LByRiXu_Sjum7",
+    "06-colab-training/v9_step1_preproc/train_flashclean_v2.py": "1k-IcfiLsXfysbaMF26SEdBqP_HuVoidv"
   }
 }
