@@ -408,43 +408,68 @@ class ViCorrectNano(nn.Module):
 def run_multi_teacher_silver_labels(
     noisy_sentences: List[str],
     device: str = 'cuda',
-    batch_size: int = 16,
+    batch_size: int = 24,
     use_teacher2: bool = True,
+    save_path: Optional[Path] = None,
 ) -> List[Tuple[str, float]]:
     """
     Dùng Teacher #1 (nrl-ai/vn-spell-correction-base) + Teacher #2 (bmd1905/vietnamese-correction-v2)
     trên Colab T4 để tạo nhãn chưng cất có trọng số đồng thuận (agreement weight).
+    Tự động fallback an toàn nếu 1 thầy gặp lỗi phiên bản transformers/tokenizer.
     """
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-    def infer_seq2seq(model_id: str, sents: List[str]) -> List[str]:
-        print(f'[Teacher] Loading {model_id} on {device}...')
-        tok = AutoTokenizer.from_pretrained(model_id)
-        mod = AutoModelForSeq2SeqLM.from_pretrained(
-            model_id, torch_dtype=torch.float16 if device == 'cuda' else torch.float32
-        ).to(device).eval()
-        outs = []
-        for i in range(0, len(sents), batch_size):
-            batch = sents[i : i + batch_size]
-            enc = tok(batch, return_tensors='pt', padding=True, truncation=True, max_length=160).to(device)
-            gen = mod.generate(**enc, max_new_tokens=160, num_beams=2)
-            outs.extend(tok.batch_decode(gen, skip_special_tokens=True))
-        del mod, tok
-        gc.collect()
-        if device == 'cuda':
-            torch.cuda.empty_cache()
-        return outs
+    def infer_seq2seq(model_id: str, sents: List[str]) -> Optional[List[str]]:
+        try:
+            print(f'[Teacher] Loading {model_id} on {device}...', flush=True)
+            try:
+                tok = AutoTokenizer.from_pretrained(model_id)
+            except Exception:
+                tok = AutoTokenizer.from_pretrained(model_id, use_fast=False)
+            dtype = torch.float16 if device == 'cuda' else torch.float32
+            try:
+                mod = AutoModelForSeq2SeqLM.from_pretrained(model_id, dtype=dtype).to(device).eval()
+            except TypeError:
+                mod = AutoModelForSeq2SeqLM.from_pretrained(model_id, torch_dtype=dtype).to(device).eval()
+            outs: List[str] = []
+            for i in range(0, len(sents), batch_size):
+                batch = sents[i : i + batch_size]
+                enc = tok(batch, return_tensors='pt', padding=True, truncation=True, max_length=160).to(device)
+                gen = mod.generate(**enc, max_new_tokens=160, num_beams=1)
+                outs.extend(tok.batch_decode(gen, skip_special_tokens=True))
+                if (i // batch_size) % 10 == 0:
+                    print(f'[Teacher {model_id}] {min(i + batch_size, len(sents))}/{len(sents)}', flush=True)
+            del mod, tok
+            gc.collect()
+            if device == 'cuda':
+                torch.cuda.empty_cache()
+            return outs
+        except Exception as e:
+            print(f'[Teacher WARNING] {model_id} skipped due to error: {e}', flush=True)
+            gc.collect()
+            if device == 'cuda':
+                torch.cuda.empty_cache()
+            return None
 
     t1_outs = infer_seq2seq('nrl-ai/vn-spell-correction-base', noisy_sentences)
-    if not use_teacher2:
-        return [(s, 1.0) for s in t1_outs]
+    t2_outs = infer_seq2seq('bmd1905/vietnamese-correction-v2', noisy_sentences) if use_teacher2 else None
 
-    t2_outs = infer_seq2seq('bmd1905/vietnamese-correction-v2', noisy_sentences)
-    merged = []
-    for a, b in zip(t1_outs, t2_outs):
-        a_c, b_c = unicodedata.normalize('NFC', a.strip()), unicodedata.normalize('NFC', b.strip())
-        # Khi cả 2 thầy đồng thuận -> trọng số 1.5x; khi khác nhau ưu tiên Teacher #1 (SOTA hơn 11-25pp)
-        merged.append((a_c, 1.5 if a_c.lower() == b_c.lower() else 1.0))
+    merged: List[Tuple[str, float]] = []
+    if t1_outs and t2_outs:
+        for a, b in zip(t1_outs, t2_outs):
+            a_c, b_c = unicodedata.normalize('NFC', a.strip()), unicodedata.normalize('NFC', b.strip())
+            merged.append((a_c, 1.5 if a_c.lower() == b_c.lower() else 1.0))
+    elif t1_outs:
+        merged = [(unicodedata.normalize('NFC', s.strip()), 1.0) for s in t1_outs]
+    elif t2_outs:
+        merged = [(unicodedata.normalize('NFC', s.strip()), 1.0) for s in t2_outs]
+
+    if save_path and merged:
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(save_path, 'w', encoding='utf-8') as f:
+            for src, (tgt, w) in zip(noisy_sentences, merged):
+                f.write(json.dumps({'noisy': src, 'teacher': tgt, 'weight': w}, ensure_ascii=False) + '\n')
+        print(f'[Teacher] Saved {len(merged)} distilled pairs -> {save_path}', flush=True)
     return merged
 
 
@@ -536,17 +561,23 @@ def main():
         texts = loaded if loaded else texts
     print(f'[Data] Loaded {len(texts)} sentences | device={device}')
 
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     vocab = build_pruned_vn_vocab(args.syllables, texts, max_vocab=args.max_vocab)
-    print(f'[Vocab] Pruned Vietnamese vocab size = {len(vocab)}')
+    print(f'[Vocab] Pruned Vietnamese vocab size = {len(vocab)}', flush=True)
+    with open(out_dir / 'vicorrect_nano_vocab.json', 'w', encoding='utf-8') as f:
+        json.dump(vocab, f, ensure_ascii=False)
 
     if args.use_teachers and not args.dry_run:
-        # Chưng cất trực tiếp trên 1 phần câu nhiễu để bổ sung cặp đồng thuận từ 2 thầy
         rng = random.Random(42)
         sample_noisy = [
             ' '.join(corrupt_diacritic(w, rng) if rng.random() < 0.25 else w for w in tokenize_simple(t))
-            for t in texts[: min(2000, len(texts))]
+            for t in texts[: min(1200, len(texts))]
         ]
-        distilled = run_multi_teacher_silver_labels(sample_noisy, device=device)
+        distilled = run_multi_teacher_silver_labels(
+            sample_noisy, device=device, save_path=out_dir / 'distilled_pairs.jsonl'
+        )
         texts.extend([s for s, w in distilled if len(s) >= 12 for _ in range(2 if w > 1.2 else 1)])
 
     split = max(1, int(len(texts) * 0.92))
@@ -558,7 +589,7 @@ def main():
 
     model = ViCorrectNano(vocab_size=len(vocab), embed_dim=128, d_model=256, nhead=4, num_layers=6, ffn_dim=1024).to(device)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f'[Model] ViCorrect-Nano params = {n_params / 1e6:.2f}M')
+    print(f'[Model] ViCorrect-Nano params = {n_params / 1e6:.2f}M', flush=True)
 
     # False-Positive Penalty: trọng số 2.5x cho KEEP để không bao giờ sửa bậy từ đúng!
     op_weights = torch.tensor([2.5, 2.0, 2.0, 1.8, 1.8], device=device)
@@ -567,8 +598,6 @@ def main():
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs * len(train_loader)))
 
     best_acc = -1.0
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     best_pt = out_dir / 'vicorrect_nano_best.pt'
 
     for ep in range(1, epochs + 1):
@@ -606,7 +635,7 @@ def main():
                 correct_op += (pred[valid] == op[valid]).sum().item()
                 total_op += valid.sum().item()
         acc = correct_op / max(1, total_op)
-        print(f'[Epoch {ep}/{epochs}] loss={tot_loss / max(1, step + 1):.4f} | val_op_acc={acc * 100:.2f}%')
+        print(f'[Epoch {ep}/{epochs}] loss={tot_loss / max(1, step + 1):.4f} | val_op_acc={acc * 100:.2f}%', flush=True)
         if acc >= best_acc:
             best_acc = acc
             torch.save({'model': model.state_dict(), 'vocab_size': len(vocab)}, best_pt)
