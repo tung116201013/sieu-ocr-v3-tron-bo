@@ -40,3 +40,7 @@
   - **Frontend Zero-Secret (`Dobai/Web_API_Chat_BaoMat_BanSua/index.html`, ID `1wNbUVMdu3Kj8-Y5TMdQM11gktRLJZcpw`):**
     - Cắt sạch **37/37 khóa API** ngoài vùng OCR (giữ nguyên 100% SHA-256 của `<script id="ocr-eng">` và `<script id="ocr-post">`; riêng `LY.key` nằm trong `ocr-eng` để phiên OCR xử lý theo luật phân vùng).
     - Trỏ toàn bộ API về `/gw/*`, gắn **Trung tâm API & Key Vault v2** (`window.DOBAI_GW_V2.open()`), pass `node --check` 67/67 khối JS.
+- **01/01/2027 — Nâng cấp Thống kê Hạn mức API Toàn diện v3 + Lưu Full Request/Response + Tích hợp mục con Netlify 1 (LIVE trên cả `dobai` và `dobai-api`):**
+  - Thêm bảng D1 `api_req_payloads` (cắt chunk 600KB + tự động ẩn key bí mật) và các cột `feature`, `req_bytes`, `resp_bytes`, `summary`, `user_email` vào `api_req_log`; ghi nhận mọi lượt gọi qua `/gw/*`, `/cf/*`, `/nl/*`, `/pk/*`, `/br` (kể cả gom nội dung SSE stream ở 0ms độ trễ).
+  - Phân quyền chặt trên `/api/telemetry/{summary,logs,log/:id,nl1}`: tài khoản thường chỉ xem dữ liệu của chính mình (`WHERE uid=?`), Admin/Founder xem toàn hệ thống, lọc từng tài khoản và quản lý Key Vault.
+  - Xây lại giao diện 7 tab (Tổng quan + biểu đồ, 26 Nhà cung cấp, Theo Model, Theo Chức năng, Nhật ký Yêu cầu & Kết quả toàn văn, mục con **Netlify 1**, và Quản trị Tài khoản & Key Vault); nối thẳng vào nút **📊 Thống kê khóa & hạn mức** (`KSTUI.show`) và **📊 Thống kê N1** (`NL1_STATS.open`), deploy trực tiếp lên `https://dobai.bh13.workers.dev`.
