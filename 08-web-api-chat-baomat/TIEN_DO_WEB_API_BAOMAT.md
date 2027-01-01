@@ -26,3 +26,8 @@
 
 ## 3. Trạng Thái
 - Đã khởi tạo phân vùng độc lập + tạo sẵn thư mục `Dobai/Web_API_Chat_BaoMat_BanSua/` (`1xswJbAMm_SGPFqjI28oYnppNWcdGRcI9`) trên Google Drive (01/01/2027).
+- **01/01/2027 — Tích hợp nhà cung cấp CodexToken (`ct:`):**
+  - Cập nhật tài liệu nhà cung cấp trong thư mục `Key api/Các nhà cung cấp` (`1panCG5JQeC-PzVxQcahyJyFtOHxKE5CW`).
+  - Thêm `EXP.ct`, `EXK.ct`, `exThinkKw` (`reasoning_effort`), màu khóa và 17 regex tiền tố `ct:` vào `index.html` (giữ nguyên tuyệt đối `<script id="ocr-eng">` và `<script id="ocr-post">`), cùng route dự phòng `/px/ct` vào `api-worker.js`.
+  - Đã kiểm tra `node --check` đạt 100% (66/66 khối `<script>` JS + `api-worker.js`) và test thực tế `GET /v1/models` (13 model, 1M context) + `POST /v1/chat/completions` (streaming, CORS `*`, `reasoning_effort`).
+  - Đã upload `index.html` và `api-worker.js` bản sửa vào thư mục `Dobai/Web_API_Chat_BaoMat_BanSua/` (`1xswJbAMm_SGPFqjI28oYnppNWcdGRcI9`) để tải về deploy Cloudflare.
