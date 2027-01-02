@@ -249,6 +249,33 @@ def normalize_nfc(text: str) -> str:
     return s
 
 
+def normalize_latex_wrappers(text: str) -> str:
+    """Chuẩn hóa ký hiệu bọc LaTeX (\\(...\\) -> $...$, \\[...\\] -> $$...$$) và khoảng trắng trong công thức.
+    TUYỆT ĐỐI giữ nguyên 100% dấu tiếng Việt và chữ HOA/thường!"""
+    s = normalize_nfc(text)
+    if not s:
+        return ""
+    s = re.sub(r"\\\(\s*", "$", s)
+    s = re.sub(r"\s*\\\)", "$", s)
+    s = re.sub(r"\\\[\s*", "$$", s)
+    s = re.sub(r"\s*\\\]", "$$", s)
+    return s
+
+
+def canonical_math_key(text: str) -> str:
+    """Khóa so khớp biểu thức toán thuần (bỏ $ bọc ngoài và khoảng trắng quanh toán tử =, +, -, /)
+    nhưng vẫn giữ nguyên 100% chữ HOA/thường và dấu tiếng Việt."""
+    s = normalize_latex_wrappers(text)
+    if not s:
+        return ""
+    if s.startswith("$$") and s.endswith("$$") and len(s) > 4:
+        s = s[2:-2].strip()
+    elif s.startswith("$") and s.endswith("$") and len(s) > 2:
+        s = s[1:-1].strip()
+    s = re.sub(r"\s*([=+\-*/<>≤≥≠±])\s*", r"\1", s)
+    return s
+
+
 def strip_diacritics_for_analysis(text: str) -> str:
     """CHỈ dùng để chẩn đoán xem khác biệt có phải là lỗi dấu hay không — KHÔNG dùng để gộp nhãn!"""
     nfd = unicodedata.normalize("NFD", text)
@@ -263,15 +290,15 @@ def rover_vote_2teachers(
 ) -> Dict:
     """
     So khớp 2 giáo sư ĐỘC LẬP trên chuỗi NFC có phân biệt HOA/THƯỜNG & DẤU:
-    - GOLD_EXACT: Khớp 100% từng ký tự, hoa/thường và dấu tiếng Việt.
+    - GOLD_EXACT: Khớp 100% từng ký tự, hoa/thường và dấu tiếng Việt (kể cả sau khi chuẩn hóa wrapper LaTeX).
     - GOLD_HIGH:  Tương đồng >= 0.92; thực hiện căn chỉnh ký tự ROVER; nếu chỉ
                   khác 1-2 ký tự, ưu tiên ứng viên tạo ra âm tiết tiếng Việt
                   hợp lệ (dựa trên từ điển âm tiết am_tiet_vi.txt).
     - DISAGREE:   Bất đồng lớn (< 0.92) -> đẩy sang danh sách audit, KHÔNG
                   trộn mù vào tập train Gold!
     """
-    a = normalize_nfc(text_a)
-    b = normalize_nfc(text_b)
+    a = normalize_latex_wrappers(text_a)
+    b = normalize_latex_wrappers(text_b)
 
     if not a and not b:
         return {"tier": "EMPTY", "consensus": "", "sim": 0.0, "diacritic_conflict": False}
@@ -279,6 +306,10 @@ def rover_vote_2teachers(
         return {"tier": "GOLD_EXACT", "consensus": a, "sim": 1.0, "diacritic_conflict": False}
     if not a or not b:
         return {"tier": "DISAGREE", "consensus": "", "sim": 0.0, "diacritic_conflict": False}
+
+    # Nếu 2 giáo sư khớp 100% biểu thức toán (chỉ khác wrapper $...$ vs \(...\) hoặc khoảng trắng quanh =/+/-)
+    if canonical_math_key(a) == canonical_math_key(b):
+        return {"tier": "GOLD_EXACT", "consensus": a, "sim": 1.0, "diacritic_conflict": False}
 
     # Case-sensitive, diacritic-sensitive similarity!
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
