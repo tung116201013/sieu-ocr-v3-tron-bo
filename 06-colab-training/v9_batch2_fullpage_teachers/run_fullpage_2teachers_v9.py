@@ -363,14 +363,10 @@ def rover_vote_2teachers(text_a: str, text_b: str, vi_syllables: Optional[set] =
 # 4. BATCHED 2-TEACHER RUNNER VỚI ADAPTIVE BATCH TUNER + AUTO-OOM RECOVERY
 # ─────────────────────────────────────────────────────────────────────────────
 
-TEACHER_PROMPT = (
-    "Đọc chính xác 100% nội dung dòng chữ trong ảnh. "
-    "Giữ nguyên dấu tiếng Việt, chữ HOA/thường, ký hiệu toán học (LaTeX ngắn gọn nếu có phân số/công thức). "
-    "CHỈ trả về đúng nội dung dòng chữ, KHÔNG giải thích."
-)
+TEACHER_PROMPT = "Đọc chính xác dòng chữ (giữ dấu tiếng Việt, hoa/thường, LaTeX nếu có):"
 
 
-def load_crop_pil(path: str, max_side: int = 768):
+def load_crop_pil(path: str, max_side: int = 512):
     from PIL import Image
     img = Image.open(path).convert("RGB")
     if max(img.size) > max_side:
@@ -379,52 +375,68 @@ def load_crop_pil(path: str, max_side: int = 768):
 
 
 class BatchedTeacherRunner:
-    """Chạy tuần tự 2 giáo sư ĐỘC LẬP với Batched Inference tự co giãn theo VRAM/RAM."""
+    """Chạy tuần tự 2 giáo sư ĐỘC LẬP với Auto-Scale Batch lên sát 82-86% VRAM + Prefetch RAM."""
 
-    def __init__(self, dry_run: bool = False, batch_a: int = 8, batch_b: int = 12, max_new_tokens: int = 96):
+    def __init__(self, dry_run: bool = False, batch_a: int = 20, batch_b: int = 32, max_new_tokens: int = 72):
         self.dry_run = dry_run
         self.batch_a = max(1, batch_a)
         self.batch_b = max(1, batch_b)
         self.max_new_tokens = max_new_tokens
 
-    def _run_adaptive_batches(self, name: str, items: List[Dict], init_bs: int, infer_fn) -> Dict[str, str]:
-        """Chạy theo lô thích ứng: tận dụng gần hết VRAM, tự giảm nửa batch khi OOM hoặc áp lực > 85%."""
-        # Sắp xếp crop theo diện tích gần giống nhau để tối thiểu hóa padding thừa
-        ordered = sorted(items, key=lambda x: (x["bbox"][2] - x["bbox"][0]) * (x["bbox"][3] - x["bbox"][1]))
+    def _run_adaptive_batches(
+        self,
+        name: str,
+        items: List[Dict],
+        init_bs: int,
+        ceil_bs: int,
+        infer_fn,
+        on_batch_done=None,
+    ) -> Dict[str, str]:
+        """Tự động ĐẨY LÊN batch_size cho đến khi VRAM đạt ~80-85%; tự HẠ NGAY khi OOM hoặc > 86%."""
+        # Sắp xếp crop theo chiều rộng để các dòng trong 1 batch có độ dài gần giống nhau nhất -> tối ưu tốc độ!
+        ordered = sorted(items, key=lambda x: (x["bbox"][2] - x["bbox"][0]))
         preds: Dict[str, str] = {}
         bs = init_bs
-        max_bs = init_bs
+        max_bs = max(init_bs, ceil_bs)
         idx = 0
         ok_streak = 0
         t_start = time.time()
 
         while idx < len(ordered):
-            st, high_p = enforce_memory_guard(f"{name}@{idx}")
+            st, high_p = enforce_memory_guard(f"{name}@{idx}", ram_ceil=86.0, vram_ceil=88.0)
             if high_p and bs > 1:
-                bs = max(1, bs // 2)
+                bs = max(1, int(bs * 0.7))
                 ok_streak = 0
 
             batch = ordered[idx:idx + bs]
             try:
                 batch_outs = infer_fn(batch)
+                batch_dict = {}
                 for it, out_txt in zip(batch, batch_outs):
-                    preds[it["crop_id"]] = normalize_nfc(out_txt)
+                    val = normalize_nfc(out_txt)
+                    preds[it["crop_id"]] = val
+                    batch_dict[it["crop_id"]] = val
+
+                if on_batch_done is not None:
+                    on_batch_done(batch_dict)
+
                 idx += len(batch)
                 ok_streak += 1
+                st_now = get_mem_stats()
 
-                # Nếu VRAM vẫn dưới 72% sau 3 lô liên tiếp -> tự nâng batch lên để chạy nhanh hơn!
-                if ok_streak >= 3 and bs < max_bs and st["vram_pct"] < 72.0 and st["ram_pct"] < 78.0:
-                    bs = min(max_bs, bs + 2)
+                # AUTO-SCALE UP: Nếu VRAM vẫn dưới 78% và RAM < 80% -> mạnh dạn tăng batch để tận dụng hết GPU!
+                if ok_streak >= 2 and bs < max_bs and st_now["vram_pct"] < 78.0 and st_now["ram_pct"] < 80.0:
+                    step = max(2, bs // 3)
+                    bs = min(max_bs, bs + step)
                     ok_streak = 0
 
-                if idx % max(16, bs * 3) < bs or idx == len(ordered):
-                    elapsed = max(0.1, time.time() - t_start)
-                    speed = idx / elapsed
-                    st_now = get_mem_stats()
-                    print(
-                        f"  [{name}] {idx}/{len(ordered)} dòng | bs={bs} | {speed:.2f} dòng/s | "
-                        f"RAM={st_now['ram_pct']}% | VRAM={st_now['vram_pct']}% ({st_now['vram_used_gb']}GB)"
-                    )
+                elapsed = max(0.1, time.time() - t_start)
+                speed = idx / elapsed
+                print(
+                    f"  [{name}] {idx}/{len(ordered)} dòng | bs={bs} (ceil={max_bs}) | {speed:.2f} dòng/s | "
+                    f"RAM={st_now['ram_pct']}% ({st_now['ram_used_gb']}GB) | "
+                    f"VRAM={st_now['vram_pct']}% ({st_now['vram_used_gb']}/{st_now['vram_total_gb']}GB)"
+                )
             except Exception as e:
                 is_oom = "out of memory" in str(e).lower() or "cuda" in str(e).lower()
                 try:
@@ -437,26 +449,29 @@ class BatchedTeacherRunner:
 
                 if bs > 1:
                     new_bs = max(1, bs // 2)
-                    print(f"  [AUTO-OOM {name}] Lỗi {'VRAM/OOM' if is_oom else type(e).__name__} ở bs={bs} -> tự hạ bs={new_bs} và thử lại ngay!")
+                    print(f"  [AUTO-OOM {name}] {'VRAM/OOM' if is_oom else type(e).__name__} ở bs={bs} -> tự hạ bs={new_bs}, khóa trần={max(new_bs, bs - 2)} & chạy lại!")
+                    max_bs = max(new_bs, bs - 2)
                     bs = new_bs
-                    max_bs = max(1, min(max_bs, new_bs))
                     ok_streak = 0
                 else:
-                    # Ngay cả bs=1 vẫn lỗi -> bỏ qua an toàn 1 dòng lỗi đó, không sập cả phiên!
                     print(f"  [SKIP {name}] Bỏ qua 1 dòng lỗi {batch[0]['crop_id']}: {e}")
                     preds[batch[0]["crop_id"]] = ""
                     idx += 1
 
         return preds
 
-    def run_teacher_a_qwen3(self, crop_items: List[Dict], model_id: str) -> Dict[str, str]:
+    def run_teacher_a_qwen3(self, crop_items: List[Dict], model_id: str, on_batch_done=None) -> Dict[str, str]:
         if self.dry_run:
-            return {it["crop_id"]: f"Mẫu kiểm thử Qwen3-VL dòng {it['line_idx']}" for it in crop_items}
+            res = {it["crop_id"]: f"Mẫu kiểm thử Qwen3-VL dòng {it['line_idx']}" for it in crop_items}
+            if on_batch_done:
+                on_batch_done(res)
+            return res
 
         import torch
+        from concurrent.futures import ThreadPoolExecutor
         from transformers import AutoProcessor, BitsAndBytesConfig
 
-        print(f"\n[TEACHER A - BATCHED] Đang nạp {model_id} (4-bit NF4, init_bs={self.batch_a})...")
+        print(f"\n[TEACHER A - HIGH-VRAM BATCHED] Đang nạp {model_id} (4-bit NF4, init_bs={self.batch_a}, auto-scale->40)...")
         bnb_cfg = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
@@ -491,21 +506,31 @@ class BatchedTeacherRunner:
             raise RuntimeError("Không thể nạp Teacher A!")
         model.eval()
 
+        # Tận dụng RAM hệ thống: Prefetch toàn bộ ảnh crop của chunk vào RAM bằng đa luồng!
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            pil_map = dict(zip(
+                [it["crop_id"] for it in crop_items],
+                list(ex.map(lambda it: load_crop_pil(it["crop_path"], max_side=512), crop_items)),
+            ))
+
         def infer_batch(batch: List[Dict]) -> List[str]:
-            imgs = [load_crop_pil(it["crop_path"], max_side=768) for it in batch]
+            imgs = [pil_map[it["crop_id"]] for it in batch]
             texts = []
             for img in imgs:
                 msgs = [{"role": "user", "content": [{"type": "image", "image": img}, {"type": "text", "text": TEACHER_PROMPT}]}]
                 texts.append(processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True))
             inputs = processor(text=texts, images=imgs, padding=True, return_tensors="pt").to(model.device)
             with torch.inference_mode():
-                gen_ids = model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False)
+                gen_ids = model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False, use_cache=True)
             trimmed = gen_ids[:, inputs.input_ids.shape[1]:]
             outs = processor.batch_decode(trimmed, skip_special_tokens=True)
-            del inputs, gen_ids, trimmed, imgs
+            del inputs, gen_ids, trimmed
             return outs
 
-        preds = self._run_adaptive_batches("TeacherA-Qwen3", crop_items, self.batch_a, infer_batch)
+        preds = self._run_adaptive_batches(
+            "TeacherA-Qwen3", crop_items, self.batch_a, ceil_bs=40, infer_fn=infer_batch, on_batch_done=on_batch_done
+        )
+        del pil_map
         release_torch_model(model, processor)
         return preds
 
@@ -520,9 +545,10 @@ class BatchedTeacherRunner:
             }
 
         import torch
+        from concurrent.futures import ThreadPoolExecutor
         from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor
 
-        print(f"\n[TEACHER B - BATCHED] Đang nạp {model_id} (FP16, init_bs={self.batch_b})...")
+        print(f"\n[TEACHER B - HIGH-VRAM BATCHED] Đang nạp {model_id} (FP16, init_bs={self.batch_b}, auto-scale->64)...")
         model, processor = None, None
         for mid in [model_id, "PaddlePaddle/PaddleOCR-VL", "OpenGVLab/InternVL2_5-4B"]:
             try:
@@ -548,8 +574,14 @@ class BatchedTeacherRunner:
             raise RuntimeError("Không thể nạp Teacher B!")
         model.eval()
 
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            pil_map = dict(zip(
+                [it["crop_id"] for it in crop_items],
+                list(ex.map(lambda it: load_crop_pil(it["crop_path"], max_side=512), crop_items)),
+            ))
+
         def infer_batch(batch: List[Dict]) -> List[str]:
-            imgs = [load_crop_pil(it["crop_path"], max_side=768) for it in batch]
+            imgs = [pil_map[it["crop_id"]] for it in batch]
             if hasattr(processor, "apply_chat_template"):
                 texts = []
                 for img in imgs:
@@ -559,13 +591,16 @@ class BatchedTeacherRunner:
             else:
                 inputs = processor(images=imgs, text=["OCR:"] * len(imgs), padding=True, return_tensors="pt").to(model.device)
             with torch.inference_mode():
-                gen_ids = model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False)
+                gen_ids = model.generate(**inputs, max_new_tokens=self.max_new_tokens, do_sample=False, use_cache=True)
             in_len = inputs["input_ids"].shape[1] if "input_ids" in inputs else 0
             outs = processor.batch_decode(gen_ids[:, in_len:], skip_special_tokens=True)
-            del inputs, gen_ids, imgs
+            del inputs, gen_ids
             return outs
 
-        preds = self._run_adaptive_batches("TeacherB-PaddleVL", crop_items, self.batch_b, infer_batch)
+        preds = self._run_adaptive_batches(
+            "TeacherB-PaddleVL", crop_items, self.batch_b, ceil_bs=64, infer_fn=infer_batch
+        )
+        del pil_map
         release_torch_model(model, processor)
         return preds
 
@@ -652,8 +687,8 @@ def main():
     parser.add_argument("--out-dir", type=str, required=True)
     parser.add_argument("--teacher-a", type=str, default="Qwen/Qwen3-VL-8B-Instruct")
     parser.add_argument("--teacher-b", type=str, default="PaddlePaddle/PaddleOCR-VL-1.8")
-    parser.add_argument("--batch-a", type=int, default=8, help="Batch size khởi đầu cho Qwen3-VL-8B (tự co giãn)")
-    parser.add_argument("--batch-b", type=int, default=12, help="Batch size khởi đầu cho PaddleOCR-VL-1.8 (tự co giãn)")
+    parser.add_argument("--batch-a", type=int, default=20, help="Batch size khởi đầu cho Qwen3-VL-8B (tự tăng lên tối đa 40)")
+    parser.add_argument("--batch-b", type=int, default=32, help="Batch size khởi đầu cho PaddleOCR-VL-1.8 (tự tăng lên tối đa 64)")
     parser.add_argument("--chunk-pages", type=int, default=15, help="Số trang mỗi đợt sao lưu liên tục lên Drive")
     parser.add_argument("--max-pages", type=int, default=150, help="Số trang tinh hoa tối đa (0 = toàn bộ)")
     parser.add_argument("--resume", action="store_true")
@@ -741,16 +776,17 @@ def main():
         if not chunk_crops:
             continue
 
-        # Teacher A (chỉ chạy những dòng chưa có trong cache Drive)
+        # Teacher A (chỉ chạy những dòng chưa có trong cache Drive — sao lưu NGAY SAU MỖI BATCH!)
         need_a = [it for it in chunk_crops if it["crop_id"] not in ta_cache]
         if need_a:
-            new_preds_a = runner.run_teacher_a_qwen3(need_a, args.teacher_a)
-            ta_cache.update(new_preds_a)
-            safe_append_jsonl_with_backup(
-                ta_cache_path,
-                [{"crop_id": k, "text": v} for k, v in new_preds_a.items()],
-            )
-            print(f"  [BACKUP-A] Đã sao lưu ngay {len(new_preds_a)} dòng Teacher A lên Drive!")
+            def _save_ta_batch(bdict: Dict[str, str]):
+                ta_cache.update(bdict)
+                safe_append_jsonl_with_backup(
+                    ta_cache_path,
+                    [{"crop_id": k, "text": v} for k, v in bdict.items()],
+                )
+            new_preds_a = runner.run_teacher_a_qwen3(need_a, args.teacher_a, on_batch_done=_save_ta_batch)
+            print(f"  [BACKUP-A] Đã sao lưu liên tục {len(new_preds_a)} dòng Teacher A lên Drive!")
         preds_a = {it["crop_id"]: ta_cache.get(it["crop_id"], "") for it in chunk_crops}
         enforce_memory_guard("AfterTeacherA")
 
